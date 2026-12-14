@@ -1,0 +1,22 @@
+{
+  "font": "fusion",
+  "fontSets": {
+    "default": {
+      "note": "Godot 기본 폰트. 요청 크기 그대로 씀.",
+      "tiers": []
+    },
+    "fusion": {
+      "note": "퓨전 픽셀 (OFL, art/fonts/fusion/OFL.txt + LICENSES/). 픽셀 폰트라 px의 정수배 크기로만 씀. spacingGlyph=자간(원본 픽셀 단위, 음수면 좁게), scaleY=세로 배율(1보다 작으면 납작).",
+      "spacingGlyph": -1,
+      "scaleY": 1.0,
+      "lineSpacing": -1,
+      "tiers": [
+        {"upTo": 8, "file": "res://art/fonts/fusion/fusion-pixel-8px-ko.woff2", "px": 8, "size": 8},
+        {"upTo": 10, "file": "res://art/fonts/fusion/fusion-pixel-10px-ko.woff2", "px": 10, "size": 10},
+        {"upTo": 14, "file": "res://art/fonts/fusion/fusion-pixel-12px-ko.woff2", "px": 12, "size": 12},
+        {"upTo": 20, "file": "res://art/fonts/fusion/fusion-pixel-10px-ko.woff2", "px": 10, "size": 20},
+        {"upTo": 99, "file": "res://art/fonts/fusion/fusion-pixel-12px-ko.woff2", "px": 12, "size": 24}
+      ]
+    }
+  }
+}

@@ -1,0 +1,182 @@
+## M2 E2E: 1일차를 처음부터 끝까지 실제 화면으로 진행하고 결산 수치를 데이터와 비교.
+##   <godot> --path . res://tests/e2e/m2_flow.tscn
+## 별도 저장 파일(user://e2e_m2_save.json), 난수 시드 고정.
+extends Node
+
+const SaveData := preload("res://scripts/core/save_data.gd")
+const Stats := preload("res://scripts/core/stats.gd")
+
+var _failures: Array[String] = []
+
+
+func _ready() -> void:
+	GameState.save_path_override = "user://e2e_m2_save.json"
+	GameState.rng_seed = 20261214
+	await get_tree().process_frame
+	await _run()
+	_finish()
+
+
+func _run() -> void:
+	GameState.delete_save()
+	var cat := {"name": "나비", "body": "short_slim", "pattern": "cow", "color": "black", "white": "none",
+		"eye": "yellow", "marks": ["mustache_r"], "personality": "cuddly"}
+	var butler := {"name": "", "job": "jobseeker", "hair": "short", "hairColor": "black", "skin": 0, "outfitColor": "gray", "accessories": ["glasses"]}
+	_check(GameState.start_new_game(cat, butler) == OK, "새 게임 저장 실패")
+	var start_stats: Dictionary = GameState.save["stats"].duplicate()
+
+	var home: Node = await _goto("home")
+	await _hold(3)
+	home.start_day()
+
+	# 아침
+	var morning: Node = await _wait_scene("morning")
+	_check(morning.lines.size() >= 3, "아침 대사 부족: %d" % morning.lines.size())
+	await _hold(3)
+	for i in morning.lines.size():
+		if get_tree().current_scene != morning:
+			break
+		morning.advance()
+		await _hold(1)
+
+	# 낮 탐험: 실제 입력으로 움직이는지 + 아이템 줍기
+	var ex: Node = await _wait_scene("explore")
+	var run: RefCounted = GameState.day_run
+	_check(ex.item_ids().has("fish"), "1일차 고정 생선이 맵에 없음: %s" % [ex.item_ids()])
+	await _hold(10)
+	var x0: float = ex.cat.position.x
+	Input.action_press("move_right")
+	await _hold(20)
+	Input.action_release("move_right")
+	_check(ex.cat.position.x > x0 + 10, "오른쪽 입력으로 안 움직임: %s → %s" % [x0, ex.cat.position.x])
+	# 화면 터치 버튼(▶)으로도 움직이는지
+	var x1: float = ex.cat.position.x
+	await _touch(Vector2(110, 594), 15)
+	_check(ex.cat.position.x > x1 + 5, "▶ 터치 버튼으로 안 움직임: %s → %s" % [x1, ex.cat.position.x])
+	Input.action_press("jump")
+	await _hold(2)
+	Input.action_release("jump")
+	await _hold(6)
+	_check(ex.cat.position.y < float(GameState.day_data["map"]["groundY"]) - 5, "점프가 안 됨: y=%s" % ex.cat.position.y)
+	await _hold(30)
+	ex.debug_pick("fish")
+	ex.debug_pick("flyer_job")
+	ex.debug_pick("coin")
+	ex.debug_pick("bottlecap")
+	_check(run.carried == ["fish", "flyer_job", "bottlecap"], "입에 문 것: %s" % [run.carried])
+	_check(ex.debug_pick("bug") == "full", "입 슬롯 3칸 초과")
+	_check(run.coins_earned >= 1, "동전")
+	await _hold(5)
+	ex.finish()
+
+	# 저녁 배치
+	var ev: Node = await _wait_scene("evening")
+	await _hold(3)
+	_check(ev.place("pillow", "flyer_job"), "베개에 배치 실패")
+	_check(ev.place("floor", "fish"), "바닥에 배치 실패")
+	_check(not ev.place("desk", "coin"), "동전이 배치됨")
+	await _hold(3)
+	var res: Array = ev.come_home()
+	_check(res.size() == 2, "판정 결과 수: %d" % res.size())
+	_check(res[0]["slot"] == "pillow" and res[0]["found"], "베개 위는 100%% 발견")
+	await _hold(3)
+	var expected := start_stats.duplicate()
+	for r in res:
+		_expect_add(expected, r)
+	ev.to_night()
+
+	# 밤 케어
+	var nt: Node = await _wait_scene("night")
+	await _hold(3)
+	_check(run.ap_left() == 3, "취준생 행동력 3: %d" % run.ap_left())
+	for id in ["greet", "kneading", "kneading"]:
+		var r: Dictionary = nt.do_action(id)
+		_check(not r.is_empty(), "행동 실패: " + id)
+		_expect_add(expected, r)
+		await _hold(2)
+	_check(run.ap_left() == 0, "행동력이 남음")
+	# 애교쟁이 ×1.5: 마중 친밀도 4→6, 꾹꾹이 6→9, 두 번째 6×1.5×0.5=4.5→5
+	_check(nt.last_result["deltas"].get("mental", 0) == 5 or expected["mental"] >= 100, "두 번째 꾹꾹이 반복 페널티: %s" % [nt.last_result])
+	var e: Dictionary = nt.sleep()
+	_check(not e.get("autoZoomies", false), "애교쟁이인데 우다다")
+	await _hold(3)
+	GameState.goto("settlement")
+
+	# 결산
+	var st: Node = await _wait_scene("settlement")
+	await _hold(5)
+	var sm: Dictionary = st.summary
+	for k in GameState.get_config("stats.order", []):
+		var want := int(expected.get(k, 0)) - int(start_stats.get(k, 0))
+		_check(int(sm["deltas"][k]) == want, "결산 %s: %s (기대 %d)" % [k, sm["deltas"][k], want])
+	_check(int(sm["bond"]) == int(expected["bond"]) - int(start_stats["bond"]), "친밀도 변화: %s" % sm["bond"])
+	_check(sm["coins"] == run.coins_earned, "코인")
+	_check(st.confirm(), "결산 저장 실패")
+
+	await _wait_scene("home")
+	var saved := SaveData.read(GameState.save_path())
+	_check(saved["progress"]["day"] == 2, "다음 날로 안 넘어감: %s" % saved["progress"]["day"])
+	for k in expected:
+		_check(int(saved["stats"][k]) == int(expected[k]), "저장된 %s: %s (기대 %s)" % [k, saved["stats"][k], expected[k]])
+	_check(saved["history"]["lastNightActions"] == ["greet", "kneading", "kneading"], "어젯밤 행동 기록")
+	_check(saved["collection"]["treasures"].has("bottlecap"), "병뚜껑 수집 등록")
+	_check(saved["inventory"].has("bottlecap"), "병뚜껑은 보물 상자에")
+	print("E2E M2 결산: %s 코인 +%d, 힌트: %s" % [sm["deltas"], sm["coins"], GameState.fill(str(GameState.day_data["settlement"]["bondHints"][0]["text"]))])
+	await _hold(5)
+	GameState.delete_save()
+
+
+func _touch(pos: Vector2, frames: int) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = 0
+	e.position = pos
+	e.pressed = true
+	Input.parse_input_event(e)
+	await _hold(frames)
+	var up := InputEventScreenTouch.new()
+	up.index = 0
+	up.position = pos
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _hold(1)
+
+
+func _expect_add(expected: Dictionary, r: Dictionary) -> void:
+	for k in r.get("deltas", {}):
+		expected[k] = int(expected.get(k, 0)) + int(r["deltas"][k])
+
+
+func _goto(scene: String) -> Node:
+	GameState.goto(scene)
+	return await _wait_scene(scene)
+
+
+func _wait_scene(scene: String) -> Node:
+	for i in 90:
+		await get_tree().process_frame
+		var cur := get_tree().current_scene
+		if cur != null and cur.scene_file_path == "res://scenes/%s.tscn" % scene:
+			await get_tree().process_frame
+			return cur
+	_check(false, "화면에 도달하지 못함: " + scene)
+	_finish()
+	return null
+
+
+func _hold(frames: int) -> void:
+	for i in frames:
+		await get_tree().physics_frame
+
+
+func _check(ok: bool, msg: String) -> void:
+	if not ok:
+		_failures.append(msg)
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("E2E M2 OK")
+	else:
+		for f in _failures:
+			printerr("E2E FAIL: " + f)
+	get_tree().quit(0 if _failures.is_empty() else 1)

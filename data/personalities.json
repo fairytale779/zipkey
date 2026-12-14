@@ -1,0 +1,17 @@
+[
+  { "id": "active", "name": "활발",
+    "passive": "탐험 이동속도 +20%", "weakness": "밤에 20% 확률로 우다다 (멘탈 -3)",
+    "effects": { "exploreSpeedMul": 1.2, "nightZoomiesChance": 0.2, "nightZoomiesMental": -3 } },
+  { "id": "prissy", "name": "새침",
+    "passive": "개에게 들킬 확률 -50%", "weakness": "애교 계열 행동 효과 -20%",
+    "effects": { "dogDetectMul": 0.5, "cuteActionMul": 0.8 } },
+  { "id": "glutton", "name": "먹보",
+    "passive": "생선 아이템 효과 2배", "weakness": "입 슬롯 -1",
+    "effects": { "fishEffectMul": 2, "mouthSlotDelta": -1 } },
+  { "id": "cuddly", "name": "애교쟁이",
+    "passive": "감정 케어 행동 효과 +50%", "weakness": "냥이 의뢰 보상 -30%",
+    "effects": { "emotionCareMul": 1.5, "requestRewardMul": 0.7 } },
+  { "id": "boss", "name": "대장 기질",
+    "passive": "냥이 의뢰 보상 +30%", "weakness": "유도 성공확률 -5%p",
+    "effects": { "requestRewardMul": 1.3, "inductionDelta": -0.05 } }
+]

@@ -1,0 +1,61 @@
+{
+  "nameMaxLength": 6,
+  "maxMarks": 2,
+  "layers": {
+    "body": { "label": "체형", "options": [
+      { "id": "short_slim", "name": "단모 슬림" },
+      { "id": "short_chubby", "name": "단모 통통" },
+      { "id": "long", "name": "장모" }
+    ] },
+    "pattern": { "label": "무늬", "options": [
+      { "id": "solid", "name": "단색" },
+      { "id": "tabby", "name": "태비" },
+      { "id": "cow", "name": "젖소" },
+      { "id": "calico", "name": "삼색", "usesColor": false, "patchColors": ["cheese", "black"] },
+      { "id": "point", "name": "포인트", "bodyColor": "cream" }
+    ] },
+    "color": { "label": "털색", "options": [
+      { "id": "black", "name": "검정", "rgb": "#2e2b33" },
+      { "id": "bluegray", "name": "블루그레이", "rgb": "#7f8ea6" },
+      { "id": "cheese", "name": "치즈", "rgb": "#eea24c" },
+      { "id": "cream", "name": "크림", "rgb": "#f1d9ae" },
+      { "id": "white", "name": "흰색", "rgb": "#f7f4ee" },
+      { "id": "brown", "name": "브라운", "rgb": "#8b5b3d" }
+    ] },
+    "white": { "label": "흰 부위", "options": [
+      { "id": "none", "name": "없음" },
+      { "id": "socks", "name": "양말" },
+      { "id": "tuxedo", "name": "턱시도" },
+      { "id": "mitted", "name": "미티드" },
+      { "id": "bicolor", "name": "바이컬러" }
+    ] },
+    "eye": { "label": "눈색", "options": [
+      { "id": "yellow", "name": "노랑", "rgb": "#e8c547" },
+      { "id": "green", "name": "초록", "rgb": "#7cc46a" },
+      { "id": "blue", "name": "파랑", "rgb": "#6fa8e8" },
+      { "id": "odd", "name": "오드아이", "rgbLeft": "#6fa8e8", "rgbRight": "#e8c547" }
+    ] }
+  },
+  "marks": { "label": "얼굴 마크", "options": [
+    { "id": "mustache_l", "name": "콧수염 점(좌)", "short": "수염 좌" },
+    { "id": "mustache_r", "name": "콧수염 점(우)", "short": "수염 우" },
+    { "id": "nose_dot", "name": "코 점", "short": "코" },
+    { "id": "chin_dot", "name": "턱 점", "short": "턱" },
+    { "id": "brow_dot", "name": "눈썹 점", "short": "눈썹" },
+    { "id": "forehead_heart", "name": "이마 하트", "short": "하트" }
+  ] },
+  "presets": [
+    { "id": "cow_mustache", "name": "콧수염 젖소",
+      "cat": { "body": "short_slim", "pattern": "cow", "color": "black", "white": "none", "eye": "yellow", "marks": ["mustache_r"] } },
+    { "id": "ragdoll", "name": "랙돌",
+      "cat": { "body": "long", "pattern": "point", "color": "brown", "white": "mitted", "eye": "blue", "marks": [] } },
+    { "id": "blue_ragdoll", "name": "블루 랙돌",
+      "cat": { "body": "long", "pattern": "point", "color": "bluegray", "white": "bicolor", "eye": "blue", "marks": [] } },
+    { "id": "russian_blue", "name": "러시안 블루",
+      "cat": { "body": "short_slim", "pattern": "solid", "color": "bluegray", "white": "none", "eye": "green", "marks": [] } },
+    { "id": "cheese", "name": "치즈 코숏",
+      "cat": { "body": "short_chubby", "pattern": "tabby", "color": "cheese", "white": "none", "eye": "yellow", "marks": [] } },
+    { "id": "tuxedo_gentleman", "name": "턱시도 신사",
+      "cat": { "body": "short_slim", "pattern": "solid", "color": "black", "white": "tuxedo", "eye": "yellow", "marks": ["mustache_l"] } }
+  ]
+}

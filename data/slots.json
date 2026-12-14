@@ -1,0 +1,5 @@
+[
+  { "id": "pillow", "name": "베개 위", "findChance": 1.0, "missLine": "" },
+  { "id": "desk", "name": "책상 위", "findChance": 0.9, "missLine": "{butler}는 책상 위를 못 보고 지나갔다." },
+  { "id": "floor", "name": "바닥", "findChance": 0.5, "missLine": "{butler}가 {item}을(를) 밟고 지나갔다…" }
+]

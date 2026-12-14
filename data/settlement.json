@@ -1,0 +1,8 @@
+{
+  "bondHints": [
+    { "min": 6, "text": "{butler}가 너를 꼭 안았다" },
+    { "min": 1, "text": "{butler}가 웃었다" },
+    { "min": 0, "text": "{butler}는 오늘 좀 멍했다" },
+    { "min": -999, "text": "{butler}가 한숨을 쉬었다" }
+  ]
+}

@@ -1,0 +1,8 @@
+# Godot 4
+.godot/
+/android/
+*.tmp
+export_presets.cfg
+# 웹 빌드 결과물, 로컬 내보내기 템플릿
+/build/
+/.export_templates/

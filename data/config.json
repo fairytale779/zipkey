@@ -1,0 +1,66 @@
+{
+  "gameVersion": "0.1.0",
+  "save": {
+    "path": "user://save.json"
+  },
+  "newGame": {
+    "chapter": 1,
+    "day": 1,
+    "coins": 0,
+    "jumpLevel": 1
+  },
+  "stats": {
+    "order": [
+      "mental",
+      "life",
+      "social",
+      "love",
+      "work"
+    ],
+    "hidden": [
+      "bond"
+    ],
+    "min": 0,
+    "max": 100
+  },
+  "dailyMode": {
+    "playsPerDay": 3
+  },
+  "explore": {
+    "baseTimeSec": 90,
+    "baseMouthSlots": 3,
+    "sniffPerDay": 1,
+    "moveSpeed": 80,
+    "gravity": 900,
+    "jumpVelocity": [
+      330,
+      380,
+      430
+    ],
+    "crouchHoldSec": 0.35,
+    "sniffShowSec": 5,
+    "dogKnockback": 140,
+    "dogCooldownSec": 1,
+    "dogDetectChance": 1,
+    "map": "maps/ch1_alley",
+    "spawns": "spawns_ch1"
+  },
+  "induction": {
+    "base": 0.35,
+    "mentalWeight": 0.004,
+    "bondWeight": 0.003,
+    "min": 0.1,
+    "max": 0.95
+  },
+  "repeatPenalty": {
+    "sameAsLastNight": 0.5,
+    "sameDaySecond": 0.5,
+    "sameDayThird": 0.25
+  },
+  "night": {
+    "mentalBands": {
+      "lowMax": 30,
+      "midMax": 60
+    }
+  }
+}

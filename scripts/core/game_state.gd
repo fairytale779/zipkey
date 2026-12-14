@@ -1,0 +1,160 @@
+## 오토로드 싱글톤. 게임 데이터(JSON)와 현재 진행 상태를 들고 있음.
+## 계산 로직은 여기 두지 말고 scripts/core/ 의 순수 스크립트로 분리할 것.
+extends Node
+
+const JsonData := preload("res://scripts/core/json_data.gd")
+const SaveData := preload("res://scripts/core/save_data.gd")
+const CatTitle := preload("res://scripts/core/cat_title.gd")
+const DayData := preload("res://scripts/core/day_data.gd")
+const DayRun := preload("res://scripts/core/day_run.gd")
+const ButlerAppearance := preload("res://scripts/core/butler_appearance.gd")
+const Text := preload("res://scripts/core/text.gd")
+
+signal data_reloaded
+
+var config: Dictionary = {}
+var jobs: Dictionary = {}
+var strings: Dictionary = {}
+var cat_options: Dictionary = {}
+var cat_titles: Array = []
+var personalities: Array = []
+var butler_options: Dictionary = {}
+## 하루 루프 데이터 묶음 (DayData.load_all).
+var day_data: Dictionary = {}
+
+## 진행 중인 하루. 결산 확정 전까지는 저장하지 않음 (중간에 끄면 그날 처음부터).
+var day_run: RefCounted = null
+## 테스트용. 0이 아니면 하루 판정 난수 시드 고정.
+var rng_seed := 0
+
+## 저장 대상 상태 (§14 구조).
+var save: Dictionary = {}
+
+## 캐릭터 생성 중 화면 사이에서 넘기는 임시 값.
+var draft_cat: Dictionary = {}
+var draft_butler: Dictionary = {}
+
+## 테스트용. 비어 있지 않으면 config 의 저장 경로 대신 사용.
+var save_path_override := ""
+
+
+func _ready() -> void:
+	reload_data()
+
+
+func reload_data() -> void:
+	config = JsonData.as_dict(JsonData.load_data("config"))
+	jobs = JsonData.as_dict(JsonData.load_data("jobs"))
+	strings = JsonData.as_dict(JsonData.load_data("strings"))
+	cat_options = JsonData.as_dict(JsonData.load_data("cat_options"))
+	butler_options = JsonData.as_dict(JsonData.load_data("butler_options"))
+	cat_titles = _as_array(JsonData.load_data("cat_titles"))
+	personalities = _as_array(JsonData.load_data("personalities"))
+	day_data = DayData.load_all()
+	data_reloaded.emit()
+
+
+func get_config(path: String, fallback: Variant = null) -> Variant:
+	## "explore.baseTimeSec" 처럼 점으로 구분된 경로로 config 값을 꺼냄.
+	var node: Variant = config
+	for key in path.split("."):
+		if node is Dictionary and node.has(key):
+			node = node[key]
+		else:
+			return fallback
+	return node
+
+
+## UI 문자열. 없으면 키 그대로 보여서 누락을 바로 알 수 있음.
+func t(key: String) -> String:
+	return str(strings.get(key, key))
+
+
+func goto(scene: String) -> void:
+	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
+
+
+# ---- 저장 ----
+
+func save_path() -> String:
+	return save_path_override if not save_path_override.is_empty() else str(get_config("save.path", "user://save.json"))
+
+
+func has_save() -> bool:
+	return SaveData.exists(save_path())
+
+
+func load_game() -> bool:
+	save = SaveData.read(save_path())
+	return not save.is_empty()
+
+
+func save_game() -> Error:
+	save["updatedAt"] = now_iso()
+	var err := SaveData.write(save_path(), save)
+	if err != OK:
+		push_error("저장 실패: %s" % error_string(err))
+	return err
+
+
+func delete_save() -> void:
+	SaveData.delete(save_path())
+	save = {}
+
+
+## 생성 화면에서 만든 고양이·집사로 새 게임 시작 후 즉시 저장.
+func start_new_game(cat: Dictionary, butler: Dictionary) -> Error:
+	var c := cat.duplicate(true)
+	c["title"] = str(CatTitle.title_for(c, cat_titles).get("id", ""))
+	save = SaveData.create_new(c, butler, jobs, config, now_iso(), Time.get_date_string_from_system())
+	draft_cat = {}
+	draft_butler = {}
+	return save_game()
+
+
+# ---- 하루 루프 (§3-3) ----
+
+func start_day() -> void:
+	var rng := RandomNumberGenerator.new()
+	if rng_seed != 0:
+		rng.seed = rng_seed
+	else:
+		rng.randomize()
+	day_run = DayRun.new(save, day_data, rng)
+	day_run.begin_morning()
+
+
+## 결산 확인: 다음 날로 넘기고 저장.
+func finish_day() -> Error:
+	save = day_run.commit()
+	day_run = null
+	return save_game()
+
+
+## 대사 치환용 이름들.
+func text_vars(extra: Dictionary = {}) -> Dictionary:
+	var v := {
+		"butler": ButlerAppearance.display_name(save.get("butler", {}), butler_options),
+		"cat": str(save.get("cat", {}).get("name", "")),
+		"day": int(save.get("progress", {}).get("day", 1)),
+	}
+	if day_run != null:
+		v["mouth"] = day_run.mouth_slots()
+	v.merge(extra, true)
+	return v
+
+
+func fill(text: String, extra: Dictionary = {}) -> String:
+	return Text.fill(text, text_vars(extra))
+
+
+static func now_iso() -> String:
+	var s := Time.get_datetime_string_from_system(false, false)
+	var bias := int(Time.get_time_zone_from_system().get("bias", 0))
+	var sign := "+" if bias >= 0 else "-"
+	bias = absi(bias)
+	return "%s%s%02d:%02d" % [s, sign, int(bias / 60.0), bias % 60]
+
+
+static func _as_array(v: Variant) -> Array:
+	return v if v is Array else []

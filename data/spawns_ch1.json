@@ -1,0 +1,18 @@
+{
+  "note": "spawn 번호는 data/maps/ch1_alley.json 의 spawns 순번(0부터).",
+  "count": [6, 8],
+  "hiddenChance": 0.25,
+  "pool": [
+    { "item": "fish", "weight": 3 },
+    { "item": "coin", "weight": 4 },
+    { "item": "coupon", "weight": 2 },
+    { "item": "flyer_gym", "weight": 2 },
+    { "item": "flyer_job", "weight": 1 },
+    { "item": "bottlecap", "weight": 2 },
+    { "item": "bug", "weight": 1 }
+  ],
+  "fixed": {
+    "1": [ { "item": "fish", "spawn": 1 } ],
+    "2": [ { "item": "flyer_job", "spawn": 6 } ]
+  }
+}

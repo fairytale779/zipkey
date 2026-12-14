@@ -1,0 +1,19 @@
+{
+  "note": "챕터 1 일차별 아침 컷씬 (§11). who: butler | cat | narrator. {butler} {cat} 치환.",
+  "defaultMorning": [
+    { "who": "narrator", "text": "{day}일차 아침. {butler}는 오늘도 눈이 반쯤 감겨 있다." },
+    { "who": "cat", "text": "(오늘도 쓸 만한 걸 물어 와야겠다)" }
+  ],
+  "days": {
+    "1": {
+      "goal": "동네에서 쓸 만한 물건을 물어 오자",
+      "morning": [
+        { "who": "butler", "text": "또 서류 탈락이야…" },
+        { "who": "butler", "text": "오늘도 라면이나 먹자. {cat}, 너는 사료 먹어." },
+        { "who": "cat", "text": "(이 인간… 내가 키워야겠다)" },
+        { "who": "narrator", "text": "낮에는 동네를 돌며 물건을 물어 오자. 입에는 한 번에 {mouth}개까지." },
+        { "who": "narrator", "text": "저녁에 물건을 집 안에 놓아두면 {butler}가 보고 스스로 움직인다." }
+      ]
+    }
+  }
+}

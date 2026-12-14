@@ -1,0 +1,29 @@
+# 집사 육성 일지
+
+기준 문서는 `GAME_SPEC.md`. 작업 전에 항상 해당 섹션을 확인할 것. 특히 §0 작업 규칙과 §13 마일스톤.
+
+- 엔진: Godot 4.x (GDScript), 기준 해상도 **360×640** 세로 (§2의 180×320에서 사용자 요청으로 변경, OPEN_QUESTIONS #14), 정수 배율 스케일링.
+- 수치·대사·아이템은 `data/*.json`에서 읽는다. 코드에 하드코딩 금지.
+- `scripts/core/`는 씬·오토로드에 의존하지 않는 순수 로직. `class_name` 대신 `preload`로 참조한다.
+- 문서에 없는 결정은 `docs/OPEN_QUESTIONS.md`에 기록하고 가장 단순한 방식으로 임시 구현.
+- Godot 4.8 (winget 설치). PATH 별칭이 없어서 전체 경로로 실행:
+  `$env:LOCALAPPDATA\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe`
+- 테스트 실행: `<godot> --headless --path . -s res://tests/run_tests.gd`
+- 화면 캡처: `<godot> --path . --write-movie <dir>\frame.png --fixed-fps 10 --quit-after 5`
+- M1 E2E (2단계 = 앱 재시작 확인, `user://e2e_save.json` 사용):
+  `<godot> --path . res://tests/e2e/m1_flow.tscn -- --phase=create` 후 `-- --phase=resume`
+- M2 E2E (1일차 완주 + 결산 수치 확인): `<godot> --path . res://tests/e2e/m2_flow.tscn`
+- 하루 루프 계산은 `scripts/core/day_run.gd` (난수는 rng 하나, 테스트에서 시드 고정). 화면: morning → explore → evening → night → settlement → home.
+- 아트는 `scripts/art/`의 코드 생성 플레이스홀더. 실제 아트로 바꿀 때 `render()` 시그니처만 유지.
+- 웹 빌드(임시 확인용): `<godot> --headless --path . --export-release "Web" build/web/index.html` → `node tools/serve_web.mjs` → `cloudflared tunnel --url http://localhost:8060` (임시 주소, 끄면 사라짐). 템플릿은 `.export_templates/` (git 제외).
+- UI는 대부분 코드로 조립 (`scripts/ui/ui_kit.gd`, `screen_base.gd`). 문자열은 `data/strings.json`.
+- UI 톤·팔레트는 `scripts/ui/ui_theme.gd` 한 곳에서 관리 (밝은 일지 톤: 크림 종이, 잉크 외곽선, 노랑/민트 포인트). 새 화면도 이 테마를 쓸 것.
+- 폰트는 `data/ui.json` (퓨전 픽셀). UI 코드에서 글자 크기는 `UiTheme.apply_text(ctrl, size)`로만 지정 (픽셀 폰트 정수 크기로 맞춰줌).
+
+## 진행 상황
+- [x] M0 프로젝트 세팅
+- [x] M1 캐릭터 생성 + 저장
+- [x] M2 하루 루프 1회 완주 (E2E 통과. 사람 손 플레이 확인 전)
+- [ ] M3 챕터 1 + 엔딩
+- [ ] M4 일상 모드 + 하루 제한
+- [ ] M5 출시 준비

@@ -1,0 +1,40 @@
+{
+  "nameMaxLength": 6,
+  "defaultName": "집사",
+  "maxAccessories": 2,
+  "layers": {
+    "hair": { "label": "헤어", "options": [
+      { "id": "short", "name": "숏컷" },
+      { "id": "bob", "name": "단발" },
+      { "id": "long", "name": "장발" },
+      { "id": "ponytail", "name": "포니테일" },
+      { "id": "bun", "name": "똥머리" }
+    ] },
+    "hairColor": { "label": "머리색", "options": [
+      { "id": "black", "name": "검정", "rgb": "#2b2730" },
+      { "id": "brown", "name": "갈색", "rgb": "#6b4630" },
+      { "id": "blonde", "name": "탈색 금발", "rgb": "#e8cf7a" },
+      { "id": "pink", "name": "핑크", "rgb": "#f09ab8" },
+      { "id": "ash", "name": "애쉬", "rgb": "#a7a9b4" }
+    ] },
+    "skin": { "label": "피부톤", "options": [
+      { "id": 0, "name": "1단계", "rgb": "#fbe3cf" },
+      { "id": 1, "name": "2단계", "rgb": "#f2cba8" },
+      { "id": 2, "name": "3단계", "rgb": "#d9a47c" },
+      { "id": 3, "name": "4단계", "rgb": "#a8704c" }
+    ] },
+    "outfitColor": { "label": "옷 색", "options": [
+      { "id": "gray", "name": "회색", "rgb": "#8c8c96" },
+      { "id": "navy", "name": "네이비", "rgb": "#34406b" },
+      { "id": "green", "name": "초록", "rgb": "#5a8a5c" },
+      { "id": "yellow", "name": "노랑", "rgb": "#e8c456" },
+      { "id": "red", "name": "빨강", "rgb": "#c9524f" }
+    ] }
+  },
+  "accessories": { "label": "액세서리", "options": [
+    { "id": "glasses", "name": "안경" },
+    { "id": "earphones", "name": "이어폰" },
+    { "id": "blush", "name": "볼 홍조" },
+    { "id": "freckles", "name": "주근깨" }
+  ] }
+}
