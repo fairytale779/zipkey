@@ -1,18 +1,326 @@
 {
-  "note": "챕터 1 일차별 아침 컷씬 (§11). who: butler | cat | narrator. {butler} {cat} 치환.",
+  "note": "챕터 1 일차별 스크립트 (§11). who: butler | cat | narrator | clerk. {butler} {cat} {mouth} {day} 치환. daytime: explore | interview | delivery.",
+  "chapter": 1,
+  "title": "취업 대작전",
+  "lastDay": 14,
   "defaultMorning": [
-    { "who": "narrator", "text": "{day}일차 아침. {butler}는 오늘도 눈이 반쯤 감겨 있다." },
-    { "who": "cat", "text": "(오늘도 쓸 만한 걸 물어 와야겠다)" }
+    {
+      "who": "narrator",
+      "text": "{day}일차 아침. {butler}는 오늘도 눈이 반쯤 감겨 있다."
+    },
+    {
+      "who": "cat",
+      "text": "(오늘도 쓸 만한 걸 물어 와야겠다)"
+    }
   ],
   "days": {
     "1": {
       "goal": "동네에서 쓸 만한 물건을 물어 오자",
       "morning": [
-        { "who": "butler", "text": "또 서류 탈락이야…" },
-        { "who": "butler", "text": "오늘도 라면이나 먹자. {cat}, 너는 사료 먹어." },
-        { "who": "cat", "text": "(이 인간… 내가 키워야겠다)" },
-        { "who": "narrator", "text": "낮에는 동네를 돌며 물건을 물어 오자. 입에는 한 번에 {mouth}개까지." },
-        { "who": "narrator", "text": "저녁에 물건을 집 안에 놓아두면 {butler}가 보고 스스로 움직인다." }
+        {
+          "who": "butler",
+          "text": "또 서류 탈락이야…"
+        },
+        {
+          "who": "butler",
+          "text": "오늘도 라면이나 먹자. {cat}, 너는 사료 먹어."
+        },
+        {
+          "who": "cat",
+          "text": "(이 인간… 내가 키워야겠다)"
+        },
+        {
+          "who": "narrator",
+          "text": "낮에는 동네 곳곳을 눌러 뒤져서 물건을 물어 오자. 입에는 한 번에 {mouth}개까지."
+        },
+        {
+          "who": "narrator",
+          "text": "저녁에 물건을 집 안에 놓아두면 {butler}가 보고 스스로 움직인다."
+        }
+      ]
+    },
+    "2": {
+      "goal": "치즈 대장의 의뢰: 구인 전단지 구해 오기",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "구직 사이트는 봐도 봐도 모르겠다…"
+        },
+        {
+          "who": "cat",
+          "text": "(골목 지붕에 치즈 대장이 날 부르는 소리가 들린다)"
+        },
+        {
+          "who": "narrator",
+          "text": "뒷골목에 가서 치즈 대장에게 말을 걸어 보자."
+        }
+      ],
+      "request": {
+        "npc": "cheese_boss",
+        "name": "치즈 대장",
+        "item": "flyer_job",
+        "reward": 10,
+        "flag": "met_cheese_boss",
+        "collect": "cheese_boss",
+        "ask": [
+          {
+            "who": "npc",
+            "text": "어이, 신입. 네 집사 아직도 백수냐?"
+          },
+          {
+            "who": "npc",
+            "text": "골목 어딘가에 구인 전단지가 붙어 있다. 물어다 줘라. 수고비는 두둑이 주지."
+          }
+        ],
+        "done": [
+          {
+            "who": "npc",
+            "text": "좋아, 그거다. 오늘 밤 네 집사 베개 위에 올려놔라. 수고비는 선불이다."
+          }
+        ],
+        "look": {
+          "body": "short_chubby",
+          "pattern": "tabby",
+          "color": "cheese",
+          "white": "socks",
+          "eye": "yellow",
+          "marks": []
+        },
+        "place": "alley"
+      }
+    },
+    "3": {
+      "goal": "편의점 앞에 떨어진 머리끈을 찾아 보자",
+      "loveEvent": true,
+      "morning": [
+        {
+          "who": "butler",
+          "text": "편의점에 새 알바생이 왔더라. …아니, 그냥 그렇다고."
+        },
+        {
+          "who": "cat",
+          "text": "(얼굴이 빨개졌다. 수상하다)"
+        },
+        {
+          "who": "narrator",
+          "text": "편의점 앞 어딘가에 머리끈이 떨어져 있다고 한다."
+        }
+      ]
+    },
+    "4": {
+      "goal": "집사가 지원서를 끝까지 쓰게 돕자",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "좋아, 오늘은 진짜 지원서 쓴다. 진짜로."
+        },
+        {
+          "who": "narrator",
+          "text": "작업 진척이 40을 넘으면 8일차 서류 발표에서 합격할 수 있다. 지금 {work}."
+        }
+      ]
+    },
+    "5": {
+      "goal": "비 오는 날. 지붕 있는 곳만 돌자",
+      "weather": "rain",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "비 온다… 오늘은 이불 밖은 위험해."
+        },
+        {
+          "who": "narrator",
+          "text": "비가 와서 놀이터와 게시판 쪽은 못 간다. 오늘은 지붕 있는 곳만."
+        }
+      ]
+    },
+    "6": {
+      "goal": "주말. 집사가 뒹구는 동안 동네 순찰",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "주말이다! 오늘은 아무것도 안 할 거야."
+        },
+        {
+          "who": "cat",
+          "text": "(평일에도 아무것도 안 했잖아)"
+        }
+      ]
+    },
+    "7": {
+      "goal": "주말 이틀째. 내일 서류 발표 전에 마음 다잡게 하기",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "내일 서류 결과 나온다… 무섭다."
+        },
+        {
+          "who": "cat",
+          "text": "(꾹꾹이라도 해 줘야겠다)"
+        }
+      ]
+    },
+    "8": {
+      "goal": "서류 결과 발표의 날",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "떨린다… 결과 확인한다…"
+        }
+      ],
+      "check": {
+        "stat": "work",
+        "min": 40,
+        "pass": {
+          "flag": "docs_passed",
+          "effects": {
+            "mental": 8
+          },
+          "lines": [
+            {
+              "who": "butler",
+              "text": "어? 서류 합격…? 합격이래! {cat}, 나 합격했어!"
+            },
+            {
+              "who": "cat",
+              "text": "(내가 키운 보람이 있군)"
+            }
+          ]
+        },
+        "fail": {
+          "flag": "docs_failed",
+          "repeat": true,
+          "effects": {
+            "mental": -5
+          },
+          "lines": [
+            {
+              "who": "butler",
+              "text": "…또 떨어졌네. 지원서를 좀 더 제대로 썼어야 했나."
+            },
+            {
+              "who": "narrator",
+              "text": "작업 진척을 40까지 올리면 다시 도전할 수 있다. (재도전)"
+            }
+          ]
+        }
+      }
+    },
+    "9": {
+      "goal": "집사 친구가 놀러 왔다",
+      "morning": [
+        {
+          "who": "narrator",
+          "text": "띵동. {butler}의 친구가 놀러 왔다. 낯선 냄새가 난다."
+        }
+      ],
+      "choice": {
+        "prompt": "낯선 사람에게 어떻게 할까?",
+        "options": [
+          {
+            "id": "guard",
+            "label": "하악! 경계한다",
+            "effects": {
+              "bond": 3,
+              "mental": -1
+            },
+            "line": "{butler}: 우리 {cat}가 나 지켜 주는 거야? …든든하다."
+          },
+          {
+            "id": "charm",
+            "label": "골골, 애교 부린다",
+            "effects": {
+              "social": 4,
+              "mental": 2
+            },
+            "line": "친구: 와 고양이 진짜 순하다! 너 요즘 표정 좋아졌네? {butler}가 오랜만에 웃었다."
+          }
+        ]
+      }
+    },
+    "10": {
+      "goal": "집사가 감기에 걸렸다. 곁에 있어 주자",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "콜록… 머리가 띵하다…"
+        },
+        {
+          "who": "narrator",
+          "text": "오늘 밤엔 '곁에 있기'를 할 수 있다. 친밀도가 크게 오른다."
+        }
+      ]
+    },
+    "11": {
+      "goal": "면접 일정 확정. 멘탈을 지켜 주자",
+      "morningEffects": {
+        "mental": -10
+      },
+      "morning": [
+        {
+          "who": "butler",
+          "text": "면접 날짜가 잡혔어. 14일… 사흘 뒤야."
+        },
+        {
+          "who": "butler",
+          "text": "어떡하지. 나 말 제대로 못 할 것 같아."
+        },
+        {
+          "who": "narrator",
+          "text": "{butler}의 멘탈이 크게 흔들렸다."
+        }
+      ]
+    },
+    "12": {
+      "goal": "면접 연습을 도와주자. 좋은 답변에 \"냥!\"",
+      "daytime": "interview",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "{cat}, 내가 연습할 테니까 들어 줄래?"
+        },
+        {
+          "who": "narrator",
+          "text": "좋은 답변이 나오면 \"냥!\"을 눌러 주자. 세 문제."
+        }
+      ]
+    },
+    "13": {
+      "goal": "면접 전날 밤. 푹 재우자",
+      "actionMult": {
+        "purring": 2
+      },
+      "morning": [
+        {
+          "who": "butler",
+          "text": "내일이 면접이다. 오늘은 일찍 자야지…"
+        },
+        {
+          "who": "narrator",
+          "text": "오늘 밤 골골송 효과가 두 배다."
+        }
+      ]
+    },
+    "14": {
+      "goal": "USB를 회사까지 배달하자! (60초)",
+      "daytime": "delivery",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "다녀올게! 정장 어때? …늦었다, 간다!"
+        },
+        {
+          "who": "narrator",
+          "text": "쾅. 문이 닫혔다. 책상 위에 USB가 덩그러니 남아 있다."
+        },
+        {
+          "who": "cat",
+          "text": "(저거 발표 자료잖아…!)"
+        },
+        {
+          "who": "narrator",
+          "text": "동네 지도에서 회사까지 길을 골라 60초 안에 배달하자. 큰 개 조심!"
+        }
       ]
     }
   }

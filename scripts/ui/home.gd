@@ -17,7 +17,7 @@ func _ready() -> void:
 	var butler: Dictionary = s["butler"]
 
 	var top := HBoxContainer.new()
-	top.add_child(UiKit.tag(GameState.t("home.day_fmt") % [progress["chapter"], progress["day"]]))
+	top.add_child(UiKit.tag(GameState.t("home.chapter_done") if GameState.chapter_done() else GameState.t("home.day_fmt") % [progress["chapter"], progress["day"]]))
 	var coins := UiKit.label(GameState.t("home.coins_fmt") % int(s.get("coins", 0)), 10, HORIZONTAL_ALIGNMENT_RIGHT)
 	coins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(coins)
@@ -41,10 +41,28 @@ func _ready() -> void:
 		st.box.add_child(UiKit.stat_row(str(id), GameState.t("stat." + str(id)), int(stats.get(id, 0))))
 	root_box.add_child(st.root)
 
-	var start := UiKit.primary_button(GameState.t("home.start_day"), 12)
-	start.custom_minimum_size = Vector2(0, 32)
-	start.pressed.connect(start_day)
-	root_box.add_child(start)
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 6)
+	var shop := UiKit.button(GameState.t("home.shop"), 12)
+	shop.custom_minimum_size = Vector2(90, 32)
+	shop.pressed.connect(func() -> void: GameState.goto("shop"))
+	btns.add_child(shop)
+	if GameState.chapter_done():
+		var ending: Dictionary = {}
+		for e in GameState.day_data.get("endings", {}).get("endings", []):
+			if e["id"] == s["flags"]["ch1_ending"]:
+				ending = e
+		var see := UiKit.primary_button(GameState.t("home.ending_fmt") % ending.get("name", ""), 12)
+		see.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		see.pressed.connect(func() -> void: GameState.goto("ending"))
+		btns.add_child(see)
+	else:
+		var start := UiKit.primary_button(GameState.t("home.start_day"), 12)
+		start.custom_minimum_size = Vector2(0, 32)
+		start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		start.pressed.connect(start_day)
+		btns.add_child(start)
+	root_box.add_child(btns)
 	var back := UiKit.button(GameState.t("home.to_title"))
 	back.custom_minimum_size = Vector2(0, 24)
 	back.pressed.connect(func() -> void: GameState.goto("title"))

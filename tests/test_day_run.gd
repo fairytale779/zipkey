@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 
 const Stats := preload("res://scripts/core/stats.gd")
 const Spawns := preload("res://scripts/core/spawns.gd")
+const Town := preload("res://scripts/core/town.gd")
 const DayRun := preload("res://scripts/core/day_run.gd")
 const DayData := preload("res://scripts/core/day_data.gd")
 const SaveData := preload("res://scripts/core/save_data.gd")
@@ -65,11 +66,12 @@ func test_mental_band() -> void:
 func test_spawns_fixed_and_count() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var n: int = data["map"]["spawns"].size()
+	var ids: Array = Town.spot_ids(data["map"])
+	var n: int = ids.size()
 	for i in 20:
-		var list := Spawns.roll(data["spawns"], n, 1, rng)
+		var list := Spawns.roll(data["spawns"], n, 1, rng, ids)
 		assert_true(list.size() >= 6 and list.size() <= 8, "6~8개: %d" % list.size())
-		assert_eq(list[0], {"item": "fish", "spawn": 1, "hidden": false}, "1일차 고정 생선")
+		assert_eq(list[0], {"item": "fish", "spawn": ids.find("home.recycle"), "hidden": false}, "1일차 고정 생선")
 		var used := {}
 		for s in list:
 			assert_true(not used.has(s["spawn"]), "스폰 지점 중복")
@@ -85,7 +87,8 @@ func test_mouth_slots_and_coin() -> void:
 		assert_eq(run.pick("fish"), "carried")
 	assert_eq(run.pick("bug"), "full", "입이 꽉 참")
 	assert_eq(_run("glutton").mouth_slots(), 2, "먹보 입 슬롯 -1")
-	assert_almost(_run("active").move_speed(), 96.0, 0.001, "활발 +20%")
+	assert_almost(_run("active").move_speed(), 1.2, 0.001, "활발 +20%")
+	assert_almost(_run("active").travel_sec(3.0), 2.5, 0.001, "길 3초 → 2.5초")
 
 
 func test_drop_random() -> void:
@@ -241,3 +244,28 @@ func test_reaction_lines_exist() -> void:
 			assert_true(Text.reaction(data["reactions"], a["id"], true, band, rng) != "", "%s 성공 %s" % [a["id"], band])
 			if a["judge"] == "induction":
 				assert_true(Text.reaction(data["reactions"], a["id"], false, band, rng) != "", "%s 실패 %s" % [a["id"], band])
+
+
+# ---- 동네 ----
+
+func test_town_route_and_closed() -> void:
+	var map: Dictionary = data["map"]
+	var r := Town.route(map, "home", "board")
+	assert_eq(r["path"], ["alley", "board"])
+	assert_almost(r["sec"], 6.0)
+	assert_eq(Town.route(map, "home", "company", Town.closed_places(map, false, false)), {}, "회사는 배달 날만")
+	var d := Town.route(map, "home", "company", Town.closed_places(map, false, true))
+	assert_eq(d["path"], ["store", "market", "company"])
+	assert_almost(d["sec"], 16.0)
+	var rain := Town.closed_places(map, true, false)
+	assert_true(rain.has("park") and rain.has("board"), "비 오면 바깥은 닫힘")
+	assert_eq(Town.route(map, "home", "board", rain), {})
+	assert_eq(Town.route(map, "alley", "market", rain)["path"], ["home", "store", "market"], "게시판 막히면 돌아감")
+
+
+func test_town_spots_and_reach() -> void:
+	var map: Dictionary = data["map"]
+	var ids := Town.spot_ids(map)
+	assert_true(ids.has("board.board") and ids.has("store.table") and ids.has("home.recycle"), "고정 스폰 위치")
+	var tree: Dictionary = Town.place(map, "park")["spots"][3]
+	assert_true(not Town.can_reach(tree, 1) and not Town.can_reach(tree, 2) and Town.can_reach(tree, 3))

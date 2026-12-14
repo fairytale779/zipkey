@@ -30,20 +30,12 @@
     "baseTimeSec": 90,
     "baseMouthSlots": 3,
     "sniffPerDay": 1,
-    "moveSpeed": 80,
-    "gravity": 900,
-    "jumpVelocity": [
-      330,
-      380,
-      430
-    ],
-    "crouchHoldSec": 0.35,
+    "moveSpeed": 1,
     "sniffShowSec": 5,
-    "dogKnockback": 140,
-    "dogCooldownSec": 1,
     "dogDetectChance": 1,
-    "map": "maps/ch1_alley",
-    "spawns": "spawns_ch1"
+    "map": "maps/ch1_town",
+    "spawns": "spawns_ch1",
+    "note": "moveSpeed: 이동 시간 배율 기준(성격이 곱함). 점프력 업그레이드 = 높은 곳 뒤지기 단계"
   },
   "induction": {
     "base": 0.35,
@@ -62,5 +54,10 @@
       "lowMax": 30,
       "midMax": 60
     }
+  },
+  "butlerLooks": {
+    "tiredMentalMax": 30,
+    "scruffyLifeMax": 20,
+    "note": "§4-4 상태 외형"
   }
 }

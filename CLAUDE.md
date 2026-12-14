@@ -13,7 +13,9 @@
 - M1 E2E (2단계 = 앱 재시작 확인, `user://e2e_save.json` 사용):
   `<godot> --path . res://tests/e2e/m1_flow.tscn -- --phase=create` 후 `-- --phase=resume`
 - M2 E2E (1일차 완주 + 결산 수치 확인): `<godot> --path . res://tests/e2e/m2_flow.tscn`
-- 하루 루프 계산은 `scripts/core/day_run.gd` (난수는 rng 하나, 테스트에서 시드 고정). 화면: morning → explore → evening → night → settlement → home.
+- M3 E2E (14일 완주 + 엔딩, 스크린샷은 선택): `<godot> --path . res://tests/e2e/m3_flow.tscn -- --shots=<폴더>`
+- 낮 탐험은 점프 플랫포머가 아니라 동네 지도 + 장소 터치 탐색 (`scripts/explore/`, `data/maps/ch1_town.json`, 길 찾기는 `scripts/core/town.gd`). 사용자가 점프 방식을 불편해해서 바꿈.
+- 하루 루프 계산은 `scripts/core/day_run.gd` (난수는 rng 하나, 테스트에서 시드 고정). 화면: morning → explore(12일차 interview, 14일차 배달은 explore 안에서 → 바로 settlement) → evening → night → settlement → home. 14일차 결산 뒤 ending.
 - 아트는 `scripts/art/`의 코드 생성 플레이스홀더. 실제 아트로 바꿀 때 `render()` 시그니처만 유지.
 - 웹 빌드(임시 확인용): `<godot> --headless --path . --export-release "Web" build/web/index.html` → `node tools/serve_web.mjs` → `cloudflared tunnel --url http://localhost:8060` (임시 주소, 끄면 사라짐). 템플릿은 `.export_templates/` (git 제외).
 - UI는 대부분 코드로 조립 (`scripts/ui/ui_kit.gd`, `screen_base.gd`). 문자열은 `data/strings.json`.
@@ -24,6 +26,6 @@
 - [x] M0 프로젝트 세팅
 - [x] M1 캐릭터 생성 + 저장
 - [x] M2 하루 루프 1회 완주 (E2E 통과. 사람 손 플레이 확인 전)
-- [ ] M3 챕터 1 + 엔딩
+- [x] M3 챕터 1 + 엔딩 (14일 E2E 통과. 낮 탐험은 사용자 요청으로 동네 터치 탐색, OPEN_QUESTIONS #28)
 - [ ] M4 일상 모드 + 하루 제한
 - [ ] M5 출시 준비

@@ -1,0 +1,74 @@
+{
+  "note": "삼색이 할매 상점 (§10-3). field: 저장 데이터 upgrades 키. levels[i] = i+1 단계로 올릴 때 가격과 새 값.",
+  "keeper": "삼색이 할매",
+  "greeting": "어서 오렴. 코인 있으면 쓸 만한 걸 가르쳐 주마.",
+  "items": [
+    {
+      "id": "jump",
+      "name": "점프력",
+      "desc": "높은 곳(담장·선반·나무 위)도 뒤진다",
+      "field": "jump",
+      "levels": [
+        {
+          "price": 15,
+          "value": 2,
+          "label": "Lv2"
+        },
+        {
+          "price": 30,
+          "value": 3,
+          "label": "Lv3"
+        }
+      ]
+    },
+    {
+      "id": "mouth",
+      "name": "입 슬롯 +1",
+      "desc": "한 번에 더 많이 문다 (최대 5칸)",
+      "field": "mouth",
+      "levels": [
+        {
+          "price": 20,
+          "value": 4,
+          "label": "4칸"
+        },
+        {
+          "price": 40,
+          "value": 5,
+          "label": "5칸"
+        }
+      ]
+    },
+    {
+      "id": "exploreTime",
+      "name": "탐험 시간 +15초",
+      "desc": "낮에 더 오래 돌아다닌다 (최대 +30초)",
+      "field": "exploreTime",
+      "levels": [
+        {
+          "price": 20,
+          "value": 105,
+          "label": "105초"
+        },
+        {
+          "price": 40,
+          "value": 120,
+          "label": "120초"
+        }
+      ]
+    },
+    {
+      "id": "sniff",
+      "name": "냄새 맡기 +1",
+      "desc": "하루 2회",
+      "field": "sniff",
+      "levels": [
+        {
+          "price": 25,
+          "value": 2,
+          "label": "2회"
+        }
+      ]
+    }
+  ]
+}

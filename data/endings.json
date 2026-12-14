@@ -1,0 +1,29 @@
+{
+  "note": "챕터 1 엔딩 (§11). 점수 = 사회성 + 작업 진척 × workWeight + 멘탈 × mentalWeight + (USB 배달 성공 ? usbBonus : usbPenalty). 위에서부터 처음 맞는 것.",
+  "score": { "workWeight": 0.5, "mentalWeight": 0.3, "usbFlag": "usb_delivered", "usbBonus": 20, "usbPenalty": -20 },
+  "endings": [
+    { "id": "pass", "name": "합격", "minScore": 80, "outfit": "suit",
+      "lines": [
+        { "who": "narrator", "text": "일주일 뒤, 첫 출근 날 아침." },
+        { "who": "butler", "text": "{cat}! 나 합격했어! 다 네 덕분이야." },
+        { "who": "narrator", "text": "그날 저녁, {cat}의 밥그릇이 고급 캔으로 바뀌었다." }
+      ] },
+    { "id": "second", "name": "2차 면접", "minScore": 50, "nextChapter": { "social": -5 },
+      "lines": [
+        { "who": "butler", "text": "2차 면접 보러 오래! 아직 끝난 게 아니야." },
+        { "who": "cat", "text": "(한 번 더 키워야겠군)" }
+      ] },
+    { "id": "fail", "name": "불합격, 그래도 성장", "minScore": -999, "effects": { "bond": 15 },
+      "lines": [
+        { "who": "butler", "text": "떨어졌어. 그래도… 예전 같으면 지원도 안 했을 거야." },
+        { "who": "butler", "text": "너 덕분에 다시 해볼게." }
+      ] }
+  ],
+  "bonus": { "id": "clerk", "name": "보너스: 편의점 알바생", "needEnding": "pass", "stat": "love", "min": 40,
+    "lines": [
+      { "who": "clerk", "text": "어? 정장 입으셨네요. 취업하셨어요? 축하드려요!" },
+      { "who": "butler", "text": "아, 네… 감사합니다… (얼굴이 새빨개졌다)" }
+    ] },
+  "nextChapterTitle": "챕터 2 · 신입 생존기",
+  "comingSoon": "챕터 2 준비 중이에요. 조금만 기다려 주세요!"
+}

@@ -5,6 +5,7 @@ extends RefCounted
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const PaperBg := preload("res://scripts/ui/paper_bg.gd")
 const Stage := preload("res://scripts/ui/stage.gd")
+const WebLineEdit := preload("res://scripts/ui/web_line_edit.gd")
 
 const ACCENT := UiTheme.ORANGE
 const WARN := UiTheme.WARN
@@ -119,6 +120,7 @@ static func name_row(title: String, max_len: int, placeholder: String) -> Dictio
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	edit.custom_minimum_size = Vector2(0, 20)
 	UiTheme.apply_text(edit, 10)
+	edit.add_child(WebLineEdit.new())  # 웹에선 진짜 입력칸을 겹침 (폰 키보드·한글)
 	row.add_child(name_l)
 	row.add_child(edit)
 	return {"row": row, "edit": edit}

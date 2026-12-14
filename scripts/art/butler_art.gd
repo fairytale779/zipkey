@@ -121,11 +121,12 @@ static func build_mask(hair: String) -> Array[String]:
 	return rows
 
 
-static func render(butler: Dictionary, options: Dictionary) -> Image:
+## looks: 상태 외형 (§4-4, core/butler_looks.gd) "tired" | "scruffy" | "blush" | "suit"
+static func render(butler: Dictionary, options: Dictionary, looks: Array = []) -> Image:
 	var layers: Dictionary = options.get("layers", {})
 	var hair_c := _rgb(layers, "hairColor", butler.get("hairColor"))
 	var skin_c := _rgb(layers, "skin", butler.get("skin"))
-	var outfit_c := _rgb(layers, "outfitColor", butler.get("outfitColor"))
+	var outfit_c := SUIT if looks.has("suit") else _rgb(layers, "outfitColor", butler.get("outfitColor"))
 	var colors := {"s": skin_c, "a": skin_c, "H": hair_c, "o": outfit_c, "y": EYE, "w": MOUTH, "P": PANTS, "k": SHOES}
 
 	var img := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
@@ -146,8 +147,30 @@ static func render(butler: Dictionary, options: Dictionary) -> Image:
 			img.set_pixel(p[0] + OX, p[1] + OY, c)
 			img.set_pixel(31 - p[0] + OX, p[1] + OY, c)
 
+	_apply_looks(img, looks, skin_c, hair_c)
 	CatArt.draw_outline(img, OUTLINE)
 	return img
+
+
+const SUIT := Color("#33395a")
+const LOOKS_PX := {
+	# 다크서클 + 처진 입꼬리 + 삐친 머리
+	"tired": [["#7d6a8a", [[10, 12], [11, 12], [12, 12]]], ["#b0605a", [[14, 15]]], ["hair", [[12, 4], [13, 3], [9, 5]]]],
+	# 수염 자국 + 옷 얼룩
+	"scruffy": [["#6b6470", [[12, 15], [14, 16], [13, 16], [11, 14]]], ["#c9b27a", [[10, 24], [11, 24], [11, 25]]]],
+	"blush": [["#f08a8a", [[9, 13], [10, 13]]]],
+	# 흰 셔츠 V + 넥타이 (가운데 줄은 대칭 복사 안 함)
+	"suit": [["#f4f4f4", [[14, 17], [15, 17], [15, 18], [14, 18], [15, 19]]], ["#d0614c", [[15, 18], [15, 19], [15, 20], [15, 21], [15, 22]]]],
+}
+
+
+static func _apply_looks(img: Image, looks: Array, skin_c: Color, hair_c: Color) -> void:
+	for look in looks:
+		for group in LOOKS_PX.get(look, []):
+			var c: Color = hair_c if group[0] == "hair" else Color(group[0])
+			for p in group[1]:
+				img.set_pixel(p[0] + OX, p[1] + OY, c)
+				img.set_pixel(31 - p[0] + OX, p[1] + OY, c)
 
 
 static func _rgb(layers: Dictionary, layer: String, id: Variant) -> Color:

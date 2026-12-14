@@ -1,19 +1,116 @@
 [
-  { "id": "kneading", "name": "꾹꾹이", "judge": "always", "tags": ["emotion", "cute"],
-    "effects": { "mental": 6 } },
-  { "id": "purring", "name": "골골송", "judge": "always", "tags": ["emotion", "cute"],
-    "effects": { "mental": 4 }, "nextDay": { "mental": 2 } },
-  { "id": "greet", "name": "문 앞 마중", "judge": "always", "tags": ["emotion", "cute"],
-    "effects": { "bond": 4 }, "firstOnly": true, "maxPerNight": 1 },
-  { "id": "lap", "name": "무릎 점거", "judge": "always", "tags": ["emotion", "cute"],
-    "effects": { "mental": 5, "work": -3 } },
-  { "id": "keyboard", "name": "키보드 점령", "judge": "always", "tags": ["emotion"],
-    "effects": { "mental": 3, "work": -5, "bond": 2 } },
-  { "id": "cheer", "name": "응원하기", "judge": "induction",
-    "effects": { "work": 6, "social": 2 } },
-  { "id": "knock", "name": "물건 떨어뜨리기", "judge": "induction",
-    "effects": { "life": 5, "mental": -3 } },
-  { "id": "zoomies", "name": "새벽 우다다", "judge": "induction",
-    "effects": {}, "nextDay": { "life": 4, "mental": -4 } },
-  { "id": "gift", "name": "선물 놓기", "judge": "item" }
+  {
+    "id": "kneading",
+    "name": "꾹꾹이",
+    "judge": "always",
+    "tags": [
+      "emotion",
+      "cute"
+    ],
+    "effects": {
+      "mental": 6
+    }
+  },
+  {
+    "id": "purring",
+    "name": "골골송",
+    "judge": "always",
+    "tags": [
+      "emotion",
+      "cute"
+    ],
+    "effects": {
+      "mental": 4
+    },
+    "nextDay": {
+      "mental": 2
+    }
+  },
+  {
+    "id": "greet",
+    "name": "문 앞 마중",
+    "judge": "always",
+    "tags": [
+      "emotion",
+      "cute"
+    ],
+    "effects": {
+      "bond": 4
+    },
+    "firstOnly": true,
+    "maxPerNight": 1
+  },
+  {
+    "id": "lap",
+    "name": "무릎 점거",
+    "judge": "always",
+    "tags": [
+      "emotion",
+      "cute"
+    ],
+    "effects": {
+      "mental": 5,
+      "work": -3
+    }
+  },
+  {
+    "id": "keyboard",
+    "name": "키보드 점령",
+    "judge": "always",
+    "tags": [
+      "emotion"
+    ],
+    "effects": {
+      "mental": 3,
+      "work": -5,
+      "bond": 2
+    }
+  },
+  {
+    "id": "cheer",
+    "name": "응원하기",
+    "judge": "induction",
+    "effects": {
+      "work": 6,
+      "social": 2
+    }
+  },
+  {
+    "id": "knock",
+    "name": "물건 떨어뜨리기",
+    "judge": "induction",
+    "effects": {
+      "life": 5,
+      "mental": -3
+    }
+  },
+  {
+    "id": "zoomies",
+    "name": "새벽 우다다",
+    "judge": "induction",
+    "effects": {},
+    "nextDay": {
+      "life": 4,
+      "mental": -4
+    }
+  },
+  {
+    "id": "stay_by",
+    "name": "곁에 있기",
+    "judge": "always",
+    "tags": [
+      "emotion"
+    ],
+    "days": [
+      10
+    ],
+    "effects": {
+      "bond": 10
+    }
+  },
+  {
+    "id": "gift",
+    "name": "선물 놓기",
+    "judge": "item"
+  }
 ]

@@ -8,6 +8,7 @@ extends RefCounted
 
 const Stats := preload("res://scripts/core/stats.gd")
 const Options := preload("res://scripts/core/options.gd")
+const Story := preload("res://scripts/core/story.gd")
 
 var data: Dictionary
 var rng: RandomNumberGenerator
@@ -31,6 +32,16 @@ var night_results: Array = []
 var night_extra: Dictionary = {}  ## 밤 끝 자동 이벤트 결과
 var ended := false
 
+## ---- 챕터 스크립트 (M3) ----
+var day_def: Dictionary = {}  ## data.story 의 그날 정의
+var flags: Dictionary = {}
+var collected_cats: Array = []
+var check_result := ""  ## "pass" | "fail" | "" (서류 발표 같은 아침 판정)
+var repeat_day := false  ## true 면 다음 날로 안 넘어감 (재도전)
+var choice_made := ""
+var request_state := ""  ## "" 없음 | "none" 아직 | "active" 받음 | "done" 완료
+var minigame_result: Dictionary = {}
+
 
 func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator) -> void:
 	save = p_save.duplicate(true)
@@ -42,6 +53,11 @@ func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator)
 	inventory = save.get("inventory", []).duplicate()
 	treasures = save.get("collection", {}).get("treasures", []).duplicate()
 	sniff_left = int(save.get("upgrades", {}).get("sniff", data["config"]["explore"]["sniffPerDay"]))
+	day_def = Story.day_def(data.get("story", {}), day)
+	flags = save.get("flags", {}).duplicate(true)
+	collected_cats = save.get("collection", {}).get("cats", []).duplicate()
+	if day_def.has("request"):
+		request_state = "none"
 
 
 # ---- 공통 ----
@@ -95,7 +111,45 @@ func begin_morning() -> Dictionary:
 	var pending: Dictionary = save.get("pending", {})
 	morning_deltas = _apply(pending)
 	save["pending"] = {}
+	Stats.add_into(morning_deltas, _apply(day_def.get("morningEffects", {})))
+	var check: Dictionary = day_def.get("check", {})
+	if not check.is_empty():
+		var ok := int(stats.get(str(check["stat"]), 0)) >= int(check["min"])
+		check_result = "pass" if ok else "fail"
+		var branch: Dictionary = check.get(check_result, {})
+		if branch.has("flag"):
+			flags[str(branch["flag"])] = true
+		repeat_day = bool(branch.get("repeat", false))
+		Stats.add_into(morning_deltas, _apply(branch.get("effects", {})))
 	return morning_deltas
+
+
+## 아침 판정 결과 대사 (없으면 []).
+func check_lines() -> Array:
+	if check_result == "":
+		return []
+	return day_def.get("check", {}).get(check_result, {}).get("lines", [])
+
+
+func daytime() -> String:
+	return Story.daytime(day_def)
+
+
+func weather() -> String:
+	return str(day_def.get("weather", ""))
+
+
+## 선택 이벤트 (예: 9일차 친구 방문). 반환 {deltas, line}
+func choose(option_id: String) -> Dictionary:
+	if choice_made != "":
+		return {}
+	for o in day_def.get("choice", {}).get("options", []):
+		if o["id"] == option_id:
+			choice_made = option_id
+			if o.has("flag"):
+				flags[str(o["flag"])] = true
+			return {"deltas": _apply(o.get("effects", {})), "line": str(o.get("line", ""))}
+	return {}
 
 
 # ---- 낮 탐험 (§6) ----
@@ -109,14 +163,18 @@ func mouth_slots() -> int:
 	return maxi(1, base + int(peffect("mouthSlotDelta", 0)))
 
 
+## 이동 속도 배율 (활발 +20%). 길 시간을 이것으로 나눔.
 func move_speed() -> float:
-	return float(cfg("explore.moveSpeed", 80)) * peffect("exploreSpeedMul", 1.0)
+	return float(cfg("explore.moveSpeed", 1.0)) * peffect("exploreSpeedMul", 1.0)
 
 
-func jump_velocity() -> float:
-	var list: Array = cfg("explore.jumpVelocity", [330])
-	var lv := clampi(int(save.get("upgrades", {}).get("jump", 1)), 1, list.size())
-	return float(list[lv - 1])
+func travel_sec(base_sec: float) -> float:
+	return base_sec / maxf(0.1, move_speed())
+
+
+## 점프력 단계 (상점). 높은 곳 뒤지기에 씀.
+func jump_level() -> int:
+	return int(save.get("upgrades", {}).get("jump", 1))
 
 
 func can_carry() -> bool:
@@ -134,9 +192,33 @@ func pick(id: String) -> String:
 	if not can_carry():
 		return "full"
 	carried.append(id)
+	if def.has("flagOnPick"):
+		flags[str(def["flagOnPick"])] = true
 	if def.get("treasure", false) and not treasures.has(id):
 		treasures.append(id)
 	return "carried"
+
+
+## 동네 냥이 의뢰 (§6-2). 말 걸기 → 처음엔 의뢰 받음("ask"), 의뢰 물건을 물고 있으면 완료("done").
+## 완료 시 코인 보상 (성격 보정). 물건은 그대로 입에 남음 (집사에게 가져가라는 의뢰).
+func talk_npc() -> String:
+	var req: Dictionary = day_def.get("request", {})
+	if req.is_empty() or request_state == "done":
+		return ""
+	if carried.has(str(req["item"])):
+		request_state = "done"
+		coins_earned += request_reward()
+		if req.has("flag"):
+			flags[str(req["flag"])] = true
+		if req.has("collect") and not collected_cats.has(req["collect"]):
+			collected_cats.append(req["collect"])
+		return "done"
+	request_state = "active"
+	return "ask"
+
+
+func request_reward() -> int:
+	return roundi(int(day_def.get("request", {}).get("reward", 0)) * peffect("requestRewardMul", 1.0))
 
 
 ## 개와 닿았을 때 들켰는지 (§6-2, 새침 -50%).
@@ -248,6 +330,8 @@ func action_available(id: String) -> bool:
 	var a := action_def(id)
 	if a.is_empty() or ap_left() <= 0 or ended:
 		return false
+	if a.has("days") and not a["days"].has(day):
+		return false
 	if a.get("firstOnly", false) and not night_log.is_empty():
 		return false
 	if a.has("maxPerNight") and night_log.count(id) >= int(a["maxPerNight"]):
@@ -270,6 +354,7 @@ func do_action(id: String, item_id: String = "") -> Dictionary:
 		mult *= peffect("emotionCareMul", 1.0)
 	if tags.has("cute"):
 		mult *= peffect("cuteActionMul", 1.0)
+	mult *= float(day_def.get("actionMult", {}).get(id, 1.0))
 	var r := {"id": id, "success": true, "deltas": {}, "next_day": {}, "mult": mult, "band": band, "item": ""}
 	night_log.append(id)
 	match str(a.get("judge", "always")):
@@ -301,6 +386,33 @@ func end_night() -> Dictionary:
 	if chance > 0.0 and rng.randf() < chance:
 		night_extra = {"autoZoomies": true, "deltas": _apply({"mental": int(peffect("nightZoomiesMental", 0))})}
 	return night_extra
+
+
+# ---- 미니게임 (M3) ----
+
+## 면접 연습 결과 적용 (12일차).
+func apply_interview(correct: int, wrong: int, cfg: Dictionary) -> Dictionary:
+	var d := {}
+	for i in correct:
+		Stats.add_into(d, cfg.get("perCorrect", {}))
+	for i in wrong:
+		Stats.add_into(d, cfg.get("perWrong", {}))
+	minigame_result = {"type": "interview", "correct": correct, "wrong": wrong, "deltas": _apply(d)}
+	return minigame_result
+
+
+## USB 배달 결과 적용 (14일차).
+func apply_delivery(success: bool, cfg: Dictionary) -> Dictionary:
+	var branch: Dictionary = cfg.get("success" if success else "fail", {})
+	if success:
+		flags[str(cfg.get("flag", "usb_delivered"))] = true
+	minigame_result = {"type": "delivery", "success": success, "deltas": _apply(branch.get("effects", {})), "line": str(branch.get("line", ""))}
+	return minigame_result
+
+
+## 챕터 마지막 날이고 재도전이 아니면 결산 뒤 엔딩.
+func is_chapter_end() -> bool:
+	return not repeat_day and day >= Story.last_day(data.get("story", {}))
 
 
 # ---- 결산 (§10) ----
@@ -341,5 +453,7 @@ func commit() -> Dictionary:
 		s["history"] = {}
 	s["history"]["lastNightActions"] = night_log.duplicate()
 	s["pending"] = next_day.duplicate()
-	s["progress"]["day"] = day + 1
+	s["flags"] = flags.duplicate(true)
+	s["collection"]["cats"] = collected_cats.duplicate()
+	s["progress"]["day"] = day if repeat_day else day + 1
 	return s

@@ -39,31 +39,46 @@ func _run() -> void:
 		morning.advance()
 		await _hold(1)
 
-	# 낮 탐험: 실제 입력으로 움직이는지 + 아이템 줍기
+	# 낮 탐색: 화면 터치로 뒤지기 + 지도 이동
 	var ex: Node = await _wait_scene("explore")
 	var run: RefCounted = GameState.day_run
-	_check(ex.item_ids().has("fish"), "1일차 고정 생선이 맵에 없음: %s" % [ex.item_ids()])
+	_check(ex.where_is("fish") == "home.recycle", "1일차 고정 생선 위치: %s" % ex.where_is("fish"))
 	await _hold(10)
-	var x0: float = ex.cat.position.x
-	Input.action_press("move_right")
-	await _hold(20)
-	Input.action_release("move_right")
-	_check(ex.cat.position.x > x0 + 10, "오른쪽 입력으로 안 움직임: %s → %s" % [x0, ex.cat.position.x])
-	# 화면 터치 버튼(▶)으로도 움직이는지
-	var x1: float = ex.cat.position.x
-	await _touch(Vector2(110, 594), 15)
-	_check(ex.cat.position.x > x1 + 5, "▶ 터치 버튼으로 안 움직임: %s → %s" % [x1, ex.cat.position.x])
-	Input.action_press("jump")
+	var rr: Array = ex._spot_def("recycle")["rect"]
+	await _touch(ex._place.global_position + Vector2(rr[0] + rr[2] / 2.0, rr[1] + rr[3] / 2.0) * 2.0, 2)
+	await _until(func() -> bool: return run.carried.has("fish"), 120)
+	_check(run.carried.has("fish"), "재활용 상자를 눌러도 생선을 못 찾음")
+	ex.toggle_map()
 	await _hold(2)
-	Input.action_release("jump")
-	await _hold(6)
-	_check(ex.cat.position.y < float(GameState.day_data["map"]["groundY"]) - 5, "점프가 안 됨: y=%s" % ex.cat.position.y)
-	await _hold(30)
-	ex.debug_pick("fish")
+	_check(ex.view == "town", "지도로 안 바뀜")
+	await _touch(ex._town.global_position + ex._town.node_pos("alley"), 2)
+	await _until(func() -> bool: return ex.place_id == "alley" and not ex.busy, 600)
+	_check(ex.place_id == "alley", "지도 터치로 뒷골목에 못 감: %s" % ex.place_id)
+	if ex._dog_t >= 0.0:
+		ex.hide_from_dog()
+	_check(ex.time_left < float(run.explore_time()) - 2.5, "이동에 시간이 안 듦: %s" % ex.time_left)
+	ex.dog_appears()
+	await _hold(3)
+	ex.hide_from_dog()
+	_check(run.carried.has("fish"), "숨었는데 뺏김")
+	await _hold(5)
 	ex.debug_pick("flyer_job")
 	ex.debug_pick("coin")
 	ex.debug_pick("bottlecap")
 	_check(run.carried == ["fish", "flyer_job", "bottlecap"], "입에 문 것: %s" % [run.carried])
+	# 개에게 들키면 하나 떨어뜨리고, 그 장소에 다시 생김
+	var before: int = run.carried.size()
+	ex.dog_appears()
+	ex._dog_t = 0.0
+	await _hold(3)
+	_check(run.carried.size() == before - 1 or GameState.day_data["config"]["explore"]["dogDetectChance"] < 1, "개에게 안 뺏김")
+	var lost := ""
+	for id in ["fish", "flyer_job", "bottlecap"]:
+		if not run.carried.has(id):
+			lost = id
+	_check(lost != "" and ex.where_is(lost).begins_with("alley."), "떨어뜨린 물건이 골목에 없음: %s" % ex.where_is(lost))
+	ex.debug_pick(lost)
+	_check(run.carried.size() == before, "다시 주움")
 	_check(ex.debug_pick("bug") == "full", "입 슬롯 3칸 초과")
 	_check(run.coins_earned >= 1, "동전")
 	await _hold(5)
@@ -161,6 +176,13 @@ func _wait_scene(scene: String) -> Node:
 	_check(false, "화면에 도달하지 못함: " + scene)
 	_finish()
 	return null
+
+
+func _until(cond: Callable, frames: int) -> void:
+	for i in frames:
+		if cond.call():
+			return
+		await get_tree().physics_frame
 
 
 func _hold(frames: int) -> void:

@@ -9,6 +9,8 @@ const DayData := preload("res://scripts/core/day_data.gd")
 const DayRun := preload("res://scripts/core/day_run.gd")
 const ButlerAppearance := preload("res://scripts/core/butler_appearance.gd")
 const Text := preload("res://scripts/core/text.gd")
+const ButlerLooks := preload("res://scripts/core/butler_looks.gd")
+const Story := preload("res://scripts/core/story.gd")
 
 signal data_reloaded
 
@@ -131,12 +133,38 @@ func finish_day() -> Error:
 	return save_game()
 
 
+## 지금 집사 상태 외형 (§4-4). 진행 중인 하루가 있으면 그 스탯 기준.
+func butler_looks() -> Array:
+	var stats: Dictionary = day_run.stats if day_run != null else save.get("stats", {})
+	var love_event: bool = day_run != null and day_run.day_def.get("loveEvent", false)
+	var suit: bool = str(save.get("flags", {}).get("ch1_ending", "")) == "pass"
+	return ButlerLooks.looks(stats, config.get("butlerLooks", {}), love_event, suit)
+
+
+## 챕터 1 엔딩 판정 결과를 저장에 남김 (§11).
+func record_ending() -> Dictionary:
+	var r := Story.ending(save.get("stats", {}), save.get("flags", {}), day_data.get("endings", {}))
+	save["flags"]["ch1_ending"] = str(r["ending"].get("id", ""))
+	save["flags"]["ch1_bonus"] = r["bonus"]
+	if r["ending"].has("effects"):
+		var st: Dictionary = save["stats"]
+		for k in r["ending"]["effects"]:
+			st[k] = clampi(int(st.get(k, 0)) + int(r["ending"]["effects"][k]), int(get_config("stats.min", 0)), int(get_config("stats.max", 100)))
+	save_game()
+	return r
+
+
+func chapter_done() -> bool:
+	return str(save.get("flags", {}).get("ch1_ending", "")) != ""
+
+
 ## 대사 치환용 이름들.
 func text_vars(extra: Dictionary = {}) -> Dictionary:
 	var v := {
 		"butler": ButlerAppearance.display_name(save.get("butler", {}), butler_options),
 		"cat": str(save.get("cat", {}).get("name", "")),
 		"day": int(save.get("progress", {}).get("day", 1)),
+		"work": int(save.get("stats", {}).get("work", 0)),
 	}
 	if day_run != null:
 		v["mouth"] = day_run.mouth_slots()

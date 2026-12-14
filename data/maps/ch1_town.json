@@ -1,0 +1,62 @@
+{
+  "note": "챕터 1 동네 (낮 탐색, OPEN_QUESTIONS #28). 좌표는 170x150 논리 픽셀(화면에 2배). places[].map: 동네 지도 위치. spots: 눌러서 뒤지는 곳 [x,y,w,h], reach: 필요한 점프력 단계. dog: 들어갈 때 큰 개가 나올 확률. outdoor: 비 오는 날 못 감. deliveryOnly: 14일차에만 보임.",
+  "size": [170, 150],
+  "groundY": 100,
+  "start": "home",
+  "home": "home",
+  "searchSec": 0.8,
+  "walkSec": 0.35,
+  "dogReactSec": 1.1,
+  "deliveryDogChance": 0.45,
+  "places": [
+    { "id": "home", "name": "우리 집 앞", "map": [28, 118], "wall": "#f6e3c8", "ground": "#c9b9a6", "dog": 0,
+      "spots": [
+        { "id": "pot", "name": "화분", "kind": "pot", "rect": [16, 80, 18, 20] },
+        { "id": "mailbox", "name": "우편함", "kind": "mailbox", "rect": [48, 62, 16, 22] },
+        { "id": "recycle", "name": "재활용 상자", "kind": "box", "rect": [104, 78, 34, 22] },
+        { "id": "wall", "name": "담장 위", "kind": "ledge", "rect": [120, 36, 44, 8], "reach": 2 } ] },
+    { "id": "alley", "name": "뒷골목", "map": [40, 70], "wall": "#d9c2b0", "ground": "#8a8f99", "dog": 0.3,
+      "npc": [146, 100],
+      "spots": [
+        { "id": "trash", "name": "쓰레기통", "kind": "trash", "rect": [14, 72, 22, 28] },
+        { "id": "bike", "name": "자전거 밑", "kind": "bike", "rect": [46, 78, 38, 22] },
+        { "id": "boxes", "name": "박스 더미", "kind": "box", "rect": [94, 70, 30, 30] },
+        { "id": "roof", "name": "지붕 위", "kind": "roof", "rect": [84, 20, 70, 8], "reach": 3 } ] },
+    { "id": "pcbang", "name": "피시방", "map": [22, 28], "wall": "#3b3f58", "ground": "#5b5f78", "dog": 0, "indoor": true,
+      "spots": [
+        { "id": "desk", "name": "컴퓨터 책상", "kind": "desk", "rect": [12, 62, 52, 38] },
+        { "id": "chair", "name": "의자 밑", "kind": "chair", "rect": [70, 76, 22, 24] },
+        { "id": "sofa", "name": "소파 틈", "kind": "sofa", "rect": [104, 76, 54, 24] },
+        { "id": "shelf", "name": "선반 위", "kind": "ledge", "rect": [100, 30, 54, 6], "reach": 2 } ] },
+    { "id": "board", "name": "동네 게시판", "map": [92, 66], "wall": "#cfe6f0", "ground": "#b7c48f", "dog": 0.2, "outdoor": true,
+      "spots": [
+        { "id": "board", "name": "게시판", "kind": "board", "rect": [46, 34, 52, 38] },
+        { "id": "bench", "name": "벤치 밑", "kind": "bench", "rect": [10, 82, 34, 18] },
+        { "id": "bush", "name": "덤불", "kind": "bush", "rect": [112, 76, 40, 24] },
+        { "id": "pole", "name": "전봇대 위", "kind": "pole", "rect": [152, 8, 10, 40], "reach": 2 } ] },
+    { "id": "store", "name": "편의점 앞", "map": [80, 128], "wall": "#e3f5fb", "ground": "#d8d8d8", "dog": 0.1,
+      "spots": [
+        { "id": "vending", "name": "자판기 옆", "kind": "vending", "rect": [8, 48, 24, 52] },
+        { "id": "table", "name": "파라솔 테이블", "kind": "table", "rect": [52, 64, 46, 36] },
+        { "id": "bins", "name": "분리수거함", "kind": "trash", "rect": [112, 74, 22, 26] },
+        { "id": "cart", "name": "카트", "kind": "cart", "rect": [140, 80, 24, 20] } ] },
+    { "id": "park", "name": "놀이터", "map": [140, 36], "wall": "#cfe6f0", "ground": "#e8d29a", "dog": 0.35, "outdoor": true,
+      "spots": [
+        { "id": "slide", "name": "미끄럼틀", "kind": "slide", "rect": [12, 50, 40, 50] },
+        { "id": "sand", "name": "모래밭", "kind": "sand", "rect": [62, 88, 50, 12] },
+        { "id": "swing", "name": "그네", "kind": "swing", "rect": [122, 48, 36, 52] },
+        { "id": "tree", "name": "나무 위", "kind": "tree", "rect": [64, 6, 40, 26], "reach": 3 } ] },
+    { "id": "market", "name": "시장 골목", "map": [132, 104], "wall": "#f1d9ae", "ground": "#a89a88", "dog": 0.3,
+      "spots": [
+        { "id": "stall", "name": "생선 가게", "kind": "stall", "rect": [8, 56, 52, 44] },
+        { "id": "crates", "name": "나무 상자", "kind": "crate", "rect": [72, 72, 30, 28] },
+        { "id": "basket", "name": "바구니", "kind": "basket", "rect": [112, 82, 26, 18] },
+        { "id": "awning", "name": "차양 위", "kind": "ledge", "rect": [8, 40, 52, 6], "reach": 2 } ] },
+    { "id": "company", "name": "회사", "map": [150, 12], "wall": "#cfd8e6", "ground": "#b0b6c2", "dog": 0, "deliveryOnly": true, "spots": [] }
+  ],
+  "links": [
+    ["home", "store", 3], ["home", "alley", 3], ["alley", "pcbang", 3], ["alley", "board", 3],
+    ["board", "park", 3], ["board", "market", 4], ["store", "market", 3],
+    ["market", "company", 10], ["park", "company", 8]
+  ]
+}

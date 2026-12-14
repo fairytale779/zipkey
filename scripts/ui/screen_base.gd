@@ -94,7 +94,7 @@ func add_room(mode: String, min_height: int, scale: int = 2, expand := true) -> 
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	feet.add_child(row)
 	var s := GameState.save
-	var butler := UiKit.image_rect(ButlerArt.render(s.get("butler", {}), GameState.butler_options), scale)
+	var butler := UiKit.image_rect(ButlerArt.render(s.get("butler", {}), GameState.butler_options, GameState.butler_looks()), scale)
 	var cat := UiKit.image_rect(CatArt.render(s.get("cat", {}), GameState.cat_options), scale)
 	for c in [butler, cat]:
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
