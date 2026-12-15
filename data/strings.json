@@ -82,7 +82,7 @@
   "explore.talk": "말 걸기",
   "explore.request_fmt": "의뢰: %s 물어 오기",
   "explore.request_done": "의뢰 완료! 코인 +%d",
-  "explore.rain": "비 오는 날: 지붕 있는 곳만 갈 수 있어요",
+  "explore.rain": "비 오는 날: 옥상엔 못 가요",
   "explore.delivery_goal": "회사 깃발까지!",
   "explore.delivered": "배달 성공!",
   "explore.delivery_fail": "시간 초과…",

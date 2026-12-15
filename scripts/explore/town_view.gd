@@ -13,13 +13,19 @@ var closed: Array = []  ## 못 가는 장소 (회색)
 var hidden_places: Array = []  ## 아예 안 보이는 장소
 var current := ""
 var sparkle: Dictionary = {}  ## 장소 id → true (냄새 맡기 중 물건 있는 곳)
+var weather := "sunny"  ## 배경 그림 날씨 (sunny | rain | snow | heat)
 var cat_icon: TextureRect
+var _bg: Texture2D
 var _labels := {}
 
 
 func setup(p_map: Dictionary, cat_img: Image) -> void:
 	map = p_map
 	custom_minimum_size = Vector2(map["size"][0], map["size"][1]) * S
+	var arts: Dictionary = map.get("town", {}).get("art", {})
+	var path := str(arts.get(weather, arts.get("sunny", "")))
+	if path != "" and ResourceLoader.exists(path):
+		_bg = load(path)
 	for p in map["places"]:
 		var l := UiKit.label(str(p["name"]), 8)
 		l.theme_type_variation = "HeaderLabel"
@@ -78,6 +84,12 @@ func _gui_input(e: InputEvent) -> void:
 func _draw() -> void:
 	var w: float = map["size"][0] * S
 	var h: float = map["size"][1] * S
+	if _bg != null:
+		var crop := float(map.get("town", {}).get("cropY", 0))
+		draw_texture_rect_region(_bg, Rect2(0, 0, w, h), Rect2(0, crop, w, h))
+		_draw_art_overlay()
+		draw_rect(Rect2(0, 0, w, h), UiTheme.INK, false, 2.0)
+		return
 	draw_rect(Rect2(0, 0, w, h), Color("#d7ecc4"))
 	draw_rect(Rect2(0, 0, w, h), UiTheme.INK, false, 2.0)
 	# 잔디 점
@@ -120,6 +132,39 @@ func _draw() -> void:
 		if shut:
 			for i in 5:
 				draw_line(c + Vector2(-16 + i * 8, -30), c + Vector2(-20 + i * 8, -22), Color("#5b8ccf"), 2.0)
+
+
+## 배경 그림 위: 발자국 점선 길 + 장소 핀.
+func _draw_art_overlay() -> void:
+	var font := get_theme_default_font()
+	for l in map.get("links", []):
+		if hidden_places.has(l[0]) or hidden_places.has(l[1]):
+			continue
+		var a := node_pos(l[0])
+		var b := node_pos(l[1])
+		var blocked: bool = closed.has(l[0]) or closed.has(l[1])
+		var n := maxi(2, int(a.distance_to(b) / 9.0))
+		for i in range(1, n):
+			var p := a.lerp(b, float(i) / n)
+			draw_circle(p, 3.0, UiTheme.INK)
+			draw_circle(p, 2.0, Color("#9aa0aa") if blocked else Color("#fff6dc"))
+		var mid := (a + b) / 2.0
+		var tl := "%d초" % int(l[2])
+		draw_rect(Rect2(mid + Vector2(-9, -7), Vector2(18, 10)), Color(UiTheme.INK, 0.75))
+		draw_string(font, mid + Vector2(-7, 1), tl, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
+	for p in map.get("places", []):
+		if hidden_places.has(p["id"]):
+			continue
+		var c := node_pos(p["id"])
+		var shut: bool = closed.has(p["id"])
+		var fill := Color("#9aa0aa") if shut else (UiTheme.YELLOW if p["id"] == current else Color("#ff8a65"))
+		draw_circle(c, 9.0, UiTheme.INK)
+		draw_circle(c, 7.0, fill)
+		draw_circle(c, 2.5, UiTheme.INK)
+		if p["id"] == current:
+			draw_arc(c, 13, 0, TAU, 24, UiTheme.YELLOW, 2.0)
+		if sparkle.get(p["id"], false):
+			_star(c + Vector2(10, -12))
 
 
 func _star(c: Vector2) -> void:

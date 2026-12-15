@@ -1,4 +1,4 @@
-# 집사 육성 일지 — 개발 기획서 v1.0
+# 집사 육성 일지 — 개발 기획서 v1.1
 
 > 고양이가 한심한 집사를 사람 구실 하게 키우는 픽셀 육성 게임.
 > 이 문서는 Claude Code로 개발하기 위한 기준 문서임. 프로젝트 루트에 두고 작업 시 항상 참고할 것.
@@ -76,15 +76,16 @@
   * 제한 횟수는 `data/config.json`에서 조정.
 
 ### 3-2. 전체 챕터
-| 챕터 | 기간 | 메인 사건 | 해금 |
-|---|---|---|---|
-| 1. 취업 대작전 | 14일 | 서류 → 면접 → 합격 | 동네 지붕 구역, 치즈 대장 |
-| 2. 신입 생존기 | 21일 | 첫 출근, 야근, 첫 월급 | 시장 구역, 캣타워 |
-| 3. 썸 타는 집사 | 21일 | 편의점 알바생과 썸 | 공원 구역, 데이트 미니게임 |
-| 4. 이사 위기 | 14일 | 퇴거 통보, 이사 | 새 동네, 친밀도 엔딩 |
-| 일상 모드 | 무제한 | 계절·돌발 이벤트 | 꾸미기, 도감 수집 |
+| 챕터 | 기간 | 계절 | 메인 사건 | 해금 |
+|---|---|---|---|---|
+| 1. 취업 대작전 | 14일 | 봄 (맑음·흐림·봄비) | 서류 → 면접 → 합격 | 동네 지붕 구역, 치즈 대장 |
+| 2. 신입 생존기 | 21일 | 여름 (폭염) | 첫 출근, 야근, 첫 월급 | 시장 구역, 캣타워 |
+| 3. 썸 타는 집사 | 21일 | 가을 | 편의점 알바생과 썸 | 공원 구역, 데이트 미니게임 |
+| 4. 이사 위기 | 14일 | 겨울 (눈) | 퇴거 통보, 이사 | 새 동네, 친밀도 엔딩 |
+| 일상 모드 | 무제한 | 현실 계절 | 랜덤 의뢰 풀, 계절·돌발 이벤트 | 꾸미기, 도감 수집 |
 
-* 메인 스토리 합계 약 70일.
+* 메인 스토리 합계 약 70일. 14일 의뢰표(§11-7)는 챕터 1 분량이며 이후에도 게임은 계속됨.
+* 챕터마다 고정 메인 의뢰 + 랜덤 의뢰 풀(§11-9)로 하루를 구성.
 * **MVP 범위는 챕터 1(14일)만.** 나머지 챕터는 데이터만 추가하면 되도록 구조를 만든다.
 
 ### 3-3. 하루 루프
@@ -94,7 +95,7 @@
 
 | 단계 | 내용 | 제한 |
 |---|---|---|
-| 아침 컷씬 | 집사 상태·오늘 사건 대사. 오늘의 의뢰 공개 | 탭으로 넘김, 스킵 가능 |
+| 아침 컷씬 | 집사 상태·오늘 사건 대사. "오늘의 의뢰" 카드 공개 (§11) | 탭으로 넘김, 스킵 가능 |
 | 낮 탐험 | 동네를 돌며 아이템 수집, 냥이 의뢰 수행 | 제한 시간 90초(기본) |
 | 저녁 배치 | 물어온 아이템을 집 안 슬롯에 배치 | 시간 제한 없음 |
 | 밤 케어 | 집사에게 케어 행동 | 행동력 3회(기본) |
@@ -322,25 +323,155 @@
 
 ---
 
-## 11. 챕터 1 시나리오 (14일)
+## 11. 퀘스트 시스템
 
-| 일차 | 사건 | 비고 |
+### 11-1. 퀘스트 종류
+| 종류 | 주는 쪽 | 하루 개수 | 특징 |
+|---|---|---|---|
+| ★ 메인 의뢰 | 스토리 | 0~1 | 엔딩 점수에 영향. 실패 시 다음 날 재도전 가능 |
+| 냥이 의뢰 | 동네 냥이 | 0~1 | 코인·정보·구역 해금 |
+| 게시판 의뢰 | 동네 게시판 전단지 | 0~1 | 사람들 고민을 몰래 해결. 동네 호감도 + |
+| 집사 소원 | 아침 컷씬 혼잣말 | 0~1 | 집사 스탯 직결 |
+
+* 동시에 진행할 수 있는 의뢰는 최대 3개.
+* 아침 컷씬 끝에 "오늘의 의뢰" 카드로 공개.
+* 탐험 화면 상단에 현재 목표 한 줄 표시.
+* 전체 목록은 **고양이 수첩**에서 확인. 완료 시 발자국 도장.
+
+### 11-2. 게시판 의뢰 규칙
+* 고양이는 글을 못 읽음. 전단지 **그림만 보고** 의뢰를 판단함.
+  * 열쇠 그림 → 잃어버린 열쇠 찾기
+  * 고양이 그림 → 실종 냥이 찾기
+  * 넥타이 그림 → 정장 대여 전단지를 집사에게 가져다주기
+* 가끔 엉뚱하게 해석하는 개그 의뢰가 섞임.
+  * 피자 전단지 → "피자를 찾아오라는 거군" → 편의점 앞 피자 박스를 물어옴
+
+### 11-3. 목표 유형
+| 유형 (kind) | 내용 | 예시 |
 |---|---|---|
-| 1 | 또 서류 탈락. 라면 먹는 밤 | 탐험·배치·케어 튜토리얼 |
-| 2 | 치즈 대장이 의뢰: 구인 전단지 구해오기 | 전단지 고정 스폰 |
-| 3 | 편의점 알바생 등장. 골목에서 머리끈 습득 | 연애운 이벤트 |
-| 4 | 집사가 지원서 쓰기 시작 | 작업 진척 첫 체크 |
-| 5 | 비 오는 날. 탐험 구역 축소 | 날씨 시스템 첫 등장 |
-| 6~7 | 주말. 집사가 집에서 뒹굴 | 같이 놀기 (M4 전엔 일반 하루로 대체) |
-| 8 | 서류 결과 발표 | 작업 진척 ≥ 40이면 합격, 아니면 재도전 루프 |
-| 9 | 집사 친구 방문 | 낯선 사람 반응 선택 |
-| 10 | 집사 감기 | 옆에 붙어 있으면 친밀도 +10 |
-| 11 | 면접 일정 확정 | 집사 멘탈 급락 이벤트 (-10) |
-| 12 | 면접 연습 미니게임 | 좋은 답변에 "냥!" (3문제) |
-| 13 | 면접 전날 밤 | 특수 케어: 골골송 효과 2배 |
-| 14 | 집사가 USB를 두고 감 | 지붕 루트 타임어택 배달 (60초) |
+| fetch | 특정 아이템 획득 | 구인 전단지 1장 |
+| deliver | 아이템을 특정 장소·인물에게 | 머리끈을 편의점 앞에 두기 |
+| find | 냄새 맡기로 숨은 대상 발견 | 잃어버린 열쇠 |
+| sneak | 들키지 않고 목적지 도착 | 복실이 영역 통과 |
+| lure | 특정 사람 앞에서 행동 | 알바생 앞에서 애교 |
+| timed | 제한 시간 내 도착 | USB 배달 60초 |
+| minigame | 미니게임 성공 | 면접 연습, 사냥 놀이 |
+| stay | 특정 장소·인물 곁에 머물기 | 감기 걸린 집사 옆 |
 
-### 엔딩 판정 (14일차 결산 후)
+### 11-4. 계절·날씨
+* 챕터마다 계절 고정. 1 봄(맑음·흐림·봄비) / 2 여름(폭염) / 3 가을 / 4 겨울(눈). 일상 모드는 현실 계절을 따름.
+* **비**: 게시판 전단지가 떨어져 물어오기 쉬움. 개가 처마 밑으로 모여 통과가 어려움.
+* **눈**: 발자국이 남음. 발자국 추적 의뢰 등장. 내 발자국 때문에 개에게 추적당하기 쉬움.
+* **폭염**: 햇볕 구간에 있으면 체력 감소. 그늘·편의점 아이스박스가 쉼터.
+
+### 11-5. 동네 등장인물
+* **냥이**: 치즈 대장(동네 보스), 삼색이 할매(상점), 까망이(정보통, 츤데레), 아기 고양이 콩이
+* **사람**: 편의점 알바생, 생선가게 아저씨, 옆집 할머니
+* **위험**: 동네 개 복실이
+* NPC별 호감도(0~5)를 저장. 호감도에 따라 대사·연속 의뢰 해금.
+
+### 11-6. 장소 (챕터 1)
+* 우리 집 골목, 편의점, 생선가게, 동네 게시판, 빌라 발코니, 옥상, 옥상 공터(냥이 집회)
+* 챕터 2에 시장, 챕터 3에 공원, 챕터 4에 새 동네 추가.
+
+### 11-7. 챕터 1 · 14일 의뢰표
+| 일 | 날씨 | ★ 메인 의뢰 | 서브 의뢰 | 장소 | 보상 |
+|---|---|---|---|---|---|
+| 1 | 맑음 | 생선 1개 물어와 책상에 두기 (튜토리얼) | — | 골목, 생선가게 | 생활력 +4 |
+| 2 | 맑음 | 치즈 대장: 게시판에서 구인 전단지 떼어오기 | 까망이: 편의점 앞 소시지 정보 확인 | 게시판, 편의점 | 작업 진척 +10, 치즈 대장 신뢰 |
+| 3 | 맑음 | 골목에서 알바생 머리끈 찾기 (냄새 맡기 튜토리얼) | 게시판: 잃어버린 열쇠 찾기 | 골목, 편의점 | 연애운 플래그, 코인 +10 |
+| 4 | 흐림 | 밤에 지원서 쓰는 집사 응원 2회 | 삼색이 할매: 병뚜껑 3개 → 상점 개방 | 옥상 | 상점 해금 |
+| 5 | 비 | 비에 떨어진 구인 전단지 2장 구출 | 아기 고양이 콩이를 상자 밑으로 데려다주기 | 게시판, 빌라 | 작업 진척 +8, 콩이 도감 |
+| 6 | 맑음·주말 | 집사와 사냥 놀이 미니게임 | 옥상 냥이 집회 첫 참석 | 집, 옥상 공터 | 친밀도 +6, 동네 정보 |
+| 7 | 맑음·주말 | 대청소 전에 보물 상자 숨기기 | 게시판: 실종 냥이 포스터 → 그 냥이 찾기 | 집, 빌라 | 보물 보존, 동네 호감도 + |
+| 8 | 맑음 | 서류 결과 기다리는 집사 옆 지키기 (작업 진척 ≥ 40이면 서류 합격) | 생선가게 생선 도둑 누명 벗기 (범인 까망이) | 집, 생선가게 | 매일 생선 1개 해금 |
+| 9 | 흐림 | 집사 친구 방문: 경계 vs 애교 선택 | 편의점 앞 택배 상자 확보 | 집, 편의점 | 선택에 따라 사회성 + |
+| 10 | 비 | 감기 걸린 집사에게 편의점 앞 귤 가져다주기 | 하루 종일 집사 옆에 붙어 있기 | 편의점, 집 | 친밀도 +10, 멘탈 +5 |
+| 11 | 맑음 | 옥상 화분에서 네잎클로버 찾기 (면접 확정, 멘탈 -10 이벤트 후) | 치즈 대장: 복실이를 영역 밖으로 유인 | 옥상, 골목 | 멘탈 +6, 골목 안전 루트 |
+| 12 | 맑음 | 면접 연습 미니게임 (3문제) | 게시판: 넥타이 그림 전단지 가져오기 | 집, 게시판 | 사회성 +8 |
+| 13 | 비 | 밤 특수 케어 (골골송 효과 2배) | 편의점 앞 분실 우산을 집 앞에 두기 | 편의점, 집 | 멘탈 + |
+| 14 | 맑음 | USB 배달 타임어택 (지붕 루트 60초) | — | 전체 → 회사 앞 | 엔딩 점수 ±20 |
+
+* 서류 불합격(8일차 작업 진척 < 40)이어도 면접 루트는 진행됨. 대신 11일차 멘탈 이벤트가 -15로 커짐.
+
+### 11-8. 실패 처리
+* 메인 의뢰 실패: 다음 날 재도전 가능, 집사 멘탈 -5. (14일차 USB 배달은 재도전 없음)
+* 서브 의뢰 실패: 당일 소멸, 페널티 없음.
+* 소멸한 서브 의뢰는 랜덤 풀로 돌아가 나중에 다시 나올 수 있음.
+
+### 11-9. 랜덤 의뢰 풀
+> 메인 의뢰가 없는 날, 그리고 일상 모드에서 사용. MVP(M3)에는 ★ 표시 10개만 포함.
+
+**선택 규칙**
+* 매일 아침, 조건에 맞는 의뢰 중 종류별로 최대 1개씩 가중치 랜덤 추첨.
+* 같은 의뢰는 완료·소멸 후 **7일 동안 재등장 금지**.
+* 연속 의뢰(체인)는 앞 편 완료 + NPC 호감도 조건을 만족해야 다음 편 등장.
+* 희귀 의뢰는 가중치 3%. 등장 시 특별 대사 + 큰 보상.
+* 템플릿 의뢰는 `{대상}`을 목록에서 랜덤으로 채움.
+
+| # | 이름 | 종류 | 등장 조건 | 목표 | 보상 |
+|---|---|---|---|---|---|
+| 1 ★ | 젖은 전단지 구출 | 게시판 | 비 | 떨어진 전단지 2장 물어오기 | 동네 호감도 +, 코인 5 |
+| 2 ★ | 잃어버린 {열쇠/장갑/이어폰/아이 신발} | 게시판 | 항상 | 냄새 맡기로 찾아 게시판 아래 두기 | 코인 10, 동네 호감도 + |
+| 3 ★ | 실종 냥이 찾기 | 게시판 | 도감 미등록 냥이 있음 | 해당 냥이 찾아 말 걸기 | 도감 등록 |
+| 4 | 피자를 찾아라 | 게시판 (개그) | 랜덤 10% | 편의점 앞 피자 박스 물어오기 | 집사 멘탈 +3 (웃음) |
+| 5 ★ | 생선 배달 | 생선가게 아저씨 | 생선가게 해금 | 생선을 옆집 할머니 문 앞에 두기 | 할머니 호감도 + |
+| 6 ★ | 소시지 작전 | 까망이 | 맑음 | 알바생 앞에서 애교 → 소시지 획득 | 코인 5, 체력 회복 |
+| 7 | 그늘 안내 | 콩이 | 폭염 | 콩이를 그늘 3곳으로 안내 | 콩이 호감도 + |
+| 8 | 발자국 추적 | 까망이 | 눈 | 발자국 따라 잃어버린 장갑 찾기 | 코인 15 |
+| 9 ★ | 복실이 몰래 통과 | 치즈 대장 | 항상 | 복실이 영역 들키지 않고 통과 | 치즈 대장 신뢰 + |
+| 10 | 비둘기 소탕 | 치즈 대장 | 맑음 | 비둘기 사냥 3회 성공 | 코인 15 |
+| 11 ★ | 병뚜껑 모으기 | 삼색이 할매 | 상점 해금 | 병뚜껑 3개 | 다음 구매 20% 할인 |
+| 12 ★ | 휴지가 떨어졌다 | 집사 소원 | 생활력 ≤ 40 | 할인 쿠폰 물어와 책상에 두기 | 생활력 +5 |
+| 13 ★ | 월요병 퇴치 | 집사 소원 | 월요일 | 아침 얼굴 밟기 미니게임 | 생활력 +4 |
+| 14 | 치킨 한 조각 | 고양이 욕심 | 금요일 | 밤 치킨 훔치기 미니게임 | 친밀도 +3 (들키면 멘탈 +2, 웃음) |
+| 15 | 택배 상자 쟁탈전 | 까망이 | 택배 이벤트 | 상자를 집까지 끌고 오기 | 집 꾸미기 아이템 |
+| 16 | 날아간 양말 | 옆집 할머니 | 흐림 | 옥상에서 양말 3짝 회수 | 할머니 호감도 +, 간식 |
+| 17 | 냥이 집회 | 치즈 대장 | 매주 수요일 | 옥상 공터 방문 | 다음 날 희귀 스폰 힌트 |
+| 18 | 콩이 사냥 교육 | 콩이 | 콩이 호감도 ≥ 2 | 벌레 잡기 시범 미니게임 | 콩이 성장 단계 + |
+| 19 | 까망이의 짝사랑 (1~5편) | 까망이 체인 | 까망이 호감도 ≥ 1, 앞 편 완료 | 편마다 배달·유도 목표 | 체인 스토리, 최종편 희귀 칭호 |
+| 20 | 치즈 대장의 흉터 (1~3편) | 치즈 대장 체인 | 신뢰 ≥ 3, 앞 편 완료 | 옛 영역 방문 등 | 체인 스토리, 옥상 끝 구역 해금 |
+| 21 | 우산 반납 | 편의점 | 비 다음 날 | 분실 우산을 편의점 앞에 두기 | 알바생 호감도 + |
+| 22 | 방 정리 작전 | 집사 소원 | 생활력 ≤ 30 | 밤에 물건 떨어뜨리기 3회 유도 성공 | 생활력 +6 |
+| 23 | 할머니 화분 | 옆집 할머니 | 폭염 | 물조리개를 화분 쪽으로 넘어뜨리기 | 할머니 호감도 + |
+| 24 | 눈사람의 코 | 게시판 (아이 그림) | 눈 | 귤을 골목 눈사람에 꽂기 | 동네 호감도 + |
+| 25 | 반짝이는 방울 | 희귀 | 랜덤 3% | 숨은 방울 찾기 | 희귀 보물 |
+| 26 | 길 잃은 아기 고양이 | 일상 | 일상 모드, 랜덤 | 아기 고양이를 엄마 냥이에게 데려다주기 | 도감 등록, 친밀도 +3 |
+| 27 | 알바생 응원 | 집사 소원 | 연애운 ≥ 20 | 알바생 앞으로 집사 유도 | 연애운 +5 |
+| 28 | 마감 세일 | 생선가게 | 탐험 종료 10초 전 생선가게 근처 | 마감 생선 획득 | 생선 2개 |
+| 29 | 퇴근길 마중 | 집사 | 챕터 2 이후 | 골목 입구에 시간 맞춰 도착 | 친밀도 +4, 멘탈 +3 |
+| 30 | 기념일 선물 | 기념일 | 집사와 만난 날 (현실 날짜) | 보물 상자에서 선물 하나 고르기 | 친밀도 +10 |
+
+### 11-10. 퀘스트 데이터 구조
+* 파일: `data/quests/ch1_main.json`, `data/quests/pool.json`
+```json
+{
+  "id": "ch1_d2_main",
+  "type": "main",
+  "giver": "cheese_boss",
+  "condition": { "chapter": 1, "day": 2 },
+  "goal": { "kind": "fetch", "item": "flyer_job", "count": 1, "from": "bulletin_board" },
+  "deliverTo": "home_slot_any",
+  "limit": "today",
+  "reward": { "work": 10, "flags": ["cheese_boss_trust"] },
+  "onFail": { "retry": true, "mental": -5 },
+  "dialogue": "dialogues/ch1_d2.json"
+}
+```
+```json
+{
+  "id": "pool_lost_item",
+  "type": "board",
+  "template": { "target": ["key", "glove", "earphone", "kid_shoe"] },
+  "condition": { "unlocked": ["bulletin_board"] },
+  "weight": 10,
+  "cooldownDays": 7,
+  "goal": { "kind": "find", "item": "{target}", "deliverTo": "bulletin_board" },
+  "reward": { "coins": 10, "rep": { "town": 1 } }
+}
+```
+
+### 11-11. 엔딩 판정 (14일차 결산 후)
 ```
 점수 = 사회성 + 작업 진척 × 0.5 + 멘탈 × 0.3 + (USB 배달 성공 ? 20 : -20)
 ```
@@ -391,6 +522,7 @@
 * 기념일 이벤트 (현실 날짜 기준).
 
 * 이벤트는 `data/events.json`에 조건(요일, 날씨, 스탯, 챕터)과 결과로 정의.
+* 일상 모드의 의뢰는 §11-9 랜덤 의뢰 풀에서 뽑음.
 
 ---
 
@@ -413,12 +545,16 @@
 * **완료 기준**: 1일차를 처음부터 끝까지 플레이하고 결산 수치가 데이터대로 나옴.
 
 ### M3. 챕터 1 (14일) + 엔딩
-* 일차별 스크립트, 고정 스폰, 상점, 날씨(비), 미니게임(면접 연습, USB 배달), 엔딩 3종.
+* 퀘스트 시스템(§11-1~11-8, 11-10), 고양이 수첩, 챕터 1 의뢰표 14일, NPC 호감도.
+* 랜덤 의뢰 풀 중 ★ 10개 (메인 의뢰 없는 날 서브로 사용).
+* 일차별 스크립트, 고정 스폰, 상점, 날씨(비), 미니게임(면접 연습, 사냥 놀이, USB 배달), 엔딩 3종.
 * 상태별 집사 외형 변화.
 * **완료 기준**: 14일을 끝까지 플레이해서 조건에 맞는 엔딩이 나옴.
 
 ### M4. 일상 모드 + 하루 제한
+* 랜덤 의뢰 풀 30개 전체, 연속 의뢰(체인), 희귀 의뢰, 7일 재등장 금지 규칙.
 * ★ 일상 요소, 도감, 보물 상자, 집사 일기, 주말 같이 놀기.
+* 날씨 4종(맑음·비·눈·폭염) 맵 버전.
 * 일상 모드 하루 3판 제한 (현실 날짜 기준).
 * **완료 기준**: 챕터 1 이후 일상 모드가 하루 3판까지만 진행됨.
 
@@ -462,6 +598,14 @@
   "flags": { "got_hairtie": true, "met_cheese_boss": true },
   "collection": { "cats": ["cheese_boss"], "treasures": ["bottlecap"], "titles": ["cow_korean"] },
   "history": { "lastNightActions": ["kneading"] },
+  "quests": {
+    "active": ["ch1_d3_main", "pool_lost_item:key"],
+    "done": ["ch1_d1_main", "ch1_d2_main"],
+    "cooldown": { "pool_soggy_flyers": "2026-12-20" },
+    "chains": { "kkamangi_love": 0, "cheese_scar": 0 }
+  },
+  "npcRep": { "cheese_boss": 1, "calico_granny": 0, "kkamangi": 0, "kongi": 0, "store_clerk": 0, "fish_uncle": 0, "granny_next": 0, "town": 0 },
+  "weather": "sunny",
   "dailyLimit": { "date": "2026-12-14", "playedToday": 0 }
 }
 ```
@@ -497,3 +641,67 @@
 ### 앱 쪽 필요 기능
 * 캐릭터 생성 첫 화면에 "케미 검사 코드 입력" 버튼.
 * 코드 형식: 외형·성격 값을 짧은 문자열로 인코딩 (서버 없이 디코딩 가능하게).
+
+---
+
+## 부록 A. 동네 배경 아트 규격 · 이미지 생성 프롬프트
+
+### A-1. 규격
+* 탐험 맵: 세로형. 기준 화면 180 × 320, 맵 전체는 세로 2~3화면 분량(카메라가 위아래로 따라감).
+* 층 구성: 아래 골목·상점(편의점, 생선가게, 게시판, 우리 집 대문) → 중간 빌라 발코니·실외기·외부 계단·전깃줄 → 위 옥상(초록 방수 페인트, 물탱크, 옥상 공터).
+* 날씨 버전 4종: 맑음, 비, 눈, 폭염. 플랫폼 위치는 4종 모두 동일해야 함.
+* 간판·전단지 글씨는 이미지에 넣지 않음. 게임 안에서 텍스트·아이콘으로 표시.
+
+### A-2. 생성 방법
+* 맑은 날 기본 맵을 먼저 생성 → 같은 대화창에서 날씨 버전 생성 (구도 유지).
+* 생성 이미지는 실제 픽셀 격자가 아님. 가로 180px 기준으로 최근접(nearest) 축소 후 픽셀 툴(Aseprite 등)로 정리.
+* 확정 전까지는 플레이스홀더로 개발하고, 아트는 나중에 교체.
+
+### A-3. 프롬프트
+
+**① 기본 맵 (맑은 낮)**
+```
+Vertical 9:16 pixel art game background for a mobile 2D platformer, side-view cross-section of a cozy small Korean residential neighborhood. 16-bit retro style, limited palette of about 32 colors, crisp hard pixel edges, no anti-aliasing, flat shading with simple highlights.
+
+Layout from bottom to top:
+- Bottom (street level): narrow asphalt alley, a small 24-hour convenience store with glass doors, striped awning and stacked plastic crates outside; a tiny fish shop stall with ice boxes; a neighborhood bulletin board covered in blank paper flyers; the green metal gate of a two-story house (the player's home); an electric pole with wires.
+- Middle: multi-story Korean villa buildings with balconies, air conditioner outdoor units, potted plants, laundry hanging on lines, exterior metal stairs, window ledges. These must read clearly as platforms a cat can jump between.
+- Top: flat rooftops with green waterproof paint, water tanks, satellite dishes, a small rooftop open area with cardboard boxes where stray cats gather.
+
+Warm, cute, slice-of-life mood. Clear daytime, soft blue sky with a few clouds. No characters, no people, no animals. No readable text, letters or logos anywhere.
+```
+
+**② 비**
+```
+Same scene, same layout, same camera and same pixel art style. Change only the weather to a rainy evening: dark blue-grey sky, diagonal pixel rain streaks, puddles on the ground reflecting warm shop lights, wet shiny surfaces, water dripping from awnings and balconies, a few forgotten umbrellas leaning by the convenience store, soggy flyers peeling off the bulletin board, warm glowing windows. Keep all platforms in the same positions. No characters, no text.
+```
+
+**③ 눈**
+```
+Same scene, same layout, same camera and same pixel art style. Change only the weather to a snowy winter morning: soft white snow piled on rooftops, ledges, awnings, the bulletin board and water tanks; gently falling pixel snowflakes; small icicles under balconies; pale grey-blue sky; smooth untouched snow on the street; a little steam rising from the fish shop. Keep all platforms in the same positions. No characters, no text.
+```
+
+**④ 폭염**
+```
+Same scene, same layout, same camera and same pixel art style. Change only the weather to a scorching summer noon: very bright pale-yellow sky, harsh sunlight, short hard shadows, wavy heat-haze lines above the asphalt and rooftops, slightly sun-faded colors, drooping potted plants, water dripping from air conditioner units. Areas under awnings, balconies and water tanks must be clearly darker shade zones. Keep all platforms in the same positions. No characters, no text.
+```
+
+**⑤ 편의점 앞 클로즈업**
+```
+Same pixel art style and palette. Vertical 9:16 close-up of the convenience store front at street level: glass sliding door with warm interior light, striped awning, plastic table and chairs outside, stacked drink crates, a fruit box with tangerines, a small trash bin, a doormat. Space in the foreground for a cat character. No people, no readable text or logos.
+```
+
+**⑥ 동네 게시판 클로즈업**
+```
+Same pixel art style and palette. Vertical 9:16 close-up of a weathered neighborhood bulletin board on a brick wall: several blank paper flyers in different colors pinned with pushpins, some with tear-off tabs at the bottom, one flyer with a simple drawing of a cat silhouette, a lost-and-found shelf below with a small key and a glove. A brick ledge underneath where a cat could sit. No readable text.
+```
+
+**⑦ 생선가게 클로즈업**
+```
+Same pixel art style and palette. Vertical 9:16 close-up of a tiny old fish shop stall: styrofoam ice boxes with silver fish, a hanging light bulb, a plastic apron on a hook, a wooden cutting board, a red rubber bucket. A suspicious gap under the counter where a cat could hide. No people, no readable text.
+```
+
+**⑧ 옥상 냥이 집회 장소**
+```
+Same pixel art style and palette. Vertical 9:16 close-up of a rooftop with green waterproof paint: a cluster of cardboard boxes arranged like a little meeting circle, a broken plastic chair as a "throne", a water tank casting shade, potted chili plants, a laundry line, a view of other rooftops behind. Sunset sky. No characters, no text.
+```

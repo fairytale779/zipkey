@@ -71,7 +71,7 @@ func test_spawns_fixed_and_count() -> void:
 	for i in 20:
 		var list := Spawns.roll(data["spawns"], n, 1, rng, ids)
 		assert_true(list.size() >= 6 and list.size() <= 8, "6~8개: %d" % list.size())
-		assert_eq(list[0], {"item": "fish", "spawn": ids.find("home.recycle"), "hidden": false}, "1일차 고정 생선")
+		assert_eq(list[0], {"item": "fish", "spawn": ids.find("fishshop.fish"), "hidden": false}, "1일차 고정 생선")
 		var used := {}
 		for s in list:
 			assert_true(not used.has(s["spawn"]), "스폰 지점 중복")
@@ -250,22 +250,22 @@ func test_reaction_lines_exist() -> void:
 
 func test_town_route_and_closed() -> void:
 	var map: Dictionary = data["map"]
-	var r := Town.route(map, "home", "board")
-	assert_eq(r["path"], ["alley", "board"])
+	var r := Town.route(map, "home", "store")
+	assert_eq(r["path"], ["board", "fishshop", "store"])
 	assert_almost(r["sec"], 6.0)
 	assert_eq(Town.route(map, "home", "company", Town.closed_places(map, false, false)), {}, "회사는 배달 날만")
 	var d := Town.route(map, "home", "company", Town.closed_places(map, false, true))
-	assert_eq(d["path"], ["store", "market", "company"])
+	assert_eq(d["path"], ["alley", "rooftop", "company"], "지붕 루트가 가장 빠름")
 	assert_almost(d["sec"], 16.0)
-	var rain := Town.closed_places(map, true, false)
-	assert_true(rain.has("park") and rain.has("board"), "비 오면 바깥은 닫힘")
-	assert_eq(Town.route(map, "home", "board", rain), {})
-	assert_eq(Town.route(map, "alley", "market", rain)["path"], ["home", "store", "market"], "게시판 막히면 돌아감")
+	var rain := Town.closed_places(map, true, true)
+	assert_eq(rain, ["rooftop"], "비 오면 옥상만 닫힘")
+	assert_eq(Town.route(map, "home", "rooftop", rain), {})
+	assert_eq(Town.route(map, "home", "company", rain)["path"], ["board", "fishshop", "store", "company"], "옥상 막히면 길로 돌아감")
 
 
 func test_town_spots_and_reach() -> void:
 	var map: Dictionary = data["map"]
 	var ids := Town.spot_ids(map)
-	assert_true(ids.has("board.board") and ids.has("store.table") and ids.has("home.recycle"), "고정 스폰 위치")
-	var tree: Dictionary = Town.place(map, "park")["spots"][3]
+	assert_true(ids.has("board.board") and ids.has("store.table") and ids.has("fishshop.fish"), "고정 스폰 위치")
+	var tree: Dictionary = Town.place(map, "rooftop")["spots"][7]
 	assert_true(not Town.can_reach(tree, 1) and not Town.can_reach(tree, 2) and Town.can_reach(tree, 3))

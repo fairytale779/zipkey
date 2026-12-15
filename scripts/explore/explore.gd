@@ -134,19 +134,20 @@ func _build_ui() -> void:
 	# 가운데: 지도 / 장소
 	var holder := Control.new()
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	holder.custom_minimum_size = Vector2(340, 300)
+	holder.custom_minimum_size = Vector2(340, 460)
 	root_box.add_child(holder)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(center)
 	var stack := Control.new()
-	stack.custom_minimum_size = Vector2(340, 300)
+	stack.custom_minimum_size = Vector2(340, 460)
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(stack)
 	var cat_img := CatArt.render(GameState.save["cat"], GameState.cat_options)
 
 	_town = TownView.new()
+	_town.weather = "rain" if rain else "sunny"
 	_town.hidden_places = [] if mode == "delivery" else Town.closed_places(map, false, false)
 	_town.closed = closed.filter(func(p: String) -> bool: return not _town.hidden_places.has(p))
 	_town.setup(map, cat_img)
@@ -154,8 +155,8 @@ func _build_ui() -> void:
 	stack.add_child(_town)
 
 	_place = PlaceView.new()
-	_place.custom_minimum_size = Vector2(340, 300)
-	_place.size = Vector2(340, 300)
+	_place.custom_minimum_size = Vector2(340, 460)
+	_place.size = Vector2(340, 460)
 	_place.spot_tapped.connect(search)
 	_place.npc_tapped.connect(talk_npc)
 	stack.add_child(_place)
@@ -410,7 +411,7 @@ func enter_place(id: String, dog_roll := true) -> void:
 	place_id = id
 	_town.current = id
 	var p := Town.place(map, id)
-	_place.show_place(p, float(map.get("groundY", 100)))
+	_place.show_place(p, float(map.get("groundY", 180)))
 	_cat.position = _place.stand_pos("") - Vector2(_cat.custom_minimum_size.x / 2.0, _cat.custom_minimum_size.y)
 	_cat.flip_h = true
 	var req: Dictionary = run.day_def.get("request", {})

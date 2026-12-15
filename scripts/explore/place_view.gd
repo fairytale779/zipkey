@@ -1,4 +1,5 @@
-## 장소 한 곳 (낮 탐색). 뒤질 곳(spot)을 눌러서 찾음. 170x150 논리 픽셀을 2배로 그림.
+## 장소 한 곳 (낮 탐색). 뒤질 곳(spot)을 눌러서 찾음. 170x230 논리 픽셀을 2배로 그림.
+## 장소에 art(배경 그림)가 있으면 그림을 깔고 뒤질 곳은 투명한 터치 영역. 없으면 kind 별 도형으로 그림.
 ## 그림은 플레이스홀더: kind 별로 단순 도형.
 extends Control
 
@@ -11,7 +12,11 @@ const S := 2.0
 const INK := Color("#2d2a3e")
 
 var place: Dictionary = {}
-var ground_y := 100.0
+const LW := 170.0
+const LH := 230.0
+
+var ground_y := 180.0
+var _tex_cache := {}
 var glint: Dictionary = {}  ## spot id → true (반짝임)
 var searched: Dictionary = {}  ## spot id → true (이미 뒤짐, 빈 곳)
 var npc_pos := Vector2(-1, -1)  ## 논리 좌표. 음수면 없음
@@ -21,7 +26,7 @@ var npc_node: TextureRect
 
 func show_place(p: Dictionary, p_ground_y: float) -> void:
 	place = p
-	ground_y = p_ground_y
+	ground_y = float(p.get("floorY", p_ground_y))
 	searched = {}
 	queue_redraw()
 
@@ -71,25 +76,41 @@ func _process(_d: float) -> void:
 func _draw() -> void:
 	if place.is_empty():
 		return
+	var art: Dictionary = place.get("art", {})
+	var tex := _texture(str(art.get("file", "")))
+	if tex != null:
+		var crop := float(art.get("cropY", 0))
+		draw_texture_rect_region(tex, Rect2(0, 0, LW * S, LH * S), Rect2(0, crop, LW * S, LH * S))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
-	var wall := Color(str(place.get("wall", "#f6e3c8")))
-	var ground := Color(str(place.get("ground", "#c9b9a6")))
-	draw_rect(Rect2(0, 0, 170, ground_y), wall)
-	draw_rect(Rect2(0, ground_y, 170, 150 - ground_y), ground)
-	draw_rect(Rect2(0, ground_y, 170, 1), INK)
-	_decor(str(place["id"]), wall)
-	for s in place.get("spots", []):
-		_draw_spot(s)
+	if tex == null:
+		var wall := Color(str(place.get("wall", "#f6e3c8")))
+		var ground := Color(str(place.get("ground", "#c9b9a6")))
+		draw_rect(Rect2(0, 0, LW, ground_y), wall)
+		draw_rect(Rect2(0, ground_y, LW, LH - ground_y), ground)
+		draw_rect(Rect2(0, ground_y, LW, 1), INK)
+		draw_set_transform(Vector2(0, float(place.get("decorY", 0)) * S), 0.0, Vector2(S, S))
+		_decor(str(place["id"]), wall)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
+		for s in place.get("spots", []):
+			_draw_spot(s)
 	for s in place.get("spots", []):
 		var r := spot_rect(s)
 		if glint.get(s["id"], false):
 			_star(Vector2(r.end.x - 2, r.position.y + 2))
 		elif searched.get(s["id"], false):
-			draw_string(get_theme_default_font(), Vector2(r.get_center().x - 3, r.position.y - 1), "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, INK.lerp(Color.WHITE, 0.4))
+			draw_string(get_theme_default_font(), Vector2(r.get_center().x - 3, maxf(r.position.y - 1, 7.0)), "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, INK.lerp(Color.WHITE, 0.4))
 		if int(s.get("reach", 1)) > 1:
-			draw_string(get_theme_default_font(), Vector2(r.position.x, r.position.y - 1), "↑".repeat(int(s["reach"]) - 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#5b8ccf"))
-	draw_rect(Rect2(0, 0, 170, 150), INK, false, 1.0)
+			draw_string(get_theme_default_font(), Vector2(maxf(r.position.x, 1.0), maxf(r.position.y - 1, 7.0)), "↑".repeat(int(s["reach"]) - 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#5b8ccf"))
+	draw_rect(Rect2(0, 0, LW, LH), INK, false, 1.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _texture(path: String) -> Texture2D:
+	if path == "":
+		return null
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _tex_cache[path]
 
 
 func _star(c: Vector2) -> void:

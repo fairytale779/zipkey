@@ -122,7 +122,9 @@ func _explore(day: int) -> void:
 		ex.toggle_map()
 		await _hold(2)
 		await _shot("d01_town")
-		ex.toggle_map()
+		for pid in ["fishshop", "board", "rooftop"]:
+			await _visit(ex, pid)
+			await _shot("d01_" + pid)
 	if day == 2:
 		ex.go_to("alley")
 		await _until(func() -> bool: return ex.place_id == "alley" and not ex.busy, 900)
@@ -147,15 +149,15 @@ func _explore(day: int) -> void:
 		_check(r == "carried" and run.flags.get("got_hairtie", false), "머리끈 줍기: %s" % r)
 		await _shot("d03_store")
 	if day == 5:
-		_check(ex.rain and ex.closed.has("park") and ex.closed.has("board"), "비 오는 날 닫힘: %s" % [ex.closed])
+		_check(ex.rain and ex.closed.has("rooftop") and not ex.closed.has("board"), "비 오는 날 닫힘: %s" % [ex.closed])
 		for k in ex.spots:
 			_check(not ex.closed.has(str(k).get_slice(".", 0)), "닫힌 곳에 아이템: %s" % k)
 		ex.toggle_map()
 		await _hold(2)
 		await _shot("d05_rain")
-		ex.go_to("park")
+		ex.go_to("rooftop")
 		await _hold(2)
-		_check(ex.place_id == "home", "비 오는데 놀이터로 감")
+		_check(ex.place_id == "home", "비 오는데 옥상으로 감")
 	if day == 6:
 		ex.dog_appears()
 		await _hold(4)
@@ -169,6 +171,14 @@ func _explore(day: int) -> void:
 			ex.debug_pick(id)
 	await _hold(2)
 	ex.finish()
+
+
+func _visit(ex: Node, pid: String) -> void:
+	ex.go_to(pid)
+	await _until(func() -> bool: return ex.place_id == pid and not ex.busy, 900)
+	if ex._dog_t >= 0.0:
+		ex.hide_from_dog()
+	await _hold(3)
 
 
 func _skip_dialog(ex: Node) -> void:

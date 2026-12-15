@@ -42,20 +42,22 @@ func _run() -> void:
 	# 낮 탐색: 화면 터치로 뒤지기 + 지도 이동
 	var ex: Node = await _wait_scene("explore")
 	var run: RefCounted = GameState.day_run
-	_check(ex.where_is("fish") == "home.recycle", "1일차 고정 생선 위치: %s" % ex.where_is("fish"))
+	_check(ex.where_is("fish") == "fishshop.fish", "1일차 고정 생선 위치: %s" % ex.where_is("fish"))
 	await _hold(10)
-	var rr: Array = ex._spot_def("recycle")["rect"]
-	await _touch(ex._place.global_position + Vector2(rr[0] + rr[2] / 2.0, rr[1] + rr[3] / 2.0) * 2.0, 2)
-	await _until(func() -> bool: return run.carried.has("fish"), 120)
-	_check(run.carried.has("fish"), "재활용 상자를 눌러도 생선을 못 찾음")
+	# 지도 → 생선가게 핀 터치 → 생선 상자 터치
 	ex.toggle_map()
 	await _hold(2)
 	_check(ex.view == "town", "지도로 안 바뀜")
-	await _touch(ex._town.global_position + ex._town.node_pos("alley"), 2)
-	await _until(func() -> bool: return ex.place_id == "alley" and not ex.busy, 600)
-	_check(ex.place_id == "alley", "지도 터치로 뒷골목에 못 감: %s" % ex.place_id)
+	await _touch(ex._town.global_position + ex._town.node_pos("fishshop"), 2)
+	await _until(func() -> bool: return ex.place_id == "fishshop" and not ex.busy, 600)
+	_check(ex.place_id == "fishshop", "지도 터치로 생선가게에 못 감: %s" % ex.place_id)
 	if ex._dog_t >= 0.0:
 		ex.hide_from_dog()
+	await _hold(2)
+	var rr: Array = ex._spot_def("fish")["rect"]
+	await _touch(ex._place.global_position + Vector2(rr[0] + rr[2] / 2.0, rr[1] + rr[3] / 2.0) * 2.0, 2)
+	await _until(func() -> bool: return run.carried.has("fish"), 120)
+	_check(run.carried.has("fish"), "생선 상자를 눌러도 생선을 못 찾음")
 	_check(ex.time_left < float(run.explore_time()) - 2.5, "이동에 시간이 안 듦: %s" % ex.time_left)
 	ex.dog_appears()
 	await _hold(3)
@@ -76,7 +78,7 @@ func _run() -> void:
 	for id in ["fish", "flyer_job", "bottlecap"]:
 		if not run.carried.has(id):
 			lost = id
-	_check(lost != "" and ex.where_is(lost).begins_with("alley."), "떨어뜨린 물건이 골목에 없음: %s" % ex.where_is(lost))
+	_check(lost != "" and ex.where_is(lost).begins_with(ex.place_id + "."), "떨어뜨린 물건이 이 장소에 없음: %s" % ex.where_is(lost))
 	ex.debug_pick(lost)
 	_check(run.carried.size() == before, "다시 주움")
 	_check(ex.debug_pick("bug") == "full", "입 슬롯 3칸 초과")
