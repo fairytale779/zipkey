@@ -180,7 +180,13 @@
   "decor.bought_fmt": "%s 들여놨다!",
   "decor.poor": "코인이 모자라요",
   "decor.back": "다 꾸몄어",
-  "decor.hint": "코인은 의뢰를 해결하면 모여요",
+  "decor.hint": "이름을 누르면 방에 미리 대 볼 수 있어요 · 코인은 의뢰로 모여요",
   "explore.put_down_fmt": "%s을(를) 내려놨다 (반짝이는 곳에서 다시 주울 수 있어요)",
-  "explore.returned_fmt": "%s이(가) 원래 자리로 돌아갔다"
+  "explore.returned_fmt": "%s이(가) 원래 자리로 돌아갔다",
+  "explore.quest_where_fmt": " → %s",
+  "explore.quest_later": " (저녁·밤에 집에서)",
+  "explore.quests_fmt": "남은 의뢰 %d개 · 눌러서 자세히",
+  "decor.previewing_fmt": "▶ %s (미리보기)",
+  "decor.preview_fmt": "미리보기 중! 마음에 들면 %d코인으로 들여놓기",
+  "decor.preview_poor_fmt": "미리보기 중! 코인이 %d개 더 있으면 살 수 있어요"
 }

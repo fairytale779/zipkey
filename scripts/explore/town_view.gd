@@ -12,6 +12,7 @@ var map: Dictionary = {}
 var closed: Array = []  ## 못 가는 장소 (회색)
 var hidden_places: Array = []  ## 아예 안 보이는 장소
 var current := ""
+var quest_marks: Dictionary = {}  ## 장소 id → "main" | "sub" (의뢰로 갈 곳)
 var sparkle: Dictionary = {}  ## 장소 id → true (냄새 맡기 중 물건 있는 곳)
 var weather := "sunny"  ## 배경 그림 날씨 (sunny | rain | snow | heat)
 var cat_icon: TextureRect
@@ -177,6 +178,21 @@ func _draw_art_overlay() -> void:
 			draw_arc(c, 16, 0, TAU, 24, UiTheme.YELLOW, 2.0)
 		if sparkle.get(p["id"], false):
 			_star(c + Vector2(10, -12))
+		if quest_marks.has(p["id"]):
+			_quest_badge(c + Vector2(-13, -15), quest_marks[p["id"]] == "main", font)
+
+
+## 의뢰 표시: 메인은 노란 ★, 나머지는 민트 !. 살짝 통통 튐.
+func _quest_badge(c: Vector2, main: bool, font: Font) -> void:
+	var bob := sin(Time.get_ticks_msec() / 220.0) * 1.5
+	c.y += bob
+	draw_circle(c, 9.0, UiTheme.INK)
+	draw_circle(c, 7.5, UiTheme.YELLOW if main else UiTheme.MINT)
+	var st := UiTheme.text_style(11)
+	var fs: int = st["size"]
+	var tx := "★" if main else "!"
+	var tw := font.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(font, c + Vector2(-tw / 2.0, fs * 0.38), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.INK)
 
 
 func _star(c: Vector2) -> void:
@@ -187,5 +203,5 @@ func _star(c: Vector2) -> void:
 
 
 func _process(_d: float) -> void:
-	if not sparkle.is_empty():
+	if not sparkle.is_empty() or not quest_marks.is_empty():
 		queue_redraw()

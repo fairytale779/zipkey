@@ -26,10 +26,17 @@ func _ready() -> void:
 	home.tap_cat()
 	await _hold(4)
 	await _shot("home_tap_cat")
-	GameState.save["coins"] = 200
 	var dec: Node = await _goto("decorate")
 	await _hold(3)
 	await _shot("decor_start")
+	# 코인 없어도 미리보기
+	dec.show_slot("furniture")
+	dec.try_on("tower")
+	await _hold(3)
+	_check(dec._room["room"].decor["furniture"].get("id", "") == "tower", "미리보기로 방에 캣타워")
+	_check(Decor_placed("furniture") == "furn_none", "미리보기는 저장 안 함")
+	await _shot("decor_preview")
+	GameState.save["coins"] = 200
 	for id in ["room_tulip", "bed_berry", "desk_white", "curtain_pink", "frame", "lights", "tower", "rug_paw"]:
 		_check(dec.buy(id), "구매 실패: %s" % id)
 	dec.show_slot("furniture")
@@ -58,6 +65,11 @@ func _ready() -> void:
 		await _shot("home_" + m)
 	GameState.delete_save()
 	_finish()
+
+
+func Decor_placed(slot: String) -> String:
+	var D := preload("res://scripts/core/decor.gd")
+	return str(D.placed(GameState.save, GameState.day_data["decor"])[slot])
 
 
 func Decor_buy(id: String) -> void:

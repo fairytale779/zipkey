@@ -186,6 +186,17 @@ func _explore(day: int) -> void:
 		ex.toggle_map()
 		await _hold(2)
 		await _shot("d01_town")
+	if day == 2:
+		var n: int = Quests.active(run.quests).size()
+		await _hold(2)
+		_check(ex._hud["qbox"].get_child_count() == n and n >= 2, "의뢰 목록이 다 보임: %d/%d" % [ex._hud["qbox"].get_child_count(), n])
+		_check(ex._town.quest_marks.values().has("main"), "지도에 메인 의뢰 표시: %s" % [ex._town.quest_marks])
+		await _shot("d02_place")
+		ex.toggle_map()
+		await _hold(2)
+		await _shot("d02_town")
+		ex.toggle_map()
+		await _hold(2)
 	if day == 5:
 		_check(ex.rain and ex.closed.has("rooftop") and not ex.closed.has("board"), "비 오는 날 닫힘: %s" % [ex.closed])
 		ex.toggle_map()

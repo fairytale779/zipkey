@@ -223,10 +223,22 @@ func _build_ui() -> void:
 	toast_l.theme_type_variation = "HeaderLabel"
 	toast_l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	toast_l.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	toast_l.offset_top = 8
+	toast_l.offset_top = 96
 	toast_l.visible = false
 	toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(toast_l)
+	var qp := PanelContainer.new()
+	qp.add_theme_stylebox_override("panel", UiTheme.box(Color(1, 0.99, 0.95, 0.9), UiTheme.INK, 1, 2, 4, 5))
+	qp.position = Vector2(4, 4)
+	qp.mouse_filter = Control.MOUSE_FILTER_STOP
+	qp.gui_input.connect(func(e: InputEvent) -> void:
+		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+			show_quest_list())
+	var qbox := VBoxContainer.new()
+	qbox.add_theme_constant_override("separation", 1)
+	qbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	qp.add_child(qbox)
+	stack.add_child(qp)
 
 	# 큰 개 팝업
 	var dog := PanelContainer.new()
@@ -311,7 +323,7 @@ func _build_ui() -> void:
 	btns.add_child(result)
 	root_box.add_child(btns)
 
-	_hud = {"time": tl, "bar": bar, "coins": coins, "slots": slot_icons, "where": where, "goal": goal,
+	_hud = {"time": tl, "bar": bar, "coins": coins, "slots": slot_icons, "where": where, "goal": goal, "qpanel": qp, "qbox": qbox,
 		"toast": toast_l, "dog": dog, "dog_bar": dbar, "dialog": dlg, "dwho": dwho, "dtext": dtext,
 		"hint": hint, "map": map_b, "sniff": sniff, "home": home, "result": result}
 
@@ -375,10 +387,9 @@ func _update_hud() -> void:
 		if act.is_empty():
 			goal = GameState.t("explore.all_done") if not run.quests.is_empty() else ""
 		else:
-			goal = QuestUi.short_line(act[0])
-			if act.size() > 1:
-				goal += GameState.t("explore.more_fmt") % (act.size() - 1)
+			goal = GameState.t("explore.quests_fmt") % act.size()
 	_hud["goal"].text = goal
+	_update_quest_panel()
 	_hud["hint"].text = GameState.t("explore.hint_town" if view == "town" else "explore.hint_place")
 
 
@@ -744,6 +755,76 @@ func _show_news() -> void:
 
 
 ## 위 목표 줄 누르기: 오늘 의뢰 전부 보기.
+## 장소 그림 위 의뢰 목록: 의뢰마다 한 줄 + 갈 곳. 지도에는 ★(메인)·!(나머지) 표시.
+func _update_quest_panel() -> void:
+	var box: VBoxContainer = _hud["qbox"]
+	for c in box.get_children():
+		c.queue_free()
+	var marks := {}
+	var act: Array = Quests.active(run.quests) if mode == "explore" else []
+	for q in act:
+		var main: bool = q.get("type", "") == "main"
+		var where: Array = quest_places(q)
+		for pl in where:
+			if main or not marks.has(pl):
+				marks[pl] = "main" if main else "sub"
+		var names: Array = where.map(func(pl: String) -> String: return str(Town.place(map, pl).get("name", pl)))
+		var hint := ""
+		if not names.is_empty():
+			hint = GameState.t("explore.quest_where_fmt") % ", ".join(names.slice(0, 2))
+		elif str(q["goal"]["kind"]) in ["care", "stay", "choice"] or str(q["goal"].get("deliverTo", "")).begins_with("slot:"):
+			hint = GameState.t("explore.quest_later")
+		var l := UiKit.label(QuestUi.short_line(q) + hint, 10, HORIZONTAL_ALIGNMENT_LEFT)
+		l.add_theme_color_override("font_color", UiKit.ACCENT if main else UiTheme.INK)
+		l.custom_minimum_size = Vector2(0, 0)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(l)
+	_hud["qpanel"].visible = not act.is_empty()
+	# 지도에서는 위쪽 핀(옥상)을 가리지 않게 가운데로
+	_hud["qpanel"].position = Vector2(4, 56 if view == "town" else 4)
+	_hud["qpanel"].reset_size()
+	_town.quest_marks = marks
+	_town.queue_redraw()
+
+
+## 이 의뢰로 가야 할 장소들 (모으기: 물건 있는 곳 → 다 모으면 배달할 곳).
+func quest_places(q: Dictionary) -> Array:
+	var g: Dictionary = q["goal"]
+	var kind := str(g["kind"])
+	var item := str(g.get("item", ""))
+	var dest := str(g.get("deliverTo", ""))
+	var out: Array = []
+	var have: bool = item != "" and run.carried.count(item) >= Quests.need(q)
+	if kind in ["fetch", "find", "deliver"] and not have:
+		if g.has("giveFrom") and not q["state"]["given"]:
+			out.append(_npc_place(str(g["giveFrom"])))
+		else:
+			for k in spots:
+				for it in spots[k]:
+					if it["id"] == item and not out.has(k.get_slice(".", 0)):
+						out.append(k.get_slice(".", 0))
+	elif have or kind in ["talk", "lure", "visit", "sneak"]:
+		if dest.begins_with("place:"):
+			out.append(dest.trim_prefix("place:"))
+		elif dest.begins_with("npc:"):
+			out.append(_npc_place(dest.trim_prefix("npc:")))
+		elif dest.begins_with("slot:"):
+			out.append(str(map.get("home", "home")))
+		elif kind in ["talk", "lure"]:
+			out.append(_npc_place(str(g.get("npc", ""))))
+		elif kind in ["visit", "sneak"]:
+			out.append(str(g.get("place", "")))
+	return out.filter(func(pl: String) -> bool: return pl != "")
+
+
+func _npc_place(npc: String) -> String:
+	for q in Quests.active(run.quests):
+		for n in q.get("npcs", []):
+			if n["id"] == npc:
+				return str(n["place"])
+	return ""
+
+
 func show_quest_list() -> void:
 	if not _dialog_lines.is_empty() or mode != "explore":
 		return
