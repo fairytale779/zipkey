@@ -1,315 +1,59 @@
 {
-  "note": "집 꾸미기 (§12 집 꾸미기를 사용자 요청으로 당겨옴, OPEN_QUESTIONS #54). slot 별로 하나씩 놓음. default: 처음부터 가지고 있는 것. price: 코인. 그림은 scripts/ui/room_view.gd 가 id 로 그림. colors: 벽지·바닥 색. 기본값(default)은 처음 집에 있는 것. 가격 0 은 처음부터 가진 것.",
+  "note": "집 꾸미기 (OPEN_QUESTIONS #54·#57). 방 = 빈 방 그림(theme) 위에 칸별 아이템 그림을 겹쳐 그림. 좌표는 방 가로 340 기준 px(화면 폭에 맞춰 늘림). y 는 바닥 선(방 높이 70%) 기준: base = 아이템 아래 끝이 바닥 선에서 몇 px 아래, cy = 아이템 가운데가 바닥 선에서 몇 px (위는 음수). anchor window 는 창문 기준. w = 그림 폭(px). art = art/decor/<art>.png (tools/import_art.gd 가 시트에서 잘라 만듦). default = 처음 집에 있는 것, price 0 = 처음부터 가진 것. surface/slotX = 저녁 물건 놓는 자리(침대·책상 그림 기준, 폭 비율).",
+  "room": {"imageFloor": 0.69, "window": [0.275, 0.166, 0.722, 0.482]},
   "slots": [
-    {
-      "id": "wallpaper",
-      "name": "벽지"
-    },
-    {
-      "id": "floor",
-      "name": "바닥"
-    },
-    {
-      "id": "wall",
-      "name": "벽 장식"
-    },
-    {
-      "id": "window",
-      "name": "커튼"
-    },
-    {
-      "id": "shelf",
-      "name": "선반"
-    },
-    {
-      "id": "furniture",
-      "name": "고양이 가구"
-    },
-    {
-      "id": "rug",
-      "name": "러그"
-    },
-    {
-      "id": "plant",
-      "name": "화분"
-    }
+    {"id": "theme", "name": "방 테마"},
+    {"id": "bed", "name": "침대", "anchor": "floor", "x": 80, "base": 12, "surface": 0.44, "slotX": 0.04},
+    {"id": "desk", "name": "책상", "anchor": "floor", "x": 266, "base": 10, "surface": 0.5, "slotX": 0.03},
+    {"id": "window", "name": "커튼", "anchor": "window", "top": -12, "grow": 1.32},
+    {"id": "wall", "name": "벽 장식", "anchor": "floor", "x": 48, "cy": -108},
+    {"id": "shelf", "name": "선반", "anchor": "floor", "x": 268, "cy": -150},
+    {"id": "furniture", "name": "고양이 가구", "anchor": "floor", "x": 38, "base": 18},
+    {"id": "rug", "name": "러그", "anchor": "floor", "x": 170, "cy": 26},
+    {"id": "plant", "name": "화분", "anchor": "floor", "x": 320, "base": 22}
   ],
   "items": [
-    {
-      "id": "wp_stripe",
-      "slot": "wallpaper",
-      "name": "크림 줄무늬",
-      "price": 0,
-      "default": true,
-      "pattern": "stripe",
-      "colors": {
-        "wall": "#f6e3c8",
-        "line": "#ecd3b2"
-      }
-    },
-    {
-      "id": "wp_mint",
-      "slot": "wallpaper",
-      "name": "민트 물방울",
-      "price": 10,
-      "pattern": "dots",
-      "colors": {
-        "wall": "#dcf1e6",
-        "line": "#b3decb"
-      }
-    },
-    {
-      "id": "wp_pink",
-      "slot": "wallpaper",
-      "name": "딸기우유 체크",
-      "price": 12,
-      "pattern": "check",
-      "colors": {
-        "wall": "#fde5ea",
-        "line": "#f5c9d3"
-      }
-    },
-    {
-      "id": "wp_sky",
-      "slot": "wallpaper",
-      "name": "하늘 별무늬",
-      "price": 15,
-      "pattern": "stars",
-      "colors": {
-        "wall": "#dde9f8",
-        "line": "#ffffff"
-      }
-    },
-    {
-      "id": "wp_paw",
-      "slot": "wallpaper",
-      "name": "발바닥 무늬",
-      "price": 18,
-      "pattern": "paws",
-      "colors": {
-        "wall": "#fbf0d9",
-        "line": "#efd6ae"
-      }
-    },
-    {
-      "id": "fl_wood",
-      "slot": "floor",
-      "name": "나무 마루",
-      "price": 0,
-      "default": true,
-      "pattern": "planks",
-      "colors": {
-        "floor": "#d9a86c",
-        "line": "#c79457"
-      }
-    },
-    {
-      "id": "fl_check",
-      "slot": "floor",
-      "name": "체크 타일",
-      "price": 10,
-      "pattern": "check",
-      "colors": {
-        "floor": "#efe3cf",
-        "line": "#d6c3a4"
-      }
-    },
-    {
-      "id": "fl_mint",
-      "slot": "floor",
-      "name": "민트 장판",
-      "price": 12,
-      "pattern": "planks",
-      "colors": {
-        "floor": "#c4e6d4",
-        "line": "#a8d6bf"
-      }
-    },
-    {
-      "id": "fl_pink",
-      "slot": "floor",
-      "name": "폭신 분홍 카펫",
-      "price": 15,
-      "pattern": "dots",
-      "colors": {
-        "floor": "#f3c9d3",
-        "line": "#e8b1bf"
-      }
-    },
-    {
-      "id": "poster_job",
-      "slot": "wall",
-      "name": "구인 공고",
-      "price": 0,
-      "default": true
-    },
-    {
-      "id": "poster_cat",
-      "slot": "wall",
-      "name": "고양이 포스터",
-      "price": 8
-    },
-    {
-      "id": "clock",
-      "slot": "wall",
-      "name": "생선 시계",
-      "price": 10
-    },
-    {
-      "id": "frame",
-      "slot": "wall",
-      "name": "우리 사진 액자",
-      "price": 12
-    },
-    {
-      "id": "curtain_none",
-      "slot": "window",
-      "name": "커튼 없음",
-      "price": 0
-    },
-    {
-      "id": "curtain_yellow",
-      "slot": "window",
-      "name": "노랑 커튼",
-      "price": 0,
-      "colors": {
-        "main": "#ffd84d",
-        "dark": "#e6b52e"
-      },
-      "default": true
-    },
-    {
-      "id": "curtain_mint",
-      "slot": "window",
-      "name": "민트 커튼",
-      "price": 8,
-      "colors": {
-        "main": "#9fe0c4",
-        "dark": "#74c4a3"
-      }
-    },
-    {
-      "id": "curtain_pink",
-      "slot": "window",
-      "name": "레이스 분홍 커튼",
-      "price": 10,
-      "colors": {
-        "main": "#f7b8c8",
-        "dark": "#e894aa"
-      }
-    },
-    {
-      "id": "shelf_none",
-      "slot": "shelf",
-      "name": "비워 두기",
-      "price": 0,
-      "default": true
-    },
-    {
-      "id": "shelf_books",
-      "slot": "shelf",
-      "name": "책 선반",
-      "price": 10
-    },
-    {
-      "id": "lights",
-      "slot": "shelf",
-      "name": "전구 줄",
-      "price": 14
-    },
-    {
-      "id": "garland",
-      "slot": "shelf",
-      "name": "깃발 가랜드",
-      "price": 10
-    },
-    {
-      "id": "furn_none",
-      "slot": "furniture",
-      "name": "비워 두기",
-      "price": 0,
-      "default": true
-    },
-    {
-      "id": "scratcher",
-      "slot": "furniture",
-      "name": "스크래처",
-      "price": 12
-    },
-    {
-      "id": "hidey",
-      "slot": "furniture",
-      "name": "숨숨집",
-      "price": 18
-    },
-    {
-      "id": "tower",
-      "slot": "furniture",
-      "name": "캣타워",
-      "price": 30,
-      "perch": true
-    },
-    {
-      "id": "rug_none",
-      "slot": "rug",
-      "name": "비워 두기",
-      "price": 0
-    },
-    {
-      "id": "rug_round",
-      "slot": "rug",
-      "name": "동글 러그",
-      "price": 0,
-      "colors": {
-        "main": "#ffd84d",
-        "dark": "#e6b52e"
-      },
-      "default": true
-    },
-    {
-      "id": "rug_fish",
-      "slot": "rug",
-      "name": "생선 러그",
-      "price": 15,
-      "colors": {
-        "main": "#8fc3e8",
-        "dark": "#6aa3cf"
-      }
-    },
-    {
-      "id": "rug_paw",
-      "slot": "rug",
-      "name": "발바닥 러그",
-      "price": 15,
-      "colors": {
-        "main": "#f7b8c8",
-        "dark": "#e894aa"
-      }
-    },
-    {
-      "id": "plant_none",
-      "slot": "plant",
-      "name": "비워 두기",
-      "price": 0
-    },
-    {
-      "id": "cactus",
-      "slot": "plant",
-      "name": "선인장",
-      "price": 0,
-      "default": true
-    },
-    {
-      "id": "monstera",
-      "slot": "plant",
-      "name": "몬스테라",
-      "price": 10
-    },
-    {
-      "id": "sunflower",
-      "slot": "plant",
-      "name": "해바라기",
-      "price": 12
-    }
+    {"id": "room_basic", "slot": "theme", "name": "크림 원룸", "price": 0, "default": true, "rooms": {"day": "room_day", "eve": "room_eve", "night": "room_night"}},
+    {"id": "room_tulip", "slot": "theme", "name": "튤립 리본 벽지", "price": 15, "rooms": {"day": "room_tulip"}},
+
+    {"id": "bed_check", "slot": "bed", "name": "파란 체크 침대", "price": 0, "default": true, "art": "bed_0", "w": 150},
+    {"id": "bed_mint", "slot": "bed", "name": "민트 퀼트 침대", "price": 12, "art": "bed_1", "w": 150},
+    {"id": "bed_berry", "slot": "bed", "name": "딸기 공주 침대", "price": 20, "art": "bed_2", "w": 154},
+    {"id": "bed_cat", "slot": "bed", "name": "고양이 귀 침대", "price": 18, "art": "bed_3", "w": 152},
+
+    {"id": "desk_wood", "slot": "desk", "name": "나무 책상", "price": 0, "default": true, "art": "desk_0", "w": 136},
+    {"id": "desk_white", "slot": "desk", "name": "하얀 책상", "price": 12, "art": "desk_1", "w": 136},
+    {"id": "desk_mint", "slot": "desk", "name": "민트 레트로 책상", "price": 15, "art": "desk_2", "w": 136},
+    {"id": "desk_low", "slot": "desk", "name": "고양이 스탠드 좌식 책상", "price": 15, "art": "desk_3", "w": 136},
+
+    {"id": "curtain_none", "slot": "window", "name": "커튼 없음", "price": 0},
+    {"id": "curtain_yellow", "slot": "window", "name": "노랑 체크 커튼", "price": 0, "default": true, "art": "window_0"},
+    {"id": "curtain_mint", "slot": "window", "name": "민트 커튼", "price": 8, "art": "window_1"},
+    {"id": "curtain_pink", "slot": "window", "name": "레이스 분홍 커튼", "price": 10, "art": "window_2"},
+
+    {"id": "poster_job", "slot": "wall", "name": "구인 공고", "price": 0, "default": true, "art": "wall_0", "w": 44},
+    {"id": "poster_cat", "slot": "wall", "name": "고양이 포스터", "price": 8, "art": "wall_1", "w": 44},
+    {"id": "clock", "slot": "wall", "name": "생선 시계", "price": 10, "art": "wall_2", "w": 58},
+    {"id": "frame", "slot": "wall", "name": "우리 사진 액자", "price": 12, "art": "wall_3", "w": 54},
+
+    {"id": "shelf_none", "slot": "shelf", "name": "비워 두기", "price": 0, "default": true},
+    {"id": "shelf_books", "slot": "shelf", "name": "책 선반", "price": 10, "art": "shelf_0", "w": 96},
+    {"id": "lights", "slot": "shelf", "name": "전구 줄", "price": 14, "art": "shelf_1", "w": 104},
+    {"id": "garland", "slot": "shelf", "name": "깃발 가랜드", "price": 10, "art": "shelf_2", "w": 104},
+
+    {"id": "furn_none", "slot": "furniture", "name": "비워 두기", "price": 0, "default": true},
+    {"id": "scratcher", "slot": "furniture", "name": "스크래처", "price": 12, "art": "furniture_0", "w": 38},
+    {"id": "hidey", "slot": "furniture", "name": "숨숨집", "price": 18, "art": "furniture_1", "w": 60},
+    {"id": "tower", "slot": "furniture", "name": "캣타워", "price": 30, "art": "furniture_2", "w": 76, "perch": [0.45, 0.05]},
+
+    {"id": "rug_none", "slot": "rug", "name": "비워 두기", "price": 0},
+    {"id": "rug_round", "slot": "rug", "name": "동글 러그", "price": 0, "default": true, "art": "rug_0", "w": 150},
+    {"id": "rug_fish", "slot": "rug", "name": "생선 러그", "price": 15, "art": "rug_1", "w": 150},
+    {"id": "rug_paw", "slot": "rug", "name": "발바닥 러그", "price": 15, "art": "rug_2", "w": 130},
+
+    {"id": "plant_none", "slot": "plant", "name": "비워 두기", "price": 0},
+    {"id": "cactus", "slot": "plant", "name": "선인장", "price": 0, "default": true, "art": "plant_0", "w": 30},
+    {"id": "monstera", "slot": "plant", "name": "몬스테라", "price": 10, "art": "plant_1", "w": 44},
+    {"id": "sunflower", "slot": "plant", "name": "해바라기", "price": 12, "art": "plant_2", "w": 34}
   ]
 }

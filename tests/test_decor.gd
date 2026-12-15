@@ -12,7 +12,8 @@ func test_defaults_placed() -> void:
 	var d := _decor()
 	var p := Decor.placed({}, d)
 	assert_eq(p.size(), d["slots"].size(), "칸마다 기본값")
-	assert_eq(p["wallpaper"], "wp_stripe", "기본 벽지")
+	assert_eq(p["theme"], "room_basic", "기본 방")
+	assert_eq(p["bed"], "bed_check", "기본 침대")
 	assert_eq(p["furniture"], "furn_none", "기본 가구 없음")
 	assert_eq(p["window"], "curtain_yellow", "기본 커튼")
 
@@ -20,15 +21,15 @@ func test_defaults_placed() -> void:
 func test_buy_and_place() -> void:
 	var d := _decor()
 	var s := {"coins": 20}
-	assert_true(not Decor.place(s, d, "wp_mint"), "안 산 건 못 놓음")
+	assert_true(not Decor.place(s, d, "room_tulip"), "안 산 건 못 놓음")
 	assert_true(not Decor.buy(s, d, "tower"), "코인 모자람")
-	assert_true(Decor.buy(s, d, "wp_mint"), "민트 벽지 구매")
-	assert_eq(int(s["coins"]), 10, "가격만큼 줄어듦")
-	assert_eq(Decor.placed(s, d)["wallpaper"], "wp_mint", "사면 바로 놓음")
-	assert_true(not Decor.buy(s, d, "wp_mint"), "두 번 못 삼")
-	assert_true(Decor.place(s, d, "wp_stripe"), "기본으로 되돌림")
-	assert_true(Decor.place(s, d, "wp_mint"), "산 건 다시 놓음")
-	assert_eq(Decor.resolved(s, d)["wallpaper"]["pattern"], "dots", "그림용 정의")
+	assert_true(Decor.buy(s, d, "room_tulip"), "민트 벽지 구매")
+	assert_eq(int(s["coins"]), 5, "가격만큼 줄어듦")
+	assert_eq(Decor.placed(s, d)["theme"], "room_tulip", "사면 바로 놓음")
+	assert_true(not Decor.buy(s, d, "room_tulip"), "두 번 못 삼")
+	assert_true(Decor.place(s, d, "room_basic"), "기본으로 되돌림")
+	assert_true(Decor.place(s, d, "room_tulip"), "산 건 다시 놓음")
+	assert_eq(Decor.resolved(s, d)["theme"]["rooms"]["day"], "room_tulip", "그림용 정의")
 
 
 func test_data_integrity() -> void:
@@ -42,3 +43,11 @@ func test_data_integrity() -> void:
 			slots[it["slot"]] += 1
 	for k in slots:
 		assert_eq(slots[k], 1, "칸마다 기본값 하나: %s" % k)
+
+
+func test_art_files_exist() -> void:
+	for it in _decor()["items"]:
+		if it.has("art"):
+			assert_true(ResourceLoader.exists("res://art/decor/%s.png" % it["art"]), "그림 없음: %s" % it["art"])
+		for m in it.get("rooms", {}):
+			assert_true(ResourceLoader.exists("res://art/room/%s.png" % it["rooms"][m]), "방 그림 없음: %s" % it["id"])

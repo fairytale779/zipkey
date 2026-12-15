@@ -30,24 +30,32 @@ func _ready() -> void:
 	var dec: Node = await _goto("decorate")
 	await _hold(3)
 	await _shot("decor_start")
-	for id in ["wp_pink", "fl_check", "curtain_mint", "frame", "lights", "tower", "rug_fish", "monstera"]:
+	for id in ["room_tulip", "bed_berry", "desk_white", "curtain_pink", "frame", "lights", "tower", "rug_paw"]:
 		_check(dec.buy(id), "구매 실패: %s" % id)
 	dec.show_slot("furniture")
 	await _hold(4)
 	await _shot("decor_full")
-	_check(int(GameState.save["coins"]) == 200 - 12 - 10 - 8 - 12 - 14 - 30 - 15 - 10, "코인 계산: %d" % GameState.save["coins"])
+	_check(int(GameState.save["coins"]) == 200 - 15 - 20 - 12 - 10 - 12 - 14 - 30 - 15, "코인 계산: %d" % GameState.save["coins"])
 	var saved := SaveData.read(GameState.save_path())
 	_check(saved.get("home", {}).get("placed", {}).get("furniture", "") == "tower", "꾸미기 저장")
 	home = await _goto("home")
 	await _hold(10)
 	_check(home._room["cat"].get_parent() == home._room["overlay"], "캣타워 위 고양이")
 	await _shot("home_decorated")
-	for id in ["wp_paw", "fl_pink", "curtain_pink", "clock", "garland", "hidey", "rug_paw", "sunflower"]:
+	for id in ["bed_cat", "desk_low", "curtain_mint", "clock", "shelf_books", "hidey", "rug_fish", "monstera"]:
 		GameState.save["coins"] = 100
 		Decor_buy(id)
 	home = await _goto("home")
 	await _hold(10)
 	await _shot("home_decorated2")
+	home._room["room"].show_slots = true
+	await _hold(2)
+	await _shot("home_slots")
+	home._room["room"].show_slots = false
+	for m in ["eve", "night"]:
+		home._room["room"].mode = m
+		await _hold(2)
+		await _shot("home_" + m)
 	GameState.delete_save()
 	_finish()
 

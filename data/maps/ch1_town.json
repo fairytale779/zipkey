@@ -1,564 +1,575 @@
 {
- "note": "챕터 1 동네 (낮 탐색, OPEN_QUESTIONS #28·#39). 좌표는 170x230 논리 픽셀(화면에 2배 = 340x460). places[].map: 동네 지도 위치. spots: 눌러서 뒤지는 곳 [x,y,w,h], reach: 필요한 점프력 단계. art: 배경 그림(340x604 PNG, cropY 만큼 위를 잘라서 씀)이 있으면 뒤질 곳은 그림 위의 투명한 터치 영역. 없으면 kind 로 코드가 그림. floorY: 고양이가 서는 높이. dog: 들어갈 때 큰 개 확률. outdoor: 비 오는 날 못 감. deliveryOnly: 14일차에만. town.haze/placeHaze: 배경 그림 위에 덮는 흰 안개 (길·핀·고양이가 잘 보이게). 이동은 누르면 바로, 걸린 시간만큼 남은 시간이 줄어듦. rainDogBonus: 비 오면 개가 처마 밑에 모여 확률이 오름. safeFlag: 그 플래그가 있으면 개가 안 나옴 (11일차 복실이 따돌리기).",
- "size": [
-  170,
-  230
- ],
- "groundY": 180,
- "start": "home",
- "home": "home",
- "searchSec": 0.8,
- "walkSec": 0.35,
- "dogReactSec": 1.1,
- "deliveryDogChance": 0.45,
- "town": {
-  "art": {
-   "sunny": "res://art/bg/town_sunny.png",
-   "rain": "res://art/bg/town_rain.png",
-   "snow": "res://art/bg/town_snow.png",
-   "heat": "res://art/bg/town_heat.png"
+  "note": "챕터 1 동네 (낮 탐색, OPEN_QUESTIONS #28·#39). 좌표는 170x230 논리 픽셀(화면에 2배 = 340x460). places[].map: 동네 지도 위치. spots: 눌러서 뒤지는 곳 [x,y,w,h], reach: 필요한 점프력 단계. art: 배경 그림(340x604 PNG, cropY 만큼 위를 잘라서 씀)이 있으면 뒤질 곳은 그림 위의 투명한 터치 영역. 없으면 kind 로 코드가 그림. floorY: 고양이가 서는 높이. dog: 들어갈 때 큰 개 확률. outdoor: 비 오는 날 못 감. deliveryOnly: 14일차에만. town.haze/placeHaze: 배경 그림 위에 덮는 흰 안개 (길·핀·고양이가 잘 보이게). 이동은 누르면 바로, 걸린 시간만큼 남은 시간이 줄어듦. rainDogBonus: 비 오면 개가 처마 밑에 모여 확률이 오름. safeFlag: 그 플래그가 있으면 개가 안 나옴 (11일차 복실이 따돌리기).",
+  "size": [
+    170,
+    230
+  ],
+  "groundY": 180,
+  "start": "home",
+  "home": "home",
+  "searchSec": 0.8,
+  "walkSec": 0.35,
+  "dogReactSec": 1.1,
+  "deliveryDogChance": 0.45,
+  "town": {
+    "art": {
+      "sunny": "res://art/bg/town_sunny.png",
+      "rain": "res://art/bg/town_rain.png",
+      "snow": "res://art/bg/town_snow.png",
+      "heat": "res://art/bg/town_heat.png"
+    },
+    "cropY": 100,
+    "haze": 0.38
   },
-  "cropY": 100,
-  "haze": 0.38
- },
- "places": [
-  {
-   "id": "home",
-   "name": "우리 집 앞",
-   "map": [
-    134,
-    185
-   ],
-   "wall": "#f6e3c8",
-   "ground": "#c9b9a6",
-   "dog": 0,
-   "decorY": 80,
-   "spots": [
+  "places": [
     {
-     "id": "pot",
-     "name": "화분",
-     "kind": "pot",
-     "rect": [
-      16,
-      160,
-      18,
-      20
-     ]
+      "id": "home",
+      "name": "우리 집 앞",
+      "map": [
+        134,
+        185
+      ],
+      "wall": "#f6e3c8",
+      "ground": "#c9b9a6",
+      "dog": 0,
+      "decorY": 80,
+      "spots": [
+        {
+          "id": "pot",
+          "name": "화분",
+          "rect": [
+            0,
+            125,
+            44,
+            64
+          ]
+        },
+        {
+          "id": "mailbox",
+          "name": "우편함",
+          "rect": [
+            8,
+            88,
+            28,
+            28
+          ]
+        },
+        {
+          "id": "gate",
+          "name": "대문 앞 계단",
+          "rect": [
+            46,
+            166,
+            72,
+            30
+          ]
+        },
+        {
+          "id": "recycle",
+          "name": "재활용 상자",
+          "rect": [
+            133,
+            142,
+            37,
+            45
+          ]
+        },
+        {
+          "id": "wall",
+          "name": "담장 위",
+          "rect": [
+            118,
+            84,
+            52,
+            12
+          ],
+          "reach": 2
+        }
+      ],
+      "art": {
+        "file": "res://art/bg/home.png",
+        "cropY": 110
+      },
+      "floorY": 205
     },
     {
-     "id": "mailbox",
-     "name": "우편함",
-     "kind": "mailbox",
-     "rect": [
-      48,
-      142,
-      16,
-      22
-     ]
+      "id": "alley",
+      "name": "뒷골목",
+      "map": [
+        60,
+        107
+      ],
+      "wall": "#d9c2b0",
+      "ground": "#8a8f99",
+      "dog": 0.3,
+      "decorY": 80,
+      "npc": [
+        146,
+        180
+      ],
+      "spots": [
+        {
+          "id": "trash",
+          "name": "쓰레기통",
+          "kind": "trash",
+          "rect": [
+            14,
+            152,
+            22,
+            28
+          ]
+        },
+        {
+          "id": "bike",
+          "name": "자전거 밑",
+          "kind": "bike",
+          "rect": [
+            46,
+            158,
+            38,
+            22
+          ]
+        },
+        {
+          "id": "boxes",
+          "name": "박스 더미",
+          "kind": "box",
+          "rect": [
+            94,
+            150,
+            30,
+            30
+          ]
+        },
+        {
+          "id": "roof",
+          "name": "지붕 위",
+          "kind": "roof",
+          "rect": [
+            84,
+            100,
+            70,
+            8
+          ],
+          "reach": 3
+        }
+      ],
+      "safeFlag": "alley_safe"
     },
     {
-     "id": "recycle",
-     "name": "재활용 상자",
-     "kind": "box",
-     "rect": [
-      104,
-      158,
-      34,
-      22
-     ]
+      "id": "board",
+      "name": "동네 게시판",
+      "map": [
+        97,
+        194
+      ],
+      "dog": 0.2,
+      "art": {
+        "file": "res://art/bg/board.png",
+        "cropY": 70
+      },
+      "floorY": 215,
+      "spots": [
+        {
+          "id": "board",
+          "name": "게시판",
+          "rect": [
+            32,
+            47,
+            115,
+            83
+          ]
+        },
+        {
+          "id": "shelf",
+          "name": "분실물 선반",
+          "rect": [
+            30,
+            133,
+            116,
+            21
+          ]
+        },
+        {
+          "id": "pot",
+          "name": "화분",
+          "rect": [
+            139,
+            147,
+            29,
+            44
+          ]
+        },
+        {
+          "id": "ledge",
+          "name": "벽돌 턱",
+          "rect": [
+            11,
+            176,
+            128,
+            22
+          ]
+        },
+        {
+          "id": "pole",
+          "name": "전봇대 위",
+          "rect": [
+            0,
+            10,
+            14,
+            60
+          ],
+          "reach": 2
+        },
+        {
+          "id": "flowers",
+          "name": "담장 위 수국",
+          "rect": [
+            14,
+            0,
+            156,
+            12
+          ],
+          "reach": 3
+        }
+      ]
     },
     {
-     "id": "wall",
-     "name": "담장 위",
-     "kind": "ledge",
-     "rect": [
-      120,
-      116,
-      44,
-      8
-     ],
-     "reach": 2
+      "id": "store",
+      "name": "편의점 앞",
+      "map": [
+        23,
+        185
+      ],
+      "dog": 0.1,
+      "art": {
+        "file": "res://art/bg/store.png",
+        "cropY": 70
+      },
+      "floorY": 180,
+      "spots": [
+        {
+          "id": "table",
+          "name": "테이블 밑",
+          "rect": [
+            2,
+            142,
+            72,
+            40
+          ]
+        },
+        {
+          "id": "pot",
+          "name": "수국 화분",
+          "rect": [
+            0,
+            110,
+            34,
+            32
+          ]
+        },
+        {
+          "id": "mat",
+          "name": "발매트",
+          "rect": [
+            76,
+            170,
+            36,
+            12
+          ]
+        },
+        {
+          "id": "crates",
+          "name": "음료 상자",
+          "rect": [
+            118,
+            126,
+            42,
+            30
+          ]
+        },
+        {
+          "id": "oranges",
+          "name": "귤 상자",
+          "rect": [
+            122,
+            156,
+            32,
+            24
+          ]
+        },
+        {
+          "id": "trash",
+          "name": "쓰레기통",
+          "rect": [
+            152,
+            144,
+            18,
+            37
+          ]
+        },
+        {
+          "id": "ac",
+          "name": "실외기 위",
+          "rect": [
+            5,
+            6,
+            33,
+            24
+          ],
+          "reach": 2
+        }
+      ]
+    },
+    {
+      "id": "fishshop",
+      "name": "생선가게",
+      "map": [
+        65,
+        197
+      ],
+      "dog": 0.3,
+      "art": {
+        "file": "res://art/bg/fishshop.png",
+        "cropY": 70
+      },
+      "floorY": 203,
+      "spots": [
+        {
+          "id": "fish",
+          "name": "생선 상자",
+          "rect": [
+            26,
+            122,
+            54,
+            38
+          ]
+        },
+        {
+          "id": "snapper",
+          "name": "도미 상자",
+          "rect": [
+            84,
+            122,
+            54,
+            38
+          ]
+        },
+        {
+          "id": "under",
+          "name": "카운터 밑",
+          "rect": [
+            76,
+            174,
+            36,
+            24
+          ]
+        },
+        {
+          "id": "bluebox",
+          "name": "파란 상자",
+          "rect": [
+            42,
+            172,
+            34,
+            26
+          ]
+        },
+        {
+          "id": "bucket",
+          "name": "빨간 양동이",
+          "rect": [
+            126,
+            172,
+            29,
+            30
+          ]
+        },
+        {
+          "id": "crates",
+          "name": "플라스틱 상자",
+          "rect": [
+            0,
+            143,
+            22,
+            71
+          ]
+        },
+        {
+          "id": "shelf",
+          "name": "선반 위",
+          "rect": [
+            94,
+            60,
+            43,
+            20
+          ],
+          "reach": 2
+        },
+        {
+          "id": "awning",
+          "name": "차양 위",
+          "rect": [
+            16,
+            6,
+            146,
+            13
+          ],
+          "reach": 3
+        }
+      ]
+    },
+    {
+      "id": "rooftop",
+      "name": "옥상 공터",
+      "map": [
+        116,
+        10
+      ],
+      "dog": 0.35,
+      "outdoor": true,
+      "art": {
+        "file": "res://art/bg/rooftop.png",
+        "cropY": 70
+      },
+      "floorY": 162,
+      "spots": [
+        {
+          "id": "boxes",
+          "name": "상자 더미",
+          "rect": [
+            16,
+            120,
+            31,
+            24
+          ]
+        },
+        {
+          "id": "center",
+          "name": "가운데 상자",
+          "rect": [
+            63,
+            126,
+            37,
+            20
+          ]
+        },
+        {
+          "id": "parcels",
+          "name": "택배 상자",
+          "rect": [
+            105,
+            124,
+            45,
+            34
+          ]
+        },
+        {
+          "id": "chair",
+          "name": "플라스틱 의자",
+          "rect": [
+            84,
+            76,
+            36,
+            42
+          ]
+        },
+        {
+          "id": "chili",
+          "name": "고추 화분",
+          "rect": [
+            132,
+            80,
+            34,
+            47
+          ]
+        },
+        {
+          "id": "ac",
+          "name": "실외기",
+          "rect": [
+            0,
+            141,
+            33,
+            41
+          ]
+        },
+        {
+          "id": "laundry",
+          "name": "빨래 줄",
+          "rect": [
+            23,
+            55,
+            49,
+            36
+          ],
+          "reach": 2
+        },
+        {
+          "id": "tank",
+          "name": "물탱크 위",
+          "rect": [
+            137,
+            0,
+            33,
+            26
+          ],
+          "reach": 3
+        }
+      ]
+    },
+    {
+      "id": "company",
+      "name": "회사",
+      "map": [
+        30,
+        12
+      ],
+      "wall": "#cfd8e6",
+      "ground": "#b0b6c2",
+      "dog": 0,
+      "deliveryOnly": true,
+      "decorY": 80,
+      "spots": []
     }
-   ]
-  },
-  {
-   "id": "alley",
-   "name": "뒷골목",
-   "map": [
-    60,
-    107
-   ],
-   "wall": "#d9c2b0",
-   "ground": "#8a8f99",
-   "dog": 0.3,
-   "decorY": 80,
-   "npc": [
-    146,
-    180
-   ],
-   "spots": [
-    {
-     "id": "trash",
-     "name": "쓰레기통",
-     "kind": "trash",
-     "rect": [
-      14,
-      152,
-      22,
-      28
-     ]
-    },
-    {
-     "id": "bike",
-     "name": "자전거 밑",
-     "kind": "bike",
-     "rect": [
-      46,
-      158,
-      38,
-      22
-     ]
-    },
-    {
-     "id": "boxes",
-     "name": "박스 더미",
-     "kind": "box",
-     "rect": [
-      94,
-      150,
-      30,
-      30
-     ]
-    },
-    {
-     "id": "roof",
-     "name": "지붕 위",
-     "kind": "roof",
-     "rect": [
-      84,
-      100,
-      70,
-      8
-     ],
-     "reach": 3
-    }
-   ],
-   "safeFlag": "alley_safe"
-  },
-  {
-   "id": "board",
-   "name": "동네 게시판",
-   "map": [
-    97,
-    194
-   ],
-   "dog": 0.2,
-   "art": {
-    "file": "res://art/bg/board.png",
-    "cropY": 70
-   },
-   "floorY": 215,
-   "spots": [
-    {
-     "id": "board",
-     "name": "게시판",
-     "rect": [
-      32,
-      47,
-      115,
-      83
-     ]
-    },
-    {
-     "id": "shelf",
-     "name": "분실물 선반",
-     "rect": [
-      30,
-      133,
-      116,
-      21
-     ]
-    },
-    {
-     "id": "pot",
-     "name": "화분",
-     "rect": [
-      139,
-      147,
-      29,
-      44
-     ]
-    },
-    {
-     "id": "ledge",
-     "name": "벽돌 턱",
-     "rect": [
-      11,
-      176,
-      128,
-      22
-     ]
-    },
-    {
-     "id": "pole",
-     "name": "전봇대 위",
-     "rect": [
-      0,
-      10,
-      14,
-      60
-     ],
-     "reach": 2
-    },
-    {
-     "id": "flowers",
-     "name": "담장 위 수국",
-     "rect": [
-      14,
-      0,
-      156,
+  ],
+  "links": [
+    [
+      "home",
+      "board",
+      2
+    ],
+    [
+      "board",
+      "fishshop",
+      2
+    ],
+    [
+      "fishshop",
+      "store",
+      2
+    ],
+    [
+      "home",
+      "alley",
+      3
+    ],
+    [
+      "alley",
+      "rooftop",
+      3
+    ],
+    [
+      "rooftop",
+      "company",
+      10
+    ],
+    [
+      "store",
+      "company",
       12
-     ],
-     "reach": 3
-    }
-   ]
-  },
-  {
-   "id": "store",
-   "name": "편의점 앞",
-   "map": [
-    23,
-    185
-   ],
-   "dog": 0.1,
-   "art": {
-    "file": "res://art/bg/store.png",
-    "cropY": 70
-   },
-   "floorY": 180,
-   "spots": [
-    {
-     "id": "table",
-     "name": "테이블 밑",
-     "rect": [
-      2,
-      142,
-      72,
-      40
-     ]
-    },
-    {
-     "id": "pot",
-     "name": "수국 화분",
-     "rect": [
-      0,
-      110,
-      34,
-      32
-     ]
-    },
-    {
-     "id": "mat",
-     "name": "발매트",
-     "rect": [
-      76,
-      170,
-      36,
-      12
-     ]
-    },
-    {
-     "id": "crates",
-     "name": "음료 상자",
-     "rect": [
-      118,
-      126,
-      42,
-      30
-     ]
-    },
-    {
-     "id": "oranges",
-     "name": "귤 상자",
-     "rect": [
-      122,
-      156,
-      32,
-      24
-     ]
-    },
-    {
-     "id": "trash",
-     "name": "쓰레기통",
-     "rect": [
-      152,
-      144,
-      18,
-      37
-     ]
-    },
-    {
-     "id": "ac",
-     "name": "실외기 위",
-     "rect": [
-      5,
-      6,
-      33,
-      24
-     ],
-     "reach": 2
-    }
-   ]
-  },
-  {
-   "id": "fishshop",
-   "name": "생선가게",
-   "map": [
-    65,
-    197
-   ],
-   "dog": 0.3,
-   "art": {
-    "file": "res://art/bg/fishshop.png",
-    "cropY": 70
-   },
-   "floorY": 203,
-   "spots": [
-    {
-     "id": "fish",
-     "name": "생선 상자",
-     "rect": [
-      26,
-      122,
-      54,
-      38
-     ]
-    },
-    {
-     "id": "snapper",
-     "name": "도미 상자",
-     "rect": [
-      84,
-      122,
-      54,
-      38
-     ]
-    },
-    {
-     "id": "under",
-     "name": "카운터 밑",
-     "rect": [
-      76,
-      174,
-      36,
-      24
-     ]
-    },
-    {
-     "id": "bluebox",
-     "name": "파란 상자",
-     "rect": [
-      42,
-      172,
-      34,
-      26
-     ]
-    },
-    {
-     "id": "bucket",
-     "name": "빨간 양동이",
-     "rect": [
-      126,
-      172,
-      29,
-      30
-     ]
-    },
-    {
-     "id": "crates",
-     "name": "플라스틱 상자",
-     "rect": [
-      0,
-      143,
-      22,
-      71
-     ]
-    },
-    {
-     "id": "shelf",
-     "name": "선반 위",
-     "rect": [
-      94,
-      60,
-      43,
-      20
-     ],
-     "reach": 2
-    },
-    {
-     "id": "awning",
-     "name": "차양 위",
-     "rect": [
-      16,
-      6,
-      146,
-      13
-     ],
-     "reach": 3
-    }
-   ]
-  },
-  {
-   "id": "rooftop",
-   "name": "옥상 공터",
-   "map": [
-    116,
-    10
-   ],
-   "dog": 0.35,
-   "outdoor": true,
-   "art": {
-    "file": "res://art/bg/rooftop.png",
-    "cropY": 70
-   },
-   "floorY": 162,
-   "spots": [
-    {
-     "id": "boxes",
-     "name": "상자 더미",
-     "rect": [
-      16,
-      120,
-      31,
-      24
-     ]
-    },
-    {
-     "id": "center",
-     "name": "가운데 상자",
-     "rect": [
-      63,
-      126,
-      37,
-      20
-     ]
-    },
-    {
-     "id": "parcels",
-     "name": "택배 상자",
-     "rect": [
-      105,
-      124,
-      45,
-      34
-     ]
-    },
-    {
-     "id": "chair",
-     "name": "플라스틱 의자",
-     "rect": [
-      84,
-      76,
-      36,
-      42
-     ]
-    },
-    {
-     "id": "chili",
-     "name": "고추 화분",
-     "rect": [
-      132,
-      80,
-      34,
-      47
-     ]
-    },
-    {
-     "id": "ac",
-     "name": "실외기",
-     "rect": [
-      0,
-      141,
-      33,
-      41
-     ]
-    },
-    {
-     "id": "laundry",
-     "name": "빨래 줄",
-     "rect": [
-      23,
-      55,
-      49,
-      36
-     ],
-     "reach": 2
-    },
-    {
-     "id": "tank",
-     "name": "물탱크 위",
-     "rect": [
-      137,
-      0,
-      33,
-      26
-     ],
-     "reach": 3
-    }
-   ]
-  },
-  {
-   "id": "company",
-   "name": "회사",
-   "map": [
-    30,
-    12
-   ],
-   "wall": "#cfd8e6",
-   "ground": "#b0b6c2",
-   "dog": 0,
-   "deliveryOnly": true,
-   "decorY": 80,
-   "spots": []
-  }
- ],
- "links": [
-  [
-   "home",
-   "board",
-   2
+    ]
   ],
-  [
-   "board",
-   "fishshop",
-   2
-  ],
-  [
-   "fishshop",
-   "store",
-   2
-  ],
-  [
-   "home",
-   "alley",
-   3
-  ],
-  [
-   "alley",
-   "rooftop",
-   3
-  ],
-  [
-   "rooftop",
-   "company",
-   10
-  ],
-  [
-   "store",
-   "company",
-   12
-  ]
- ],
- "placeHaze": 0.12,
- "rainDogBonus": 0.15
+  "placeHaze": 0.12,
+  "rainDogBonus": 0.15
 }
