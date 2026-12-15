@@ -207,9 +207,27 @@ func _explore(day: int) -> void:
 		var k := str(q["goal"]["kind"])
 		var later: bool = k in ["care", "stay", "minigame", "choice"] or str(q["goal"].get("deliverTo", "")).begins_with("slot:")
 		_check(later, "%d일차 탐험에서 못 끝냄: %s" % [day, q["title"]])
+	if day == 3:
+		await _drop_test(ex)
 	await _hold(2)
 	await _shot("d%02d_explore_end" % day)
 	ex.finish()
+
+
+## 입이 꽉 찼을 때 입 칸을 눌러 내려놓기 (진짜 터치).
+func _drop_test(ex: Node) -> void:
+	while run.can_carry():
+		ex.debug_pick("fish")
+	await _hold(2)
+	var n: int = run.carried.size()
+	var first: String = run.carried[0]
+	var box: Control = ex._hud["slots"][0].get_parent()
+	await _touch(box.global_position + box.size * 0.5)
+	await _hold(2)
+	await _shot("d03_drop")
+	_check(run.carried.size() == n - 1, "입 칸 눌러 내려놓기: %d → %d" % [n, run.carried.size()])
+	var found: bool = ex.where_is(first) != ""
+	_check(found, "내려놓은 물건이 이 장소에 있음 (%s)" % ex.place_id)
 
 
 ## 의뢰 하나를 사람처럼 해결.

@@ -338,10 +338,17 @@ func dog_detects() -> bool:
 func drop_random() -> String:
 	if carried.is_empty():
 		return ""
-	var i := rng.randi() % carried.size()
+	return str(drop_at(rng.randi() % carried.size()).get("id", ""))
+
+
+## 입에 문 i번째 물건을 내려놓음. 반환 {id, returned: 의뢰인에게 돌아갔으면 true}.
+func drop_at(i: int) -> Dictionary:
+	if i < 0 or i >= carried.size():
+		return {}
 	var id: String = carried[i]
 	carried.remove_at(i)
-	return id
+	var r := quest_event({"type": "drop", "item": id})
+	return {"id": id, "returned": not r["returned"].is_empty()}
 
 
 func use_sniff() -> bool:

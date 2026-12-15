@@ -238,3 +238,27 @@ func test_all_quest_items_and_npcs_exist() -> void:
 			assert_true(str(n["id"]).contains("{") or npc_ids.has(n["id"]), "%s NPC %s" % [q["id"], n["id"]])
 		if str(g.get("npc", "")) != "" and not str(g["npc"]).contains("{"):
 			assert_true(npc_ids.has(g["npc"]), "%s 대상 %s" % [q["id"], g["npc"]])
+
+
+func test_drop_item_from_mouth() -> void:
+	# 4일차 병뚜껑 3개: 하나 내려놓으면 모은 수가 줄어듦
+	var run := _run(_save(4))
+	var q := {}
+	for x in run.quests:
+		if str(x["goal"].get("item", "")) == "bottlecap":
+			q = x
+	assert_true(not q.is_empty(), "병뚜껑 의뢰")
+	for i in 3:
+		run.pick("bottlecap", "store")
+	assert_eq(run.pick("bottlecap", "store"), "full", "입 꽉 참")
+	var r: Dictionary = run.drop_at(0)
+	assert_eq(r["id"], "bottlecap")
+	assert_eq(run.carried.size(), 2, "한 칸 비움")
+	assert_eq(int(q["state"]["count"]), 2, "모은 수 되돌림")
+	assert_eq(run.drop_at(5), {}, "없는 칸")
+	# 5일차 콩이: 내려놓으면 콩이 자리로 돌아가고 다시 말 걸면 또 받음
+	var run2 := _run(_save(5))
+	run2.talk("kongi")
+	var r2: Dictionary = run2.drop_at(run2.carried.find("kongi"))
+	assert_true(r2["returned"], "콩이는 원래 자리로")
+	assert_eq(run2.talk("kongi")["gave"].size(), 1, "다시 받음")

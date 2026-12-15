@@ -146,7 +146,12 @@ func _build_ui() -> void:
 	var slot_icons: Array = []
 	for i in run.mouth_slots():
 		var box := PanelContainer.new()
-		box.custom_minimum_size = Vector2(22, 22)
+		box.custom_minimum_size = Vector2(26, 26)
+		box.mouse_filter = Control.MOUSE_FILTER_STOP
+		var slot_i: int = i
+		box.gui_input.connect(func(e: InputEvent) -> void:
+			if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+				drop_item(slot_i))
 		var icon := TextureRect.new()
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -577,7 +582,7 @@ func _take(spot_id: String, s: Dictionary) -> String:
 		"carried":
 			toast(GameState.t("explore.got_fmt") % _item_name(it["id"]))
 		_:
-			toast(GameState.t("explore.full"))
+			toast(GameState.t("explore.full"), 2.2)
 			return r
 	list.remove_at(idx)
 	_refresh_glints()
@@ -651,23 +656,55 @@ func _dog_caught() -> void:
 		toast(GameState.t("explore.dog_missed"))
 		_arrive(true)
 		return
-	var dropped: String = run.drop_random()
-	if dropped == "":
+	if run.carried.is_empty():
 		toast(GameState.t("explore.dog_bark"))
 		_arrive(false)
 		return
-	var list: Array = Town.place(map, place_id).get("spots", []).filter(func(s: Dictionary) -> bool: return Town.can_reach(s, 1))
-	if not list.is_empty():
-		var s: Dictionary = list[run.rng.randi() % list.size()]
-		var key := "%s.%s" % [place_id, s["id"]]
-		if not spots.has(key):
-			spots[key] = []
-		spots[key].push_front({"id": dropped, "hidden": false})
-		_place.searched.erase(s["id"])
-	_refresh_glints()
+	var r: Dictionary = run.drop_at(run.rng.randi() % run.carried.size())
+	_put_here(r, true)
 	_update_hud()
-	toast(GameState.t("explore.dropped_fmt") % _item_name(dropped), 2.0)
+	toast(GameState.t("explore.dropped_fmt") % _item_name(r["id"]), 2.0)
 	_arrive(false)
+
+
+## 입 칸을 누르면 그 물건을 이 장소에 내려놓음 (다시 주울 수 있음).
+var _last_drop_ms := -1000
+
+
+func drop_item(i: int) -> bool:
+	if busy or finished or mode == "delivery" or i >= run.carried.size():
+		return false
+	# 마우스·터치가 같이 들어와도 한 번만
+	if Time.get_ticks_msec() - _last_drop_ms < 250:
+		return false
+	_last_drop_ms = Time.get_ticks_msec()
+	var r: Dictionary = run.drop_at(i)
+	if r.is_empty():
+		return false
+	_put_here(r, false)
+	_update_hud()
+	if r["returned"]:
+		toast(GameState.t("explore.returned_fmt") % _item_name(r["id"]), 2.0)
+	else:
+		toast(GameState.t("explore.put_down_fmt") % _item_name(r["id"]), 2.0)
+	return true
+
+
+## 내려놓은 물건을 이 장소 닿는 곳에 둠. 의뢰인에게 돌아간 물건은 안 둠.
+## random: 개한테 뺏기면 아무 곳, 직접 내려놓으면 첫 자리.
+func _put_here(r: Dictionary, random: bool) -> void:
+	if r.get("returned", false):
+		return
+	var list: Array = Town.place(map, place_id).get("spots", []).filter(func(s: Dictionary) -> bool: return Town.can_reach(s, 1))
+	if list.is_empty():
+		return
+	var s: Dictionary = list[run.rng.randi() % list.size()] if random else list[0]
+	var key := "%s.%s" % [place_id, s["id"]]
+	if not spots.has(key):
+		spots[key] = []
+	spots[key].push_front({"id": r["id"], "hidden": false})
+	_place.searched.erase(s["id"])
+	_refresh_glints()
 
 
 # ---- 의뢰 냥이 ----
@@ -682,7 +719,7 @@ func talk_npc() -> String:
 	for q in news:
 		lines.append({"who": "narrator", "text": QuestUi.news_line(q, deltas_text)})
 	if r["full"]:
-		toast(GameState.t("explore.full"))
+		toast(GameState.t("explore.full"), 2.2)
 	show_dialog(lines)
 	_update_hud()
 	if not r["completed"].is_empty():

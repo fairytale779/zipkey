@@ -250,7 +250,7 @@ static func pending_minigames(list: Array) -> Array:
 ## 이벤트 하나 처리. carried 는 입에 문 물건 (배달하면 여기서 뺌).
 ## 반환 {completed: [인스턴스], gave: [{quest, item}], full: bool}
 static func on_event(list: Array, ev: Dictionary, carried: Array, mouth_max: int = 99) -> Dictionary:
-	var res := {"completed": [], "gave": [], "full": false}
+	var res := {"completed": [], "gave": [], "full": false, "returned": []}
 	var t := str(ev.get("type", ""))
 	for q in active(list):
 		var g: Dictionary = q.get("goal", {})
@@ -287,6 +287,14 @@ static func on_event(list: Array, ev: Dictionary, carried: Array, mouth_max: int
 						carried.append(item)
 						st["given"] = true
 						res["gave"].append({"quest": q, "item": item})
+			"drop":
+				# 내려놓거나 개한테 뺏김 → 모은 수 되돌림. 받은 물건(콩이 등)은 주인에게 돌아감
+				if str(ev.get("item", "")) == item:
+					if g.has("giveFrom") and st["given"]:
+						st["given"] = false
+						res["returned"].append(q)
+					elif kind == "fetch" or kind == "find":
+						st["count"] = maxi(0, int(st["count"]) - 1)
 			"slot":
 				var sid := str(ev.get("slot", ""))
 				if dest.begins_with("slot:") and str(ev.get("item", "")) == item and (dest == "slot:any" or dest == "slot:" + sid):

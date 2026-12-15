@@ -53,7 +53,7 @@
   "explore.coins_fmt": "코인 +%d",
   "explore.sniff_fmt": "킁킁 %d",
   "explore.home": "집으로",
-  "explore.full": "입이 꽉 찼다",
+  "explore.full": "입이 꽉 찼다! 위 입 칸을 누르면 내려놓을 수 있어요",
   "explore.got_fmt": "%s 물었다!",
   "explore.coin": "동전 +1",
   "explore.dropped_fmt": "멍! %s을(를) 떨어뜨렸다",
@@ -180,5 +180,7 @@
   "decor.bought_fmt": "%s 들여놨다!",
   "decor.poor": "코인이 모자라요",
   "decor.back": "다 꾸몄어",
-  "decor.hint": "코인은 의뢰를 해결하면 모여요"
+  "decor.hint": "코인은 의뢰를 해결하면 모여요",
+  "explore.put_down_fmt": "%s을(를) 내려놨다 (반짝이는 곳에서 다시 주울 수 있어요)",
+  "explore.returned_fmt": "%s이(가) 원래 자리로 돌아갔다"
 }
