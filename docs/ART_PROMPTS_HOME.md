@@ -84,3 +84,66 @@ Leave open ground in the foreground center for a cat character. Bright clear mor
    - (a) "방 테마"로 묶는다. 같은 구도로 벽지·바닥만 바꾼 그림을 3~4장 더 만든다.
    - (b) 그림 위에 색을 덧칠하는 쉬운 방식으로 한다.
 4. 집 앞: `data/maps/ch1_town.json`의 `home` 장소에 그림과 뒤질 곳 좌표를 맞춘다.
+
+---
+
+## ⑪ 꾸미기 아이템 (따로따로, 배경 없이)
+
+방 그림을 이미지로 바꾸면 꾸미기 아이템도 같은 화풍의 그림이어야 어울린다. 코드로 그린 것과 섞으면 따로 논다.
+
+만드는 방법:
+
+- **종류별로 한 장(시트)씩** 만든다. 커튼 3개를 한 장에 나란히 두는 식이다.
+  - 같은 장 안에서 크기와 화풍이 맞춰진다.
+  - 6장이면 끝난다.
+- 이미지 생성기는 투명 배경을 잘 못 만든다. 그래서 배경은 **단색 마젠타(#FF00FF)**로 한다.
+  - 마젠타는 Claude가 `tools/import_art.gd`에서 지우고, 한 개씩 잘라서 `art/decor/<id>.png`로 저장한다.
+- 정면 시점, 바닥 그림자 없음, 아이템끼리 넉넉히 띄우기.
+- 파일: `art/bg/src/decor_<종류>.webp`
+
+모든 프롬프트 앞에 아래 공통 문장을 붙인다:
+
+```
+Same pixel art style and palette as the room background. Pixel art sprite sheet of separate furniture/decor items for a cozy room decorating game, flat front view, 16-bit retro style, crisp hard pixel edges, no anti-aliasing, dark ink outline around every item. Items arranged in one horizontal row with wide empty space between them, all at the same scale as each other. Solid flat magenta background (#FF00FF) everywhere behind the items, no floor, no cast shadows, no text, no characters, no animals.
+```
+
+**커튼** (`decor_window.webp`). 창문 양옆 커튼과 위 덮개(밸런스)를 한 세트로 그린다.
+```
+Items, left to right: 1) cheerful yellow curtains tied back on both sides with a scalloped valance on top, 2) soft mint green curtains with the same shape, 3) pink lace curtains with a frilly edge. Each set is drawn as if framing an invisible window (empty magenta gap in the middle).
+```
+
+**벽 장식** (`decor_wall.webp`)
+```
+Items, left to right: 1) a plain job-listing paper poster with a red header bar and gray lines (no readable text), 2) a cute pink poster with a black cat silhouette, 3) a round blue wall clock shaped like a fish, 4) a small wooden picture frame with a tiny drawing of a person and an orange cat on grass.
+```
+
+**선반** (`decor_shelf.webp`)
+```
+Items, left to right: 1) a short wall-mounted wooden shelf with colorful books and a tiny potted plant, 2) a drooping string of round fairy lights in pastel colors (draw a lit version), 3) a garland of small triangle flags in yellow, mint, pink and blue on a string.
+```
+
+**고양이 가구** (`decor_furniture.webp`). 바닥에 놓는 것들이라 아래 선을 맞춘다.
+```
+Items, left to right, all standing on the same baseline: 1) a sisal rope cat scratching post with a small wooden base and a dangling toy ball, 2) a pink cat hideout house shaped like a cat head with two ears and a round dark entrance, 3) a tall two-level mint cat tower with sisal posts, a pink cushion on the top platform where a cat can sit, and a dangling toy. The cat tower is the tallest, about 2.5 times the height of the scratching post.
+```
+
+**러그** (`decor_rug.webp`). 바닥에 깔린 모습이라 납작한 타원으로 그린다.
+```
+Items, left to right, seen from a low front angle so they look like flat wide ovals on the floor: 1) a round yellow rug with a darker yellow ring pattern, 2) a light blue rug shaped like a fish with a tail and simple scale lines, 3) a pink rug shaped like a cat paw with four small toe beans.
+```
+
+**화분** (`decor_plant.webp`). 바닥에 놓는 것들이라 아래 선을 맞춘다.
+```
+Items, left to right, all standing on the same baseline in small terracotta pots: 1) a small round cactus with one pink flower, 2) a leafy monstera with three split leaves, 3) a tall sunflower with a big yellow bloom.
+```
+
+**벽지·바닥** (⑨ 방 그림의 변형). 같은 대화창에서 ⑨를 만든 다음 이어서 만든다. 파일: `room_<테마>.webp`
+```
+Same room, same layout, same camera and same pixel art style. Change only the wallpaper to <A> and the floor to <B>. Keep every piece of furniture in exactly the same position. Center floor stays empty. No characters, no text.
+```
+- `mint`: A = mint green wallpaper with small white polka dots / B = light mint vinyl floor
+- `pink`: A = strawberry-milk pink check wallpaper / B = fluffy pink carpet
+- `sky`: A = pale sky blue wallpaper with tiny white stars / B = cream and beige check tiles
+- `paw`: A = cream wallpaper with tiny paw print pattern / B = warm wooden floor
+
+이 경우 꾸미기 화면의 "벽지"·"바닥" 두 칸은 "방 테마" 한 칸(5가지)으로 합친다.
