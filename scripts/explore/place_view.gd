@@ -20,6 +20,7 @@ const LH := 230.0
 
 var ground_y := 180.0
 var _tex_cache := {}
+var weather := "sunny"  ## 날씨 그림(<장소>_<날씨>.png)이 있으면 그걸 씀
 var haze := 0.0  ## 배경 그림 위 흰 안개 (map.placeHaze)
 var glint: Dictionary = {}  ## spot id → true (반짝임)
 var footprints: Array = []  ## 눈 오는 날 발자국이 이어진 자리 id
@@ -100,7 +101,7 @@ func _draw() -> void:
 	if place.is_empty():
 		return
 	var art: Dictionary = place.get("art", {})
-	var tex := _texture(str(art.get("file", "")))
+	var tex := _texture(art_path(str(art.get("file", "")), weather))
 	if tex != null:
 		var crop := float(art.get("cropY", 0))
 		draw_texture_rect_region(tex, Rect2(0, 0, LW * S, LH * S), Rect2(0, crop, LW * S, LH * S))
@@ -126,6 +127,22 @@ func _draw() -> void:
 			draw_string(get_theme_default_font(), Vector2(maxf(r.position.x, 1.0), maxf(r.position.y - 1, 7.0)), "↑".repeat(int(s["reach"]) - 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#5b8ccf"))
 	draw_rect(Rect2(0, 0, LW, LH), INK, false, 1.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 날씨 그림 경로. 없으면 원래(맑은 날) 그림.
+static func art_path(file: String, w: String) -> String:
+	var p := weather_path(file, w)
+	return p if p != "" and ResourceLoader.exists(p) else file
+
+
+static func weather_path(file: String, w: String) -> String:
+	return "%s_%s.%s" % [file.get_basename(), w, file.get_extension()] if file != "" and w != "sunny" else ""
+
+
+## 지금 장소에 오늘 날씨 그림이 따로 있는지.
+func has_weather_art() -> bool:
+	var f := str(place.get("art", {}).get("file", ""))
+	return art_path(f, weather) != f
 
 
 func _texture(path: String) -> Texture2D:

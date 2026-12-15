@@ -343,6 +343,20 @@ func _drop_test(ex: Node) -> void:
 	await _touch(ex._place.global_position + ex._place.star_pos({"rect": [5, 6, 33, 24]}) * 2.0)
 	await _wait_ms(500)
 	_check(run.carried.has("coupon"), "의뢰 목록 밑 물건 줍기: %s" % [run.carried])
+	# 뒷골목: 네 자리 다 반짝이를 눌러서 주워지는지
+	ex.enter_place("alley", false)
+	for s in Town.place(ex.map, "alley")["spots"]:
+		run.carried.assign([])
+		ex.spots["alley." + s["id"]] = [{"id": "coupon", "hidden": false}]
+	ex._refresh_glints()
+	await _hold(4)
+	await _shot("d03_alley")
+	for s in Town.place(ex.map, "alley")["spots"]:
+		run.carried.assign([])
+		await _wait_ms(300)
+		await _touch(ex._place.global_position + ex._place.star_pos(s) * 2.0)
+		await _wait_ms(500)
+		_check(run.carried.has("coupon") and ex.spots["alley." + s["id"]].is_empty(), "뒷골목 %s 줍기" % s["id"])
 	ex.run.save["upgrades"]["jump"] = int(GameState.save["upgrades"]["jump"])
 	ex.spots = saved_spots
 	run.carried.assign(before)

@@ -492,7 +492,9 @@ func enter_place(id: String, dog_roll := true) -> void:
 	_town.current = id
 	var p := Town.place(map, id)
 	_place.haze = float(map.get("placeHaze", 0.0))
+	_place.weather = weather
 	_place.show_place(p, float(map.get("groundY", 180)))
+	_fx.light = _place.has_weather_art()
 	_cat.position = _place.stand_pos("") - Vector2(_cat.custom_minimum_size.x / 2.0, _cat.custom_minimum_size.y)
 	_cat.flip_h = true
 	_show_npc()

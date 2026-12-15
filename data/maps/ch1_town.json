@@ -104,58 +104,59 @@
       "dog": 0.3,
       "decorY": 80,
       "npc": [
-        146,
-        180
+        138,
+        202
       ],
       "spots": [
         {
           "id": "trash",
           "name": "쓰레기통",
-          "kind": "trash",
           "rect": [
-            14,
-            152,
-            22,
-            28
+            0,
+            133,
+            30,
+            56
           ]
         },
         {
           "id": "bike",
           "name": "자전거 밑",
-          "kind": "bike",
           "rect": [
-            46,
-            158,
-            38,
-            22
+            29,
+            96,
+            43,
+            51
           ]
         },
         {
           "id": "boxes",
           "name": "박스 더미",
-          "kind": "box",
           "rect": [
-            94,
-            150,
-            30,
-            30
+            116,
+            108,
+            50,
+            48
           ]
         },
         {
           "id": "roof",
           "name": "지붕 위",
-          "kind": "roof",
           "rect": [
-            84,
-            100,
-            70,
-            8
+            92,
+            9,
+            78,
+            31
           ],
           "reach": 3
         }
       ],
       "safeFlag": "alley_safe",
-      "shade": true
+      "shade": true,
+      "art": {
+        "file": "res://art/bg/alley.png",
+        "cropY": 110
+      },
+      "floorY": 205
     },
     {
       "id": "board",

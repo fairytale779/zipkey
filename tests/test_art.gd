@@ -91,3 +91,12 @@ func test_every_butler_option_renders() -> void:
 	var with_acc := base.duplicate()
 	with_acc["accessories"] = ["glasses", "earphones"]
 	assert_true(ButlerArt.render(with_acc, butler_opts).get_data() != ButlerArt.render(base, butler_opts).get_data(), "액세서리 반영")
+
+
+## 장소 그림: 날씨 그림이 있으면 그걸, 없으면 맑은 날 그림.
+func test_place_weather_art() -> void:
+	var PV := preload("res://scripts/explore/place_view.gd")
+	assert_eq(PV.art_path("res://art/bg/town.png", "rain"), "res://art/bg/town_rain.png")
+	assert_eq(PV.art_path("res://art/bg/town.png", "cloudy"), "res://art/bg/town.png")
+	assert_eq(PV.art_path("res://art/bg/alley.png", "sunny"), "res://art/bg/alley.png")
+	assert_eq(PV.art_path("", "rain"), "")

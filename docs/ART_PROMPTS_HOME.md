@@ -159,7 +159,7 @@ Same room, same layout, same camera and same pixel art style. Change only the wa
 
 ## ⑫ 뒷골목 (낮 탐험 장소)
 
-지금 뒷골목만 그림이 없어서 도형으로 보인다. 까망이와 복실이(큰 개)가 있는 곳이다.
+(적용 완료) 까망이와 복실이(큰 개)가 있는 곳이다.
 
 - 파일: `art/bg/src/alley.webp`
 - 비율: **9:16 세로**. 다른 장소 그림(⑤~⑧, ⑩)과 같은 규격이다.
@@ -185,4 +185,36 @@ Clearly readable objects a cat can search, standing on the ground in the lower h
 Background: weathered brick and plaster walls, air conditioner outdoor units, gas pipes and a gas meter, a small barred window with a warm light, tangled electric wires above, a few weeds in the cracks, a strip of bright sky and sunny street visible at the far end of the alley.
 
 Leave the foreground center ground open for a cat character, plain gray asphalt. The whole alley is in soft cool shade, with a little sunlight coming from the far end. Cozy and a bit mysterious, not scary or dirty. Keep the top fifth of the picture simple (walls, wires, sky). No people, no animals, no readable text, letters or logos.
+```
+
+---
+
+## ⑬ 장소 확대 그림의 날씨 버전
+
+맑은 날 그림을 **첨부하고** 아래 프롬프트를 넣는다. 장소마다 프롬프트는 같다.
+
+- 물건 위치가 그대로여야 한다. 누르는 자리를 같이 쓴다.
+- 비율·구도도 그대로 (9:16 세로).
+- 첨부할 그림: `art/bg/src/<장소>.webp`
+- 파일 이름: `art/bg/src/<장소>_<날씨>.webp` (예: `alley_rain.webp`). 넣고 import 하면 자동으로 쓰인다. 없는 것은 맑은 날 그림 + 효과로 나온다.
+
+| 순서 | 날씨 | 필요한 장소 | 이유 |
+|---|---|---|---|
+| 1 | 비 `rain` | home, alley, board, store, fishshop (5장) | 챕터 1에도 나옴. 옥상은 비 오면 못 가서 필요 없음 |
+| 2 | 눈 `snow` | home, alley, board, store, fishshop, rooftop (6장) | 겨울 일상 모드 |
+| 3 | 폭염 `heat` | home, board, rooftop (3장) | 땡볕인 곳만. 나머지는 그늘이라 효과로 충분 |
+
+**비**
+```
+Edit the attached pixel art image. Keep exactly the same scene, camera, composition, aspect ratio and pixel art style. Every object must stay in exactly the same position, size and shape. Change only the weather to a rainy day: gray-blue overcast sky instead of blue sky, darker and cooler colors, wet shiny ground with small puddles reflecting the surroundings, water dripping from roofs, awnings and pipes, darker wet walls, windows and lamps glowing warm. Do not draw rain streaks in the air. Keep every searchable object clearly visible and readable, not too dark. No people, no animals, no readable text.
+```
+
+**눈**
+```
+Edit the attached pixel art image. Keep exactly the same scene, camera, composition, aspect ratio and pixel art style. Every object must stay in exactly the same position, size and shape. Change only the weather to a snowy winter morning: pale gray-blue sky, soft white snow covering the whole ground, a thin layer of snow on top of roofs, walls, ledges, pipes and on top of every object, small icicles under the edges, plants lightly dusted with snow, soft cool light with warm glowing windows. The snow on the ground is smooth and untouched, with no footprints. Do not draw falling snowflakes in the air. Keep every searchable object clearly visible and not buried. No people, no animals, no readable text.
+```
+
+**폭염**
+```
+Edit the attached pixel art image. Keep exactly the same scene, camera, composition, aspect ratio and pixel art style. Every object must stay in exactly the same position, size and shape. Change only the weather to a scorching midsummer noon: very bright pale-yellow sky, strong direct sunlight, short hard shadows, warm bleached colors, dry ground with a bright glare, slightly drooping plants. Do not draw heat waves in the air. Keep every searchable object clearly visible. No people, no animals, no readable text.
 ```
