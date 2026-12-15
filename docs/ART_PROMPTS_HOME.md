@@ -191,7 +191,7 @@ Leave the foreground center ground open for a cat character, plain gray asphalt.
 
 ## ⑬ 장소 확대 그림의 날씨 버전
 
-**적용 완료 12장. 남은 것: `fishshop_snow`, `rooftop_snow`** (없는 동안은 코드 효과로 나옴)
+**14장 모두 적용 완료.**
 
 맑은 날 그림을 **첨부하고** 아래 프롬프트를 넣는다. 장소마다 프롬프트는 같다.
 
