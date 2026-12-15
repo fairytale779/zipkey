@@ -36,7 +36,7 @@ func _ready() -> void:
 	sp.add_child(_stats_box)
 	root_box.add_child(sp)
 
-	var room := add_room("night", 220, 2)
+	var room := add_room("night", 220, 3)
 	var bub := PanelContainer.new()
 	bub.theme_type_variation = "DialogPanel"
 	bub.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)

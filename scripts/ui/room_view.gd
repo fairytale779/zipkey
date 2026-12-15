@@ -28,12 +28,47 @@ var decor: Dictionary = {}:
 
 static var _tex_cache := {}
 
+var _wiggle := {}  ## 칸 → 남은 초 (눌렀을 때 들썩)
+var _glow := {}  ## 칸 → 남은 초 (전구 반짝)
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	resized.connect(queue_redraw)
+
+
+func _process(delta: float) -> void:
+	for m in [_wiggle, _glow]:
+		for k in m.keys():
+			m[k] -= delta
+			if m[k] <= 0.0:
+				m.erase(k)
+			queue_redraw()
+
+
+func wiggle(slot: String) -> void:
+	_wiggle[slot] = 0.5
+
+
+func glow(slot: String) -> void:
+	_glow[slot] = 4.0
+
+
+## 누를 수 있는 영역. 커튼이 없어도 창문은 누를 수 있음.
+func tap_rect(slot: String) -> Rect2:
+	var r := item_rect(slot)
+	return window_rect() if slot == "window" and r.size.x <= 0.0 else r
+
+
+## 이 자리(로컬 좌표)에 있는 맨 앞 가구 칸. 없으면 "".
+func slot_at(p: Vector2) -> String:
+	for i in range(ORDER.size() - 1, -1, -1):
+		var r := tap_rect(ORDER[i])
+		if r.size.x > 0.0 and r.grow(3).has_point(p):
+			return ORDER[i]
+	return ""
 
 
 func _cfg() -> Dictionary:
@@ -146,7 +181,16 @@ func _draw() -> void:
 			continue
 		var t := tex("res://art/decor/%s.png" % it["art"])
 		if t != null:
-			draw_texture_rect(t, item_rect(slot), false, tint)
+			var r := item_rect(slot)
+			if _wiggle.has(slot):
+				var left: float = _wiggle[slot]
+				var sq := sin(left * 25.0) * 0.12 * left
+				r = Rect2(r.position.x - r.size.x * sq * 0.5, r.position.y + r.size.y * sq, r.size.x * (1.0 + sq), r.size.y * (1.0 - sq))
+			draw_texture_rect(t, r, false, tint)
+			if _glow.has(slot):
+				for i in 6:
+					var on: bool = sin(float(_glow[slot]) * 7.0 + i * 2.0) > 0.0
+					draw_circle(r.position + Vector2(r.size.x * (i + 0.5) / 6.0, r.size.y * (0.45 + 0.2 * sin(i * 2.1))), 14.0 if on else 7.0, Color(1.0, 0.9, 0.5, 0.4 if on else 0.2))
 	# 밤: 책상 스탠드 불빛
 	if mode == "night":
 		var d := item_rect("desk")

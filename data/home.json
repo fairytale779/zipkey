@@ -1,11 +1,410 @@
 {
-  "note": "홈 화면 대사. butler: 집사 멘탈 구간(config night.mentalBands)별 혼잣말. catTap: 고양이를 눌렀을 때. butlerTap: 집사를 눌렀을 때.",
+  "note": "홈 화면 대사. butler: 집사 멘탈 구간(config night.mentalBands)별 혼잣말. catTap: 고양이를 눌렀을 때. butlerTap: 집사를 눌렀을 때. furniture: 가구를 눌렀을 때. 열쇠는 꾸미기 아이템 id 또는 칸 id(아이템 것이 먼저). at: on(위에 올라감)/front(앞 바닥)/perch(꼭대기). act: hop(기본)/roll/hide/glow/scratch. talks: 대화 묶음 중 하나를 골라 한꺼번에 보여 줌. furnitureSec: 머무는 시간.",
   "butler": {
-    "low": ["…오늘도 아무것도 하기 싫다.", "{cat}, 너만 있으면 돼…", "라면 물 올려야 하는데…"],
-    "mid": ["{cat}, 오늘은 뭐 하고 놀까?", "그래도 어제보단 나은 것 같아.", "방이 좀 예뻐졌나?"],
-    "high": ["{cat}! 오늘 기분 최고야!", "나 요즘 좀 사람 같지 않냐?", "우리 집 진짜 아늑하다~"]
+    "low": [
+      "…오늘도 아무것도 하기 싫다.",
+      "{cat}, 너만 있으면 돼…",
+      "라면 물 올려야 하는데…"
+    ],
+    "mid": [
+      "{cat}, 오늘은 뭐 하고 놀까?",
+      "그래도 어제보단 나은 것 같아.",
+      "방이 좀 예뻐졌나?"
+    ],
+    "high": [
+      "{cat}! 오늘 기분 최고야!",
+      "나 요즘 좀 사람 같지 않냐?",
+      "우리 집 진짜 아늑하다~"
+    ]
   },
-  "butlerTap": ["응? 왜, 배고파?", "{cat}가 보고 있으니까 힘내야지.", "쓰담쓰담 해 줄까?", "히히."],
-  "catTap": ["골골골…", "(꾹꾹꾹)", "냐앙~", "(배를 보여 준다)", "(꼬리 살랑)", "냥!"],
-  "perchTap": ["(캣타워 꼭대기에서 내려다본다)", "(여기가 내 왕좌다)"]
+  "butlerTap": [
+    "응? 왜, 배고파?",
+    "{cat}가 보고 있으니까 힘내야지.",
+    "쓰담쓰담 해 줄까?",
+    "히히."
+  ],
+  "catTap": [
+    "골골골…",
+    "(꾹꾹꾹)",
+    "냐앙~",
+    "(배를 보여 준다)",
+    "(꼬리 살랑)",
+    "냥!"
+  ],
+  "perchTap": [
+    "(캣타워 꼭대기에서 내려다본다)",
+    "(여기가 내 왕좌다)"
+  ],
+  "furnitureSec": 4,
+  "furniture": {
+    "bed": {
+      "at": "on",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(푹신. 여긴 내 자리다냥)"
+          },
+          {
+            "who": "butler",
+            "text": "거기 내 베개인데…"
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "쿠울… zzz"
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "(이불에 꾹꾹꾹)"
+          },
+          {
+            "who": "butler",
+            "text": "털은… 그래, 포기했어."
+          }
+        ]
+      ]
+    },
+    "bed_cat": {
+      "at": "on",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(귀가 달린 침대라니, 합격)"
+          },
+          {
+            "who": "butler",
+            "text": "너 보고 골랐지!"
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "쿠울… zzz"
+          }
+        ]
+      ]
+    },
+    "desk": {
+      "at": "on",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(타닥타닥. ㅁㄴㅇㄹ)"
+          },
+          {
+            "who": "butler",
+            "text": "앗, 저장 안 했는데!"
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "(컵을 쳐다본다…)"
+          },
+          {
+            "who": "butler",
+            "text": "안 돼. 밀지 마. 안 돼."
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "(따뜻한 노트북 최고)"
+          },
+          {
+            "who": "butler",
+            "text": "자리 좀 비켜 줄래?"
+          }
+        ]
+      ]
+    },
+    "window": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(새다. 채터링 중. 캭캭캭)"
+          },
+          {
+            "who": "butler",
+            "text": "오늘도 순찰 준비 완료네."
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "(햇볕이 여기까지 들어온다)"
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "(동네를 내려다본다)"
+          },
+          {
+            "who": "butler",
+            "text": "밖이 그렇게 재밌어?"
+          }
+        ]
+      ]
+    },
+    "wall": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(벽을 빤히 본다)"
+          },
+          {
+            "who": "butler",
+            "text": "거기 뭐 있어…? 무섭게."
+          }
+        ]
+      ]
+    },
+    "poster_job": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(구인 공고를 앞발로 톡톡)"
+          },
+          {
+            "who": "butler",
+            "text": "…알았어, 볼게. 본다고."
+          }
+        ]
+      ]
+    },
+    "poster_cat": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(저 고양이, 나보다 못생겼다)"
+          },
+          {
+            "who": "butler",
+            "text": "네가 더 예뻐. 됐지?"
+          }
+        ]
+      ]
+    },
+    "clock": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(물고기가 벽에 있다…!)"
+          },
+          {
+            "who": "butler",
+            "text": "그건 시계야. 못 먹어."
+          }
+        ]
+      ]
+    },
+    "frame": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(나랑 집사다)"
+          },
+          {
+            "who": "butler",
+            "text": "우리 사진 잘 나왔지?"
+          }
+        ]
+      ]
+    },
+    "shelf": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(저 위에 올라가면 명당인데)"
+          },
+          {
+            "who": "butler",
+            "text": "책은 떨어뜨리지 말아 줘…"
+          }
+        ]
+      ]
+    },
+    "lights": {
+      "at": "front",
+      "act": "glow",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(반짝반짝! 눈이 따라간다)"
+          },
+          {
+            "who": "butler",
+            "text": "분위기 좋다~"
+          }
+        ]
+      ]
+    },
+    "garland": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(펄럭이는 건 잡아야 한다)"
+          },
+          {
+            "who": "butler",
+            "text": "축하할 일도 없는데 기분 좋네."
+          }
+        ]
+      ]
+    },
+    "rug": {
+      "at": "front",
+      "act": "roll",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(데굴데굴)"
+          },
+          {
+            "who": "butler",
+            "text": "방금 청소했는데, 귀여우니까 봐준다."
+          }
+        ],
+        [
+          {
+            "who": "cat",
+            "text": "(발라당. 만져도 좋다)"
+          }
+        ]
+      ]
+    },
+    "rug_fish": {
+      "at": "front",
+      "act": "roll",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(큰 생선을 잡았다!)"
+          },
+          {
+            "who": "butler",
+            "text": "그건 러그야, {cat}."
+          }
+        ]
+      ]
+    },
+    "scratcher": {
+      "at": "front",
+      "act": "scratch",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "벅벅벅벅!"
+          },
+          {
+            "who": "butler",
+            "text": "소파 대신 거기! 잘한다!"
+          }
+        ]
+      ]
+    },
+    "hidey": {
+      "at": "front",
+      "act": "hide",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(여긴 아무도 못 찾는다냥)"
+          },
+          {
+            "who": "butler",
+            "text": "{cat}? 어디 갔지~?"
+          }
+        ]
+      ]
+    },
+    "tower": {
+      "at": "perch",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(여기가 내 왕좌다)"
+          },
+          {
+            "who": "butler",
+            "text": "높은 데서 보니까 어때?"
+          }
+        ]
+      ]
+    },
+    "plant": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(킁킁. 먹어도 되나?)"
+          },
+          {
+            "who": "butler",
+            "text": "먹는 거 아니야!"
+          }
+        ]
+      ]
+    },
+    "cactus": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(톡… 앗 따가!)"
+          },
+          {
+            "who": "butler",
+            "text": "그러니까 만지지 말랬지."
+          }
+        ]
+      ]
+    },
+    "sunflower": {
+      "at": "front",
+      "talks": [
+        [
+          {
+            "who": "cat",
+            "text": "(나보다 키가 크다니)"
+          },
+          {
+            "who": "butler",
+            "text": "꽃보다 고양이지."
+          }
+        ]
+      ]
+    }
+  }
 }

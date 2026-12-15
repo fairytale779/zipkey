@@ -25,7 +25,7 @@ func _ready() -> void:
 	top.add_child(_coins)
 	root_box.add_child(top)
 
-	_room = add_room("day", 250, 2, false)
+	_room = add_room("day", 250, 3, false)
 	_toast = UiKit.label("", 12)
 	_toast.add_theme_color_override("font_color", UiKit.ACCENT)
 	root_box.add_child(_toast)

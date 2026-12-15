@@ -76,7 +76,8 @@ static func deltas_text(deltas: Dictionary) -> String:
 
 ## 집사 방 + 집사·고양이. 반환 {holder, room, butler, cat, overlay}.
 ## overlay 는 방 위에 자유 배치용 Control (말풍선·슬롯 등).
-func add_room(mode: String, min_height: int, scale: int = 2, expand := true) -> Dictionary:
+## scale: 집사 배율. 고양이는 한 단계 작게 (집사만 해 보이지 않게).
+func add_room(mode: String, min_height: int, scale: int = 3, expand := true) -> Dictionary:
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(0, min_height)
 	if expand:
@@ -100,7 +101,7 @@ func add_room(mode: String, min_height: int, scale: int = 2, expand := true) -> 
 	feet.add_child(row)
 	var s := GameState.save
 	var butler := UiKit.image_rect(UiKit.outlined(ButlerArt.render(s.get("butler", {}), GameState.butler_options, GameState.butler_looks())), scale)
-	var cat := UiKit.image_rect(UiKit.outlined(CatArt.render(s.get("cat", {}), GameState.cat_options)), scale)
+	var cat := UiKit.image_rect(UiKit.outlined(CatArt.render(s.get("cat", {}), GameState.cat_options)), maxi(1, scale - 1))
 	for c in [butler, cat]:
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
 		row.add_child(c)

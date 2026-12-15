@@ -17,7 +17,7 @@ func _ready() -> void:
 		return
 	summary = run.settlement()
 	add_header(GameState.t("settlement.header_fmt") % run.day)
-	add_room("night", 150, 2, false)
+	add_room("night", 166, 3, false)
 
 	var c := UiKit.card_box(6)
 	var deltas: Dictionary = summary["deltas"]

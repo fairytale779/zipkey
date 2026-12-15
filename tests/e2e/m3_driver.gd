@@ -210,11 +210,10 @@ func _morning(day: int) -> void:
 
 ## 아침 뒤 미니게임 (사냥 놀이·면접 연습·월요병 퇴치).
 func _minigames(day: int) -> void:
-	for i in 3:
+	for i in 6:
 		await _hold(3)
+		await _until(func() -> bool: return get_tree().current_scene != null, 60)
 		var cur := get_tree().current_scene
-		if cur == null:
-			return
 		var path := cur.scene_file_path
 		if path.ends_with("hunt.tscn"):
 			await _hunt(cur, day)
@@ -310,6 +309,49 @@ func _drop_test(ex: Node) -> void:
 	_check(run.carried.size() == n - 1, "입 칸 눌러 내려놓기: %d → %d" % [n, run.carried.size()])
 	var found: bool = ex.where_is(first) != ""
 	_check(found, "내려놓은 물건이 이 장소에 있음 (%s)" % ex.place_id)
+	# 바닥에 있는 걸 진짜로 눌러서 다시 물기
+	await _wait_ms(300)
+	var gr: Rect2 = ex._place.ground_rect(0)
+	await _touch(ex._place.global_position + gr.get_center() * 2.0)
+	await _hold(3)
+	_check(run.carried.size() == n and run.carried.has(first), "바닥 물건 눌러서 다시 줍기: %s" % [run.carried])
+	# 병뚜껑 내려놓고 같은 장소에서 의뢰 전단지 줍기 → 병뚜껑이 또 물리면 안 됨
+	var before: Array = run.carried.duplicate()
+	var prev: String = ex.place_id
+	run.carried.assign(["bottlecap", "fish", "fish"])
+	ex.enter_place("board", false)
+	var saved_spots: Dictionary = ex.spots.duplicate(true)
+	ex.spots["board.board"] = [{"id": "flyer_job", "hidden": false}]
+	await _wait_ms(300)
+	ex.drop_item(0)
+	_check(ex._place.glint.get("board", false), "게시판 반짝임")
+	await _hold(4)
+	await _shot("d03_board_drop")
+	await _wait_ms(300)
+	var bs: Dictionary = Town.place(ex.map, "board")["spots"][0]
+	await _touch(ex._place.global_position + ex._place.star_pos(bs) * 2.0)
+	await _wait_ms(500)
+	_check(run.carried.has("flyer_job") and not run.carried.has("bottlecap"), "전단지만 주움: %s" % [run.carried])
+	# 의뢰 목록 종이 밑에 있는 곳도 반짝이를 누르면 주워짐
+	ex.enter_place("store", false)
+	ex.run.save["upgrades"]["jump"] = 3
+	run.carried.assign([])
+	ex.spots["store.ac"] = [{"id": "coupon", "hidden": false}]
+	ex._refresh_glints()
+	await _wait_ms(300)
+	await _shot("d03_under_panel")
+	await _touch(ex._place.global_position + ex._place.star_pos({"rect": [5, 6, 33, 24]}) * 2.0)
+	await _wait_ms(500)
+	_check(run.carried.has("coupon"), "의뢰 목록 밑 물건 줍기: %s" % [run.carried])
+	ex.run.save["upgrades"]["jump"] = int(GameState.save["upgrades"]["jump"])
+	ex.spots = saved_spots
+	run.carried.assign(before)
+	ex.enter_place(prev, false)
+	ex._update_hud()
+
+
+func _wait_ms(ms: int) -> void:
+	await get_tree().create_timer(ms / 1000.0).timeout
 
 
 ## 일상 모드 날씨 확인: 눈 발자국, 폭염 땡볕·쉼터, 비 옥상 닫힘.

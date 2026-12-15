@@ -154,3 +154,35 @@ Same room, same layout, same camera and same pixel art style. Change only the wa
 - `paw`: A = cream wallpaper with tiny paw print pattern / B = warm wooden floor
 
 이 경우 꾸미기 화면의 "벽지"·"바닥" 두 칸은 "방 테마" 한 칸(5가지)으로 합친다.
+
+---
+
+## ⑫ 뒷골목 (낮 탐험 장소)
+
+지금 뒷골목만 그림이 없어서 도형으로 보인다. 까망이와 복실이(큰 개)가 있는 곳이다.
+
+- 파일: `art/bg/src/alley.webp`
+- 비율: **9:16 세로**. 다른 장소 그림(⑤~⑧, ⑩)과 같은 규격이다.
+- 위쪽 약 1/5과 맨 아래 조금은 게임에서 잘린다. 중요한 물건은 가운데 높이에 둔다.
+- 고양이가 뒤질 곳 4개가 따로따로 잘 보여야 한다:
+  - 쓰레기통: 왼쪽 아래
+  - 자전거: 가운데 왼쪽 아래
+  - 박스 더미: 가운데 오른쪽 아래
+  - 지붕 위: 오른쪽 위. 점프로만 닿는 높은 곳이다.
+- 오른쪽 끝 바닥은 비워 둔다. 까망이가 서는 자리다.
+- 그늘진 곳이다 (폭염 날 쉼터).
+
+```
+Same pixel art style and palette as the neighborhood backgrounds. Vertical 9:16 close-up at street level of a narrow, shady back alley between old Korean low-rise villas (빌라), a quiet stray-cat hangout. 16-bit retro style, crisp hard pixel edges, no anti-aliasing, flat front view.
+
+Clearly readable objects a cat can search, standing on the ground in the lower half of the picture, with empty space between them:
+- Bottom left: a round dented metal trash can with its lid slightly open, a tied garbage bag beside it.
+- Bottom center-left: an old blue bicycle with a front basket leaning against the wall, with a visible gap underneath.
+- Bottom center-right: a messy stack of three or four brown cardboard boxes, one open.
+- Upper right, at about 40 percent from the top: a low orange-tiled shed roof sticking out from the wall, with a flat edge where a cat could jump up and sit.
+- Bottom right corner: empty ground, nothing there.
+
+Background: weathered brick and plaster walls, air conditioner outdoor units, gas pipes and a gas meter, a small barred window with a warm light, tangled electric wires above, a few weeds in the cracks, a strip of bright sky and sunny street visible at the far end of the alley.
+
+Leave the foreground center ground open for a cat character, plain gray asphalt. The whole alley is in soft cool shade, with a little sunlight coming from the far end. Cozy and a bit mysterious, not scary or dirty. Keep the top fifth of the picture simple (walls, wires, sky). No people, no animals, no readable text, letters or logos.
+```

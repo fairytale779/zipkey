@@ -51,3 +51,14 @@ func test_art_files_exist() -> void:
 			assert_true(ResourceLoader.exists("res://art/decor/%s.png" % it["art"]), "그림 없음: %s" % it["art"])
 		for m in it.get("rooms", {}):
 			assert_true(ResourceLoader.exists("res://art/room/%s.png" % it["rooms"][m]), "방 그림 없음: %s" % it["id"])
+
+
+## 방에 놓을 수 있는 가구는 다 눌렀을 때 반응이 있어야 함.
+func test_every_furniture_reacts() -> void:
+	var data: Dictionary = preload("res://scripts/core/day_data.gd").load_all()
+	var f: Dictionary = data["home"]["furniture"]
+	for it in data["decor"]["items"]:
+		if not it.has("art"):
+			continue
+		var def: Dictionary = f.get(it["id"], f.get(it["slot"], {}))
+		assert_true(not def.get("talks", []).is_empty(), "반응 없음: %s" % it["id"])

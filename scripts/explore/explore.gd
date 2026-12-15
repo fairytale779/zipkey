@@ -8,6 +8,8 @@ const ItemArt := preload("res://scripts/art/item_art.gd")
 const Spawns := preload("res://scripts/core/spawns.gd")
 const Town := preload("res://scripts/core/town.gd")
 const TownView := preload("res://scripts/explore/town_view.gd")
+const GROUND := "@ground"  ## 바닥에 내려놓은 물건 자리 (spots 의 "장소.@ground")
+const GROUND_X := [58.0, 110.0, 34.0, 84.0, 134.0, 12.0, 158.0]  ## 바닥 물건 놓는 순서 (논리 x)
 const WeatherFx := preload("res://scripts/explore/weather_fx.gd")
 const PlaceView := preload("res://scripts/explore/place_view.gd")
 const Quests := preload("res://scripts/core/quests.gd")
@@ -42,6 +44,7 @@ var _place: Control
 var _cat: TextureRect
 var _npc: TextureRect
 var _fx: Control
+var _marks: Control  ## 반짝이·바닥 물건 (의뢰 목록보다 위)
 var _hud := {}
 
 
@@ -212,6 +215,7 @@ func _build_ui() -> void:
 	_place.size = Vector2(340, 460)
 	_place.spot_tapped.connect(search)
 	_place.npc_tapped.connect(talk_npc)
+	_place.ground_tapped.connect(pick_ground)
 	stack.add_child(_place)
 	# 날씨 효과: 장소 그림 위, 고양이·NPC 아래
 	_fx = WeatherFx.new()
@@ -253,6 +257,10 @@ func _build_ui() -> void:
 	qbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	qp.add_child(qbox)
 	stack.add_child(qp)
+	_marks = PlaceView.Marks.new()
+	_marks.pv = _place
+	stack.add_child(_marks)
+	_marks.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# 큰 개 팝업
 	var dog := PanelContainer.new()
@@ -428,6 +436,8 @@ func show_town() -> void:
 	_town.current = place_id
 	_town.visible = true
 	_place.visible = false
+	_marks.visible = false
+	_hud["qpanel"].mouse_filter = Control.MOUSE_FILTER_STOP
 	_town.refresh()
 	_update_hud()
 
@@ -436,6 +446,8 @@ func show_place() -> void:
 	view = "place"
 	_town.visible = false
 	_place.visible = true
+	_marks.visible = true
+	_hud["qpanel"].mouse_filter = Control.MOUSE_FILTER_IGNORE  # 밑에 있는 곳도 누를 수 있게
 	_fx.weather = weather
 	_update_hud()
 
@@ -604,6 +616,8 @@ func _spot_def(spot_id: String) -> Dictionary:
 func search(spot_id: String) -> String:
 	if busy or finished or _dog_t >= 0.0 or not _dialog_lines.is_empty():
 		return ""
+	if spot_id == GROUND:
+		return pick_ground(0)
 	var s := _spot_def(spot_id)
 	if s.is_empty():
 		return ""
@@ -636,9 +650,11 @@ func _take(spot_id: String, s: Dictionary) -> String:
 		return "empty"
 	var idx := -1
 	for i in list.size():
-		if not list[i].get("sniff", false):
+		if list[i].get("sniff", false):
+			continue
+		# 의뢰 물건이 있으면 그것부터
+		if idx < 0 or (_wanted(list[i]["id"]) and not _wanted(list[idx]["id"])):
 			idx = i
-			break
 	if idx < 0:
 		_place.searched[spot_id] = true
 		_place.queue_redraw()
@@ -661,7 +677,13 @@ func _take(spot_id: String, s: Dictionary) -> String:
 	return r
 
 
+## 진행 중인 의뢰에 필요한 물건인지.
+func _wanted(id: String) -> bool:
+	return Quests.active(run.quests).any(func(q: Dictionary) -> bool: return str(q["goal"].get("item", "")) == id)
+
+
 func _refresh_glints() -> void:
+	_place.ground = spots.get("%s.%s" % [place_id, GROUND], [])
 	var g := {}
 	var sniffing := _sniff_t > 0.0
 	for s in Town.place(map, place_id).get("spots", []):
@@ -731,7 +753,7 @@ func _dog_caught() -> void:
 		_arrive(false)
 		return
 	var r: Dictionary = run.drop_at(run.rng.randi() % run.carried.size())
-	_put_here(r, true)
+	_put_here(r)
 	_update_hud()
 	toast(GameState.t("explore.dropped_fmt") % _item_name(r["id"]), 2.0)
 	_arrive(false)
@@ -751,7 +773,7 @@ func drop_item(i: int) -> bool:
 	var r: Dictionary = run.drop_at(i)
 	if r.is_empty():
 		return false
-	_put_here(r, false)
+	_put_here(r)
 	_update_hud()
 	if r["returned"]:
 		toast(GameState.t("explore.returned_fmt") % _item_name(r["id"]), 2.0)
@@ -760,21 +782,47 @@ func drop_item(i: int) -> bool:
 	return true
 
 
-## 내려놓은 물건을 이 장소 닿는 곳에 둠. 의뢰인에게 돌아간 물건은 안 둠.
-## random: 개한테 뺏기면 아무 곳, 직접 내려놓으면 첫 자리.
-func _put_here(r: Dictionary, random: bool) -> void:
+## 내려놓은(개한테 뺏긴) 물건을 이 장소 바닥에 보이게 둠. 의뢰인에게 돌아간 물건은 안 둠.
+## 뒤질 곳과 섞이지 않아서, 눌러서 원하는 것만 다시 주울 수 있음.
+func _put_here(r: Dictionary) -> void:
 	if r.get("returned", false):
 		return
-	var list: Array = Town.place(map, place_id).get("spots", []).filter(func(s: Dictionary) -> bool: return Town.can_reach(s, 1))
-	if list.is_empty():
-		return
-	var s: Dictionary = list[run.rng.randi() % list.size()] if random else list[0]
-	var key := "%s.%s" % [place_id, s["id"]]
+	var key := "%s.%s" % [place_id, GROUND]
 	if not spots.has(key):
 		spots[key] = []
-	spots[key].push_front({"id": r["id"], "hidden": false})
-	_place.searched.erase(s["id"])
+	var list: Array = spots[key]
+	var free := GROUND_X.filter(func(x: float) -> bool:
+		if _place.npc_rect.has_area() and x > _place.npc_rect.position.x - 10 and x < _place.npc_rect.end.x + 10:
+			return false
+		return not list.any(func(it: Dictionary) -> bool: return float(it["x"]) == x))
+	list.append({"id": r["id"], "hidden": false, "x": free[0] if not free.is_empty() else run.rng.randf_range(12.0, 158.0)})
 	_refresh_glints()
+
+
+## 바닥에 내려놓은 i번째 물건 다시 물기. 반환 search 와 같음.
+func pick_ground(i: int) -> String:
+	if busy or finished or _dog_t >= 0.0 or not _dialog_lines.is_empty():
+		return ""
+	if Time.get_ticks_msec() - _last_drop_ms < 250:  # 마우스·터치 겹침
+		return ""
+	var list: Array = spots.get("%s.%s" % [place_id, GROUND], [])
+	if i < 0 or i >= list.size():
+		return ""
+	_last_drop_ms = Time.get_ticks_msec()
+	var it: Dictionary = list[i]
+	var r: String = run.pick(it["id"], place_id)
+	if r == "full":
+		toast(GameState.t("explore.full"), 2.2)
+		return r
+	list.remove_at(i)
+	var x := float(it["x"]) * 2.0 - _cat.custom_minimum_size.x / 2.0
+	_cat.flip_h = x > _cat.position.x
+	_cat.position.x = x
+	toast(GameState.t("explore.got_fmt") % _item_name(it["id"]))
+	_refresh_glints()
+	_update_hud()
+	_show_news()
+	return r
 
 
 # ---- 의뢰 냥이 ----

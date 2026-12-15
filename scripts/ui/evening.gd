@@ -64,7 +64,7 @@ func _ready() -> void:
 	hint.add_theme_color_override("font_color", UiKit.MUTED)
 	root_box.add_child(hint)
 
-	_room = add_room("eve", 300, 2)
+	_room = add_room("eve", 300, 3)
 	_room.butler.visible = false
 	_room.room.show_slots = true
 	_room.holder.resized.connect(_layout_slots)

@@ -7,6 +7,9 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 signal spot_tapped(spot_id: String)
 signal npc_tapped
+signal ground_tapped(index: int)  ## 바닥에 내려놓은 물건
+
+const ItemArt := preload("res://scripts/art/item_art.gd")
 
 const S := 2.0
 const INK := Color("#2d2a3e")
@@ -20,6 +23,7 @@ var _tex_cache := {}
 var haze := 0.0  ## 배경 그림 위 흰 안개 (map.placeHaze)
 var glint: Dictionary = {}  ## spot id → true (반짝임)
 var footprints: Array = []  ## 눈 오는 날 발자국이 이어진 자리 id
+var ground: Array = []  ## 바닥에 내려놓은 물건 [{id, x}] (x 는 논리 좌표)
 var searched: Dictionary = {}  ## spot id → true (이미 뒤짐, 빈 곳)
 var npc_rect := Rect2()  ## 논리 좌표. 비었으면 NPC 없음
 var cat_node: TextureRect
@@ -53,8 +57,25 @@ func _gui_input(e: InputEvent) -> void:
 	if not pressed:
 		return
 	var lp: Vector2 = e.position / S
+	# 내려놓은 물건 → NPC → 반짝이 → 뒤질 곳 순서
+	for i in ground.size():
+		if ground_rect(i).grow(4).has_point(lp):
+			ground_tapped.emit(i)
+			accept_event()
+			return
 	if npc_rect.has_area() and npc_rect.has_point(lp):
 		npc_tapped.emit()
+		accept_event()
+		return
+	# 반짝이를 눌렀으면 꼭 그 자리 (다른 자리와 겹쳐도)
+	var near := STAR_TAP
+	var star := ""
+	for s in place.get("spots", []):
+		if glint.get(s["id"], false) and star_pos(s).distance_to(lp) <= near:
+			near = star_pos(s).distance_to(lp)
+			star = s["id"]
+	if star != "":
+		spot_tapped.emit(star)
 		accept_event()
 		return
 	# 작은 것부터 (겹치면 위에 있는 작은 곳 우선)
@@ -99,9 +120,7 @@ func _draw() -> void:
 	_draw_footprints()
 	for s in place.get("spots", []):
 		var r := spot_rect(s)
-		if glint.get(s["id"], false):
-			_star(Vector2(r.end.x - 2, r.position.y + 2))
-		elif searched.get(s["id"], false):
+		if searched.get(s["id"], false) and not glint.get(s["id"], false):
 			draw_string(get_theme_default_font(), Vector2(r.get_center().x - 3, maxf(r.position.y - 1, 7.0)), "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, INK.lerp(Color.WHITE, 0.4))
 		if int(s.get("reach", 1)) > 1:
 			draw_string(get_theme_default_font(), Vector2(maxf(r.position.x, 1.0), maxf(r.position.y - 1, 7.0)), "↑".repeat(int(s["reach"]) - 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#5b8ccf"))
@@ -117,12 +136,61 @@ func _texture(path: String) -> Texture2D:
 	return _tex_cache[path]
 
 
-func _star(c: Vector2) -> void:
-	var t := Time.get_ticks_msec() / 180.0
-	var r := 2.5 + sin(t) * 1.0
-	draw_line(c - Vector2(r, 0), c + Vector2(r, 0), Color("#ffcc4d"), 1.0)
-	draw_line(c - Vector2(0, r), c + Vector2(0, r), Color("#ffcc4d"), 1.0)
-	draw_rect(Rect2(c - Vector2(0.5, 0.5), Vector2(1, 1)), Color.WHITE)
+const STAR_TAP := 9.0  ## 반짝이 누르는 반경 (논리 px)
+
+
+## 반짝이 자리: 뒤질 곳 가운데.
+func star_pos(s: Dictionary) -> Vector2:
+	return spot_rect(s).get_center()
+
+
+## 바닥에 내려놓은 물건이 놓인 네모 (논리 좌표).
+func ground_rect(i: int) -> Rect2:
+	var y := minf(ground_y + 16.0, LH - 6.0)
+	return Rect2(float(ground[i]["x"]) - 8.0, y - 15.0, 16.0, 15.0)
+
+
+## 반짝이와 바닥 물건. 의뢰 목록 종이보다 위에 그려서 안 가려지게 따로 둔 층.
+class Marks extends Control:
+	var pv: Control
+	var _items := {}
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	func _process(_d: float) -> void:
+		if is_visible_in_tree():
+			queue_redraw()
+
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() / 180.0
+		for s in pv.place.get("spots", []):
+			if pv.glint.get(s["id"], false):
+				_star(pv.star_pos(s) * S, 12.0 + sin(t) * 2.5)
+		for i in pv.ground.size():
+			var id := str(pv.ground[i]["id"])
+			if not _items.has(id):
+				_items[id] = ImageTexture.create_from_image(ItemArt.render(id))
+			var tex: Texture2D = _items[id]
+			var r: Rect2 = pv.ground_rect(i)
+			var foot := Vector2(r.get_center().x, r.end.y) * S
+			draw_set_transform(foot, 0.0, Vector2(1.0, 0.35))
+			draw_circle(Vector2.ZERO, 15.0, Color(0.18, 0.12, 0.1, 0.3))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var sz := tex.get_size() * 3.0
+			draw_texture_rect(tex, Rect2((foot - Vector2(sz.x * 0.5, sz.y + 1.0 + absf(sin(t * 0.5)) * 3.0)).floor(), sz), false)
+			_star(foot + Vector2(sz.x * 0.5, -sz.y), 4.0 + sin(t + i) * 1.5)
+
+	func _star(c: Vector2, r: float) -> void:
+		var q := r * 0.28
+		var pts := PackedVector2Array()
+		for i in 8:
+			pts.append(c + Vector2.from_angle(TAU * i / 8.0 - PI / 2.0) * (r if i % 2 == 0 else q))
+		draw_colored_polygon(pts, Color("#ffd84d"))
+		pts.append(pts[0])
+		draw_polyline(pts, INK, 1.0)
+		draw_circle(c, 1.5, Color.WHITE)
 
 
 ## 장소 배경 장식.
