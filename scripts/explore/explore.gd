@@ -354,6 +354,8 @@ func _process(delta: float) -> void:
 			_dog_caught()
 		return
 	time_left -= delta * sun_drain()
+	if mode == "explore" and time_left > 0.0 and Quests.late_visit_due(run.quests, place_id, time_left):
+		_arrive(false)
 	if time_left <= 0.0:
 		time_left = 0.0
 		if mode == "delivery":
@@ -558,7 +560,7 @@ func _dog_chance(p: Dictionary) -> float:
 func _arrive(safe: bool) -> void:
 	if mode != "explore":
 		return
-	run.arrive(place_id, safe)
+	run.arrive(place_id, safe, time_left)
 	_show_news()
 	_update_hud()
 

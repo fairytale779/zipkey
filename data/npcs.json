@@ -130,6 +130,23 @@
       "chat": [
         "아이고, 이쁜 것."
       ]
+    },
+    {
+      "id": "mama_cat",
+      "name": "엄마 냥이",
+      "kind": "cat",
+      "look": {
+        "body": "long",
+        "pattern": "tabby",
+        "color": "brown",
+        "white": "bib",
+        "eye": "green",
+        "marks": []
+      },
+      "stray": true,
+      "chat": [
+        "우리 아기 못 봤니…?"
+      ]
     }
   ]
 }

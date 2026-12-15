@@ -61,14 +61,16 @@
     "note": "§4-4 상태 외형"
   },
   "quests": {
-    "note": "퀘스트 (§11). maxActive: 동시에 진행할 수 있는 의뢰 수. poolFromDay: 랜덤 의뢰 풀이 나오기 시작하는 날. 마지막 날엔 안 나옴. retryMax: 메인 의뢰 재도전 횟수. weekStart: 1일차 요일.",
+    "note": "퀘스트 (§11). maxActive: 동시에 진행할 수 있는 의뢰 수. poolFromDay: 랜덤 의뢰 풀이 나오기 시작하는 날. 마지막 날엔 안 나옴. retryMax: 메인 의뢰 재도전 횟수. weekStart: 1일차 요일. rareChance: 희귀 의뢰가 그날 나올 확률(§11-9 3%). rareHintChance: 냥이 집회 힌트를 받은 다음.",
     "maxActive": 3,
     "poolFromDay": 3,
     "retryMax": 1,
     "failMental": -5,
     "repMax": 5,
     "weekStart": "mon",
-    "cooldownDays": 7
+    "cooldownDays": 7,
+    "rareChance": 0.03,
+    "rareHintChance": 0.5
   },
   "daily": {
     "note": "일상 모드 (챕터 1 엔딩 뒤). playsPerDay: 현실 하루에 진행할 수 있는 게임 하루 수 (§3-1). questsMin~Max: 하루 랜덤 의뢰 수 (§12). weather: 날씨 가중치. seasons: 현실 달(month)에 따른 계절별 날씨 가중치 (§11-4 일상 모드는 현실 계절). 없으면 weather.",

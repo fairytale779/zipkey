@@ -39,6 +39,21 @@ static func cond_ok(cond: Dictionary, ctx: Dictionary) -> bool:
 		return false
 	if cond.get("uncollected", false) and uncollected_strays(ctx).is_empty():
 		return false
+	if cond.has("chapterMin") and int(ctx.get("chapter", 1)) < int(cond["chapterMin"]):
+		return false
+	var rep: Dictionary = ctx.get("rep", {})
+	for k in cond.get("repMin", {}):
+		if int(rep.get(k, 0)) < int(cond["repMin"][k]):
+			return false
+	var done: Array = ctx.get("done", [])
+	if cond.has("after") and not done.has(str(cond["after"])):
+		return false
+	if cond.has("afterWeather") and str(cond["afterWeather"]) != str(ctx.get("lastWeather", "")):
+		return false
+	if cond.get("dailyOnly", false) and not ctx.get("daily", false):
+		return false
+	if cond.get("anniversary", false) and not ctx.get("anniversary", false):
+		return false
 	return true
 
 
@@ -120,17 +135,34 @@ static func todays(carry: Array, defs: Dictionary, ctx: Dictionary, cfg: Diction
 		used_items[str(q.get("goal", {}).get("item", ""))] = true
 		used_types[str(q.get("type", ""))] = true
 	var cands: Array = []
+	var rares: Array = []
+	var done: Array = ctx.get("done", [])
 	for d in defs.get("pool", []):
 		if int(cooldown.get(str(d["id"]), 0)) > day:
 			continue
-		if not cond_ok(d.get("condition", {}), ctx):
+		var cond: Dictionary = d.get("condition", {})
+		if cond.get("once", false) and done.has(str(d["id"])):
+			continue
+		if not cond_ok(cond, ctx):
+			continue
+		if cond.has("chance") and rng.randf() >= float(cond["chance"]):
 			continue
 		var item := str(d.get("goal", {}).get("item", ""))
 		if item != "" and not item.contains("{") and used_items.has(item):
 			continue
 		if load + mouth_load(d) > int(ctx.get("mouth", 99)):
 			continue
-		cands.append(d)
+		if d.get("rare", false):
+			rares.append(d)
+		else:
+			cands.append(d)
+	# 희귀 의뢰: 그날 rareChance 확률로 하나 (§11-9). 냥이 집회 힌트가 있으면 확률 ↑
+	var flags: Dictionary = ctx.get("flags", {})
+	var rare_p := float(cfg.get("rareHintChance" if flags.get("rare_hint", false) else "rareChance", 0.0))
+	if not rares.is_empty() and rng.randf() < rare_p:
+		out.append(instance(_weighted(rares, rng), ctx, rng, open_places))
+		if out.size() >= max_active:
+			return out
 	var types: Array = []
 	for d in cands:
 		if not types.has(d["type"]):
@@ -142,9 +174,39 @@ static func todays(carry: Array, defs: Dictionary, ctx: Dictionary, cfg: Diction
 		if used_types.has(t) and t != "board":
 			continue
 		var of_type: Array = cands.filter(func(d: Dictionary) -> bool: return d["type"] == t)
-		var d := _weighted(of_type, rng)
-		out.append(instance(d, ctx, rng, open_places))
+		# 이미 뽑힌 의뢰와 부딪히면(같은 물건·같은 자리 NPC·입 칸 초과) 빼고 다시
+		while not of_type.is_empty():
+			var d := _weighted(of_type, rng)
+			var q := instance(d, ctx, rng, open_places)
+			if not clashes(q, out, int(ctx.get("mouth", 99))):
+				out.append(q)
+				break
+			of_type.erase(d)
 	return out
+
+
+## 새 의뢰 q 가 오늘 의뢰들과 같이 못 하는 조합인지. 장소마다 NPC 는 한 명만 설 수 있음.
+static func clashes(q: Dictionary, list: Array, mouth: int) -> bool:
+	var item := str(q.get("goal", {}).get("item", ""))
+	var total := mouth_load(q)
+	for o in list:
+		total += mouth_load(o)
+		if item != "" and item == str(o.get("goal", {}).get("item", "")):
+			return true
+		for a in q.get("npcs", []):
+			for b in o.get("npcs", []):
+				if (a["place"] == b["place"]) != (a["id"] == b["id"]):
+					return true
+	return total > mouth
+
+
+## 마감 직전 방문 의뢰: 그 장소에 이미 서 있고 시간이 됐는지.
+static func late_visit_due(list: Array, place: String, time_left: float) -> bool:
+	for q in active(list):
+		var g: Dictionary = q.get("goal", {})
+		if g.has("lateSec") and str(g.get("place", "")) == place and time_left <= float(g["lateSec"]):
+			return true
+	return false
 
 
 ## 이 의뢰로 입에 물어야 하는 물건 수 (입 슬롯을 넘는 조합은 안 뽑음).
@@ -270,7 +332,7 @@ static func on_event(list: Array, ev: Dictionary, carried: Array, mouth_max: int
 				if dest == "place:" + place and _has(carried, item, need(q)):
 					_take_from(carried, item, need(q))
 					_complete(q, res)
-				elif kind == "visit" and str(g.get("place", "")) == place:
+				elif kind == "visit" and str(g.get("place", "")) == place and (not g.has("lateSec") or float(ev.get("timeLeft", 999.0)) <= float(g["lateSec"])):
 					_complete(q, res)
 				elif kind == "sneak" and str(g.get("place", "")) == place and ev.get("safe", false):
 					_complete(q, res)

@@ -79,6 +79,8 @@ func _build_lines() -> Array:
 			out.append({"who": "narrator", "text": GameState.t("morning.pending_fmt") % shown})
 	out.append_array(day_def.get("morning", story.get("defaultMorning", [])))
 	out.append_array(GameState.day_run.check_lines())
+	for q in GameState.day_run.quests:
+		out.append_array(q.get("lines", {}).get("appear", []))
 	var choice: Dictionary = day_def.get("choice", {})
 	if not choice.is_empty():
 		out.append({"who": "narrator", "text": str(choice.get("prompt", "")), "choice": true})

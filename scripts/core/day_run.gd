@@ -20,6 +20,8 @@ var day: int
 var stats: Dictionary
 var start_stats: Dictionary
 var coins_earned := 0
+var decor_gained: Array = []  ## 의뢰 보상으로 받은 꾸미기 아이템 (결산 때 저장)
+var titles_gained: Array = []  ## 의뢰 보상 칭호
 var daily := false  ## 일상 모드 하루 (챕터 끝난 뒤)
 var carried: Array = []  ## 입에 문 아이템 id
 var placed := {}  ## slot id → item id
@@ -169,7 +171,15 @@ func quest_ctx() -> Dictionary:
 			strays.append(n)
 	return {"chapter": int(save.get("progress", {}).get("chapter", 1)), "day": day, "weather": weather(), "flags": flags,
 		"stats": stats, "collected": collected_cats, "weekday": Quests.weekday(day, str(cfg("quests.weekStart", "mon"))), "strays": strays,
-		"mouth": mouth_slots()}
+		"mouth": mouth_slots(), "rep": rep, "done": save.get("quests", {}).get("done", []), "daily": daily,
+		"lastWeather": str(save.get("progress", {}).get("lastWeather", "")), "anniversary": is_anniversary()}
+
+
+## 현실 날짜가 집사와 만난 날(save.metDate)과 같은 달·일이고 그날이 아니면 기념일.
+func is_anniversary() -> bool:
+	var met := str(save.get("metDate", ""))
+	var today := str(save.get("clock", {}).get("date", ""))
+	return met.length() >= 10 and today.length() >= 10 and met != today and met.substr(5) == today.substr(5)
 
 
 ## 오늘 갈 수 있는 장소 (집·배달 전용·비에 닫힌 곳 빼고). NPC place:any 용.
@@ -217,6 +227,21 @@ func _quest_reward(q: Dictionary) -> void:
 		rep[n] = mini(rep_max, int(rep.get(n, 0)) + int(r["rep"][n]))
 	if r.has("collect") and not collected_cats.has(str(r["collect"])):
 		collected_cats.append(str(r["collect"]))
+	for f in r.get("clearFlags", []):
+		flags.erase(str(f))
+	# 받은 물건은 입에 (자리가 있을 때만)
+	for it in r.get("items", []):
+		if can_carry():
+			carried.append(str(it))
+	if r.has("decor"):
+		var owned: Array = save.get("home", {}).get("owned", [])
+		if owned.has(str(r["decor"])) or decor_gained.has(str(r["decor"])):
+			gained["coins"] = int(gained["coins"]) + int(r.get("decorCoins", 0))
+			coins_earned += int(r.get("decorCoins", 0))
+		else:
+			decor_gained.append(str(r["decor"]))
+	if r.has("title"):
+		titles_gained.append(str(r["title"]))
 	q["gained"] = gained
 
 
@@ -244,8 +269,8 @@ func begin_explore() -> void:
 
 
 ## 장소 도착 (개를 피했으면 safe).
-func arrive(place: String, safe: bool) -> Dictionary:
-	return quest_event({"type": "arrive", "place": place, "safe": safe})
+func arrive(place: String, safe: bool, time_left: float = 999.0) -> Dictionary:
+	return quest_event({"type": "arrive", "place": place, "safe": safe, "timeLeft": time_left})
 
 
 ## NPC 에게 말 걸기. 반환 {lines, completed, gave, full}
@@ -586,6 +611,23 @@ func bond_hint() -> String:
 ## 결산 확정: 다음 날로 넘긴 새 저장 데이터.
 func commit() -> Dictionary:
 	var s := save.duplicate(true)
+	if not s.has("progress"):
+		s["progress"] = {}
+	s["progress"]["lastWeather"] = weather()
+	if not decor_gained.is_empty():
+		if not s.has("home"):
+			s["home"] = {"owned": [], "placed": {}}
+		for d in decor_gained:
+			if not s["home"]["owned"].has(d):
+				s["home"]["owned"].append(d)
+	if not titles_gained.is_empty():
+		if not s.has("collection"):
+			s["collection"] = {}
+		var titles: Array = s["collection"].get("titles", [])
+		for ttl in titles_gained:
+			if not titles.has(ttl):
+				titles.append(ttl)
+		s["collection"]["titles"] = titles
 	s["stats"] = stats.duplicate(true)
 	s["coins"] = int(s.get("coins", 0)) + coins_earned
 	_stash_carried()

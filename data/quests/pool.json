@@ -1,5 +1,5 @@
 {
-  "note": "랜덤 의뢰 풀 (§11-9) 중 ★ 표시 9개 (#1 2 3 5 6 9 11 12 13). condition: weather·notWeather·flag·notFlag·statMax·weekday·uncollected. template.target: [{id,name}] 중 하나 / fromNpcs:stray 면 도감 미등록 냥이. spot:any / place:any 는 그날 열린 곳 중 랜덤.",
+  "note": "랜덤 의뢰 풀 (§11-9) 30개. #19·#20 은 chain (여러 편). condition: weather·notWeather·flag·notFlag·statMax·weekday·uncollected. template.target: [{id,name}] 중 하나 / fromNpcs:stray 면 도감 미등록 냥이. spot:any / place:any 는 그날 열린 곳 중 랜덤. 추가 조건: chance(그날 나올 확률), repMin{npc:n}, after(앞 편 id 완료), once(한 번 끝내면 다시 안 나옴), afterWeather(어제 날씨), chapterMin, dailyOnly, anniversary(만난 날과 같은 달·일). rare:true 는 config quests.rareChance(냥이 집회 다음 날 rareHintChance) 확률로만 따로 뽑음. reward: items(입에 물려 줌), decor(꾸미기 아이템, 이미 있으면 decorCoins), title, clearFlags. goal visit.lateSec: 남은 시간이 그 이하일 때 도착해야 함.",
   "quests": [
     {
       "id": "pool_soggy_flyers",
@@ -351,6 +351,1067 @@
           {
             "who": "butler",
             "text": "일어났다, 일어났어… 월요일 싫어…"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_pizza",
+      "type": "board",
+      "condition": {
+        "chance": 0.1
+      },
+      "weight": 6,
+      "title": "피자를 찾아라",
+      "desc": "게시판에 '피자 찾아요' 전단지. 편의점 앞에 피자 상자가 있다는데… 집까지 물어 오자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "pizza_box",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "store.table"
+          }
+        ],
+        "deliverTo": "place:home"
+      },
+      "reward": {
+        "mental": 3
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "butler",
+            "text": "피자 상자…? 텅 비었잖아. 푸하하, 너 때문에 웃었다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_shade",
+      "type": "npc",
+      "giver": "kongi",
+      "condition": {
+        "weather": "heat"
+      },
+      "weight": 8,
+      "title": "그늘 안내",
+      "desc": "콩이가 더위에 축 늘어졌다. 콩이를 물고 그늘진 편의점 앞까지 데려가자.",
+      "goal": {
+        "kind": "deliver",
+        "item": "kongi",
+        "giveFrom": "kongi",
+        "deliverTo": "place:store"
+      },
+      "npcs": [
+        {
+          "id": "kongi",
+          "place": "home"
+        }
+      ],
+      "reward": {
+        "rep": {
+          "kongi": 1
+        }
+      },
+      "lines": {
+        "give": [
+          {
+            "who": "npc",
+            "npc": "kongi",
+            "text": "냐아… 더워…"
+          }
+        ],
+        "done": [
+          {
+            "who": "narrator",
+            "text": "편의점 아이스박스 옆. 콩이가 배를 깔고 시원해한다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_footprints",
+      "type": "npc",
+      "giver": "kkamangi",
+      "condition": {
+        "weather": "snow"
+      },
+      "weight": 8,
+      "title": "발자국 추적",
+      "desc": "까망이 왈: 눈 위에 장갑 주인 발자국이 있더라. 발자국을 따라가 장갑을 찾아 골목의 나한테.",
+      "goal": {
+        "kind": "find",
+        "item": "glove",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "any",
+            "sniff": true
+          }
+        ],
+        "deliverTo": "npc:kkamangi"
+      },
+      "npcs": [
+        {
+          "id": "kkamangi",
+          "place": "alley"
+        }
+      ],
+      "reward": {
+        "coins": 15,
+        "rep": {
+          "kkamangi": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "kkamangi",
+            "text": "오, 진짜 찾았네. 발자국 읽는 눈이 있구나."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_pigeons",
+      "type": "npc",
+      "giver": "cheese_boss",
+      "condition": {
+        "weather": "sunny"
+      },
+      "weight": 6,
+      "title": "비둘기 소탕",
+      "desc": "치즈 대장 왈: 우리 구역 비둘기들이 건방지다. 세 번 덮치면 인정해 주지.",
+      "goal": {
+        "kind": "minigame",
+        "minigame": "pigeon"
+      },
+      "reward": {
+        "coins": 15,
+        "rep": {
+          "cheese_boss": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "cheese_boss",
+            "text": "흠. 제법이군."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_chicken",
+      "type": "cat",
+      "condition": {
+        "weekday": "fri"
+      },
+      "weight": 10,
+      "title": "치킨 한 조각",
+      "desc": "금요일 아침, 집사가 어제 시킨 치킨을 데워 먹는다. 한 조각만… 들키지 않게!",
+      "goal": {
+        "kind": "minigame",
+        "minigame": "chicken"
+      },
+      "reward": {
+        "bond": 3
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "butler",
+            "text": "야! …하하, 한 조각만이다. 너도 금요일이구나."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_parcel",
+      "type": "npc",
+      "giver": "kkamangi",
+      "condition": {
+        "chance": 0.15,
+        "notWeather": "rain"
+      },
+      "weight": 6,
+      "title": "택배 상자 쟁탈전",
+      "desc": "옥상에 빈 택배 상자가 나왔다! 까망이보다 먼저 집까지 끌고 오자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "parcel_box",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "rooftop.parcels"
+          }
+        ],
+        "deliverTo": "place:home"
+      },
+      "reward": {
+        "decor": "hidey",
+        "decorCoins": 10,
+        "rep": {
+          "kkamangi": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "상자를 차지했다! 집사가 상자로 숨숨집을 만들어 줬다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_socks",
+      "type": "npc",
+      "giver": "granny_next",
+      "condition": {
+        "weather": "cloudy"
+      },
+      "weight": 8,
+      "title": "날아간 양말",
+      "desc": "옆집 할머니 빨래가 바람에 옥상으로 날아갔다. 양말 3짝을 찾아 집 앞으로.",
+      "goal": {
+        "kind": "fetch",
+        "item": "sock",
+        "count": 3,
+        "spawn": [
+          {
+            "spot": "rooftop.laundry"
+          },
+          {
+            "spot": "rooftop.chair"
+          },
+          {
+            "spot": "rooftop.tank"
+          }
+        ],
+        "deliverTo": "place:home"
+      },
+      "reward": {
+        "bond": 2,
+        "rep": {
+          "granny_next": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "granny_next",
+            "text": "아이고, 우리 양말! 옜다, 간식이다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_rally",
+      "type": "npc",
+      "giver": "cheese_boss",
+      "condition": {
+        "weekday": "wed",
+        "notWeather": "rain"
+      },
+      "weight": 10,
+      "title": "냥이 집회",
+      "desc": "수요일은 옥상 냥이 집회 날. 늦지 말고 옥상에 얼굴을 비추자.",
+      "goal": {
+        "kind": "visit",
+        "place": "rooftop"
+      },
+      "reward": {
+        "flags": [
+          "rare_hint"
+        ],
+        "rep": {
+          "cheese_boss": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "cheese_boss",
+            "text": "왔군. …요즘 동네에 반짝이는 게 굴러다닌다더라. 눈 크게 떠라."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_kongi_lesson",
+      "type": "npc",
+      "giver": "kongi",
+      "condition": {
+        "repMin": {
+          "kongi": 2
+        }
+      },
+      "weight": 6,
+      "title": "콩이 사냥 교육",
+      "desc": "콩이가 사냥을 배우고 싶어 한다. 벌레 잡는 시범을 보여 주자.",
+      "goal": {
+        "kind": "minigame",
+        "minigame": "bughunt"
+      },
+      "reward": {
+        "rep": {
+          "kongi": 1
+        },
+        "flags": [
+          "kongi_grown"
+        ]
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "kongi",
+            "text": "냥! (콩이가 처음으로 벌레를 잡았다)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_love1",
+      "type": "chain",
+      "chain": "kkamangi_love",
+      "part": 1,
+      "giver": "kkamangi",
+      "condition": {
+        "repMin": {
+          "kkamangi": 1
+        },
+        "once": true
+      },
+      "weight": 8,
+      "title": "까망이의 짝사랑 1편: 편지",
+      "desc": "까망이가 수줍게 편지를 내민다. 생선가게 보리에게 전해 달란다.",
+      "goal": {
+        "kind": "deliver",
+        "item": "letter",
+        "giveFrom": "kkamangi",
+        "deliverTo": "npc:bori"
+      },
+      "npcs": [
+        {
+          "id": "kkamangi",
+          "place": "alley"
+        },
+        {
+          "id": "bori",
+          "place": "fishshop"
+        }
+      ],
+      "reward": {
+        "coins": 5,
+        "rep": {
+          "kkamangi": 1
+        }
+      },
+      "lines": {
+        "give": [
+          {
+            "who": "npc",
+            "npc": "kkamangi",
+            "text": "이, 이거… 보리한테. 내가 줬다고 하지 말고!"
+          }
+        ],
+        "done": [
+          {
+            "who": "npc",
+            "npc": "bori",
+            "text": "…까망이가? 흥. (꼬리가 살랑인다)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_love2",
+      "type": "chain",
+      "chain": "kkamangi_love",
+      "part": 2,
+      "giver": "kkamangi",
+      "condition": {
+        "after": "chain_love1",
+        "repMin": {
+          "kkamangi": 1
+        },
+        "once": true
+      },
+      "weight": 8,
+      "title": "까망이의 짝사랑 2편: 리본",
+      "desc": "보리가 리본을 좋아한대. 동네 어딘가 떨어진 리본을 찾아 까망이에게.",
+      "goal": {
+        "kind": "fetch",
+        "item": "ribbon",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "any"
+          }
+        ],
+        "deliverTo": "npc:kkamangi"
+      },
+      "npcs": [
+        {
+          "id": "kkamangi",
+          "place": "alley"
+        }
+      ],
+      "reward": {
+        "coins": 5,
+        "rep": {
+          "kkamangi": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "kkamangi",
+            "text": "이걸 목에 걸어 주면… 좋아할까?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_love3",
+      "type": "chain",
+      "chain": "kkamangi_love",
+      "part": 3,
+      "giver": "kkamangi",
+      "condition": {
+        "after": "chain_love2",
+        "repMin": {
+          "kkamangi": 1
+        },
+        "once": true
+      },
+      "weight": 8,
+      "title": "까망이의 짝사랑 3편: 불러내기",
+      "desc": "보리가 게시판 앞에 산책 나왔다. 까망이 대신 말을 걸어 약속을 잡자.",
+      "goal": {
+        "kind": "talk",
+        "npc": "bori"
+      },
+      "npcs": [
+        {
+          "id": "bori",
+          "place": "board"
+        }
+      ],
+      "reward": {
+        "coins": 5,
+        "rep": {
+          "kkamangi": 1,
+          "bori": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "bori",
+            "text": "…까망이가 보자고? 옥상이면 가 줄 수도."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_love4",
+      "type": "chain",
+      "chain": "kkamangi_love",
+      "part": 4,
+      "giver": "kkamangi",
+      "condition": {
+        "after": "chain_love3",
+        "repMin": {
+          "kkamangi": 1
+        },
+        "notWeather": "rain",
+        "once": true
+      },
+      "weight": 8,
+      "title": "까망이의 짝사랑 4편: 생선 선물",
+      "desc": "빈손으론 못 간다! 생선가게 아저씨에게 생선을 받아 옥상의 보리에게.",
+      "goal": {
+        "kind": "deliver",
+        "item": "fish",
+        "giveFrom": "fish_uncle",
+        "deliverTo": "npc:bori"
+      },
+      "npcs": [
+        {
+          "id": "fish_uncle",
+          "place": "fishshop"
+        },
+        {
+          "id": "bori",
+          "place": "rooftop"
+        }
+      ],
+      "reward": {
+        "coins": 5,
+        "rep": {
+          "kkamangi": 1
+        }
+      },
+      "lines": {
+        "give": [
+          {
+            "who": "npc",
+            "npc": "fish_uncle",
+            "text": "까망이 녀석 연애하냐? 옜다, 좋은 걸로."
+          }
+        ],
+        "done": [
+          {
+            "who": "npc",
+            "npc": "bori",
+            "text": "…맛있네. 까망이한테 고맙다고 해."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_love5",
+      "type": "chain",
+      "chain": "kkamangi_love",
+      "part": 5,
+      "giver": "kkamangi",
+      "condition": {
+        "after": "chain_love4",
+        "repMin": {
+          "kkamangi": 1
+        },
+        "notWeather": "rain",
+        "once": true
+      },
+      "weight": 8,
+      "title": "까망이의 짝사랑 최종편: 옥상 고백",
+      "desc": "오늘이 그날. 옥상에 올라가 까망이의 고백을 지켜 주자.",
+      "goal": {
+        "kind": "visit",
+        "place": "rooftop"
+      },
+      "reward": {
+        "coins": 20,
+        "title": "사랑의 큐피드",
+        "rep": {
+          "kkamangi": 2
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "노을 진 옥상. 까망이와 보리가 나란히 앉았다."
+          },
+          {
+            "who": "npc",
+            "npc": "kkamangi",
+            "text": "…고마워. 너 없었으면 못 했어."
+          },
+          {
+            "who": "narrator",
+            "text": "칭호 '사랑의 큐피드'를 얻었다!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_scar1",
+      "type": "chain",
+      "chain": "cheese_scar",
+      "part": 1,
+      "giver": "cheese_boss",
+      "condition": {
+        "repMin": {
+          "cheese_boss": 3
+        },
+        "once": true
+      },
+      "weight": 8,
+      "title": "치즈 대장의 흉터 1편: 옛 영역",
+      "desc": "치즈 대장이 옛날 얘기를 꺼냈다. 젊을 적 영역이던 생선가게 앞까지 가 보자.",
+      "goal": {
+        "kind": "visit",
+        "place": "fishshop"
+      },
+      "reward": {
+        "coins": 5,
+        "rep": {
+          "cheese_boss": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "생선가게 기둥 아래. 오래된 발톱 자국이 남아 있다."
+          },
+          {
+            "who": "npc",
+            "npc": "cheese_boss",
+            "text": "…여기가 내 첫 영역이었다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_scar2",
+      "type": "chain",
+      "chain": "cheese_scar",
+      "part": 2,
+      "giver": "cheese_boss",
+      "condition": {
+        "after": "chain_scar1",
+        "repMin": {
+          "cheese_boss": 3
+        },
+        "notWeather": "rain",
+        "once": true
+      },
+      "weight": 8,
+      "title": "치즈 대장의 흉터 2편: 낡은 목걸이",
+      "desc": "대장이 잃어버린 목걸이가 골목 지붕 쪽에 있을 거란다. 킁킁으로 찾아 옥상의 대장에게.",
+      "goal": {
+        "kind": "find",
+        "item": "old_collar",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "alley.roof",
+            "sniff": true
+          }
+        ],
+        "deliverTo": "npc:cheese_boss"
+      },
+      "npcs": [
+        {
+          "id": "cheese_boss",
+          "place": "rooftop"
+        }
+      ],
+      "reward": {
+        "coins": 10,
+        "rep": {
+          "cheese_boss": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "cheese_boss",
+            "text": "이건… 내가 집고양이였을 때 거다. 고맙다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain_scar3",
+      "type": "chain",
+      "chain": "cheese_scar",
+      "part": 3,
+      "giver": "cheese_boss",
+      "condition": {
+        "after": "chain_scar2",
+        "repMin": {
+          "cheese_boss": 3
+        },
+        "once": true
+      },
+      "weight": 8,
+      "title": "치즈 대장의 흉터 3편: 복실이와 결판",
+      "desc": "흉터는 복실이 때문이었다. 이번엔 들키지 않고 복실이 영역을 지나가 대장의 원수를 갚자.",
+      "goal": {
+        "kind": "sneak",
+        "place": "alley",
+        "dogChance": 1
+      },
+      "reward": {
+        "coins": 15,
+        "flags": [
+          "rooftop_end"
+        ],
+        "rep": {
+          "cheese_boss": 2
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "cheese_boss",
+            "text": "해냈군. 이제 이 동네에서 네가 내 다음이다."
+          },
+          {
+            "who": "narrator",
+            "text": "대장의 흉터가 오늘따라 멋져 보인다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_umbrella",
+      "type": "npc",
+      "giver": "store_clerk",
+      "condition": {
+        "afterWeather": "rain"
+      },
+      "weight": 8,
+      "title": "우산 반납",
+      "desc": "어제 비 올 때 누가 편의점 우산을 놓고 갔다. 찾아서 편의점 앞에 두자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "umbrella",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "any"
+          }
+        ],
+        "deliverTo": "place:store"
+      },
+      "reward": {
+        "coins": 3,
+        "rep": {
+          "store_clerk": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "store_clerk",
+            "text": "어머, 우산 찾아 줬구나? 고마워!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_cleanup",
+      "type": "wish",
+      "condition": {
+        "statMax": {
+          "life": 30
+        }
+      },
+      "weight": 8,
+      "title": "방 정리 작전",
+      "desc": "집사 소원: 방이 엉망이다… 밤에 물건을 2번 떨어뜨려서 치우게 만들자.",
+      "goal": {
+        "kind": "care",
+        "action": "knock",
+        "count": 2
+      },
+      "reward": {
+        "life": 6
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "butler",
+            "text": "…알았어, 알았어. 치울게!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_granny_plant",
+      "type": "npc",
+      "giver": "granny_next",
+      "condition": {
+        "weather": "heat"
+      },
+      "weight": 8,
+      "title": "할머니 화분",
+      "desc": "폭염에 할머니 화분이 시들었다. 골목 자전거 옆 물조리개를 물어 와 집 앞 화분에 쏟자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "watering_can",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "alley.bike"
+          }
+        ],
+        "deliverTo": "place:home"
+      },
+      "reward": {
+        "rep": {
+          "granny_next": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "물조리개가 화분 쪽으로 넘어졌다. 촤악!"
+          },
+          {
+            "who": "npc",
+            "npc": "granny_next",
+            "text": "어머, 화분이 살았네. 착한 고양이구나."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_snowman",
+      "type": "board",
+      "condition": {
+        "weather": "snow"
+      },
+      "weight": 8,
+      "title": "눈사람의 코",
+      "desc": "게시판에 아이 그림: 코 없는 눈사람. 편의점 귤을 골목 눈사람에게 꽂아 주자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "tangerine",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "store.oranges"
+          }
+        ],
+        "deliverTo": "place:alley"
+      },
+      "reward": {
+        "rep": {
+          "town": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "눈사람에게 귤 코가 생겼다. 아이들이 깔깔 웃는다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_rare_bell",
+      "type": "rare",
+      "rare": true,
+      "condition": {},
+      "weight": 1,
+      "title": "✦ 반짝이는 방울",
+      "desc": "어디선가 딸랑… 동네 어딘가에 반짝이는 방울이 숨어 있다. 킁킁으로 찾자!",
+      "goal": {
+        "kind": "find",
+        "item": "bell",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "any",
+            "sniff": true
+          }
+        ]
+      },
+      "reward": {
+        "coins": 30,
+        "mental": 3,
+        "clearFlags": [
+          "rare_hint"
+        ]
+      },
+      "lines": {
+        "appear": [
+          {
+            "who": "narrator",
+            "text": "✦ 딸랑… 아침부터 어디선가 맑은 방울 소리가 들린다. 희귀 의뢰다!"
+          }
+        ],
+        "done": [
+          {
+            "who": "narrator",
+            "text": "반짝이는 방울을 찾았다! 희귀 보물이다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_lost_kitten",
+      "type": "daily",
+      "condition": {
+        "dailyOnly": true
+      },
+      "weight": 6,
+      "title": "길 잃은 아기 고양이",
+      "desc": "아기 고양이가 울고 있다. 물어서 동네 어딘가 엄마 냥이에게 데려다주자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "kitten",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "any"
+          }
+        ],
+        "deliverTo": "npc:mama_cat"
+      },
+      "npcs": [
+        {
+          "id": "mama_cat",
+          "place": "any"
+        }
+      ],
+      "reward": {
+        "bond": 3,
+        "collect": "mama_cat",
+        "rep": {
+          "mama_cat": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "mama_cat",
+            "text": "우리 아기! 고마워…"
+          },
+          {
+            "who": "narrator",
+            "text": "엄마 냥이를 도감에 올렸다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_clerk_cheer",
+      "type": "wish",
+      "condition": {
+        "statMin": {
+          "love": 20
+        }
+      },
+      "weight": 8,
+      "title": "알바생 응원",
+      "desc": "집사 소원(?): 편의점 알바생이랑 좀 친해지고 싶은 눈치다. 알바생 앞에서 애교로 분위기를 띄우자.",
+      "goal": {
+        "kind": "lure",
+        "npc": "store_clerk"
+      },
+      "npcs": [
+        {
+          "id": "store_clerk",
+          "place": "store"
+        }
+      ],
+      "reward": {
+        "love": 5
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "store_clerk",
+            "text": "너희 집사님도 오늘 오셨더라~ 인사 전해 줘."
+          },
+          {
+            "who": "narrator",
+            "text": "집사가 괜히 웃고 있다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_closing_sale",
+      "type": "npc",
+      "giver": "fish_uncle",
+      "condition": {
+        "flag": "daily_fish"
+      },
+      "weight": 6,
+      "title": "마감 세일",
+      "desc": "생선가게는 문 닫기 직전에 떨이를 한다. 탐험이 15초 남았을 때 생선가게에 가 있자.",
+      "goal": {
+        "kind": "visit",
+        "place": "fishshop",
+        "lateSec": 15
+      },
+      "reward": {
+        "items": [
+          "fish",
+          "fish"
+        ],
+        "rep": {
+          "fish_uncle": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "fish_uncle",
+            "text": "마감 떨이다! 두 마리 가져가라."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_commute",
+      "type": "wish",
+      "condition": {
+        "chapterMin": 2
+      },
+      "weight": 8,
+      "title": "퇴근길 마중",
+      "desc": "집사 퇴근 시간. 골목 입구까지 마중 나가자.",
+      "goal": {
+        "kind": "visit",
+        "place": "alley"
+      },
+      "reward": {
+        "bond": 4,
+        "mental": 3
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "butler",
+            "text": "어? 마중 나온 거야? …오늘 하루 버틴 보람 있네."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_anniversary",
+      "type": "special",
+      "condition": {
+        "anniversary": true
+      },
+      "weight": 20,
+      "title": "기념일 선물",
+      "desc": "오늘은 집사와 처음 만난 날! 밤에 보물 상자에서 선물을 하나 골라 주자. 비었으면 낮에 하나 물어 오자.",
+      "goal": {
+        "kind": "care",
+        "action": "gift",
+        "count": 1
+      },
+      "reward": {
+        "bond": 10
+      },
+      "lines": {
+        "appear": [
+          {
+            "who": "narrator",
+            "text": "오늘은 집사와 처음 만난 날이다."
+          }
+        ],
+        "done": [
+          {
+            "who": "butler",
+            "text": "기억하고 있었어? …우리 만난 지 벌써 그렇게 됐구나. 고마워."
           }
         ]
       }

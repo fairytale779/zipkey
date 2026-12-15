@@ -71,6 +71,9 @@ func _run() -> void:
 	GameState.delete_save()
 
 
+var forced_quests: Array = []
+
+
 func _play_day(day: int, force_weather := "") -> void:
 	await _before_day(day)
 	var home: Node = await _goto("home")
@@ -78,6 +81,14 @@ func _play_day(day: int, force_weather := "") -> void:
 	run = GameState.day_run
 	if force_weather != "":
 		run.day_def["weather"] = force_weather
+		# 새 의뢰를 실제 화면에서 풀어 봄
+		var want: Array = {"snow": ["pool_footprints", "pool_snowman"], "heat": ["pool_shade", "pool_closing_sale"], "rain": ["chain_love1", "pool_lost_kitten", "pool_chicken"]}[force_weather]
+		run.quests = []
+		forced_quests.clear()
+		for d in GameState.day_data["quests"]["pool"]:
+			if want.has(d["id"]):
+				run.quests.append(Quests.instance(d, run.quest_ctx(), run.rng, ["board"]))
+		forced_quests.assign(run.quests)
 	for q in run.quests:
 		_seen_kinds[str(q["goal"]["kind"])] = true
 	await _morning(day)
@@ -99,6 +110,8 @@ func _daily_mode() -> void:
 	for i in limit:
 		var day := int(GameState.save["progress"]["day"])
 		await _play_day(day, forced[i % forced.size()])
+		for q in forced_quests:
+			_check(q["state"]["done"], "%d일차 새 의뢰 완료: %s" % [day, q["title"]])
 		_check(run.daily, "%d일차는 일상 모드" % day)
 	_check(GameState.plays_left_today() == 0, "오늘 판 다 씀: %d" % GameState.plays_left_today())
 	var home: Node = await _goto("home")
@@ -326,6 +339,9 @@ func _solve(ex: Node, q: Dictionary, day: int) -> void:
 				await _go(ex, key.get_slice(".", 0))
 				if hidden:
 					var r0: String = await ex.search(key.get_slice(".", 1))
+					if r0 == "carried":  # 같은 자리에 보이는 물건이 먼저 있었음
+						_check(not run.carried.has(item), "킁킁 전엔 숨은 물건을 못 찾아야 함")
+						r0 = await ex.search(key.get_slice(".", 1))
 					_check(r0 == "smell", "킁킁 전엔 못 찾아야 함: %s" % r0)
 					await _shot("d%02d_smell" % day)
 					ex.sniff_now()
@@ -347,6 +363,14 @@ func _solve(ex: Node, q: Dictionary, day: int) -> void:
 			await _talk(ex, str(g["npc"]), q)
 		"visit":
 			await _go(ex, str(g["place"]), true)
+			if g.has("lateSec"):
+				_check(not q["state"]["done"], "마감 세일은 아직")
+				var keep: float = ex.time_left
+				ex.time_left = float(g["lateSec"]) - 0.5
+				await _hold(5)
+				_check(q["state"]["done"] and run.carried.count("fish") == 2, "마감 세일: 기다리면 생선 2마리")
+				await _shot("d%02d_sale" % day)
+				ex.time_left = keep
 		"sneak":
 			await _go(ex, str(g["place"]), true, day == 11)
 	if dest.begins_with("place:") and run.carried.has(item):

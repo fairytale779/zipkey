@@ -136,7 +136,9 @@ func start_day() -> void:
 		rng.seed = rng_seed
 	else:
 		rng.randomize()
-	save["clock"] = {"month": int(today().get_slice("-", 1))}
+	save["clock"] = {"month": int(today().get_slice("-", 1)), "date": today()}
+	if not save.has("metDate"):
+		save["metDate"] = today()
 	day_run = DayRun.new(save, day_data, rng)
 	day_run.begin_morning()
 

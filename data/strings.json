@@ -201,5 +201,10 @@
   "explore.heat": "폭염! 땡볕에선 시간이 빨리 줄어요\n그늘: 편의점·생선가게·골목",
   "explore.sunny_place": "땡볕이다! 여기선 시간이 빨리 줄어요",
   "explore.rest_fmt": "아이스박스 앞에서 시원하게 쉬었다 (+%d초)",
-  "explore.footprints": "발자국이 어딘가로 이어져 있다…"
+  "explore.footprints": "발자국이 어딘가로 이어져 있다…",
+  "quest.type.chain": "연속 의뢰",
+  "quest.type.rare": "✦ 희귀",
+  "quest.type.cat": "냥 욕심",
+  "quest.type.daily": "일상",
+  "quest.type.special": "기념일"
 }

@@ -16,7 +16,7 @@
 - M3 E2E (14일 완주 + 엔딩, 스크린샷은 선택): `<godot> --path . res://tests/e2e/m3_flow.tscn -- --shots=<폴더>`
 - 낮 탐험은 점프 플랫포머가 아니라 동네 지도 + 장소 터치 탐색 (`scripts/explore/`, `data/maps/ch1_town.json`, 길 찾기는 `scripts/core/town.gd`). 사용자가 점프 방식을 불편해해서 바꿈.
 - 하루 루프 계산은 `scripts/core/day_run.gd` (난수는 rng 하나, 테스트에서 시드 고정). 화면: morning(대사 → 오늘의 의뢰 카드) → 미니게임 의뢰가 있으면 hunt/interview → explore(14일차 배달은 explore 안에서 → 바로 settlement) → evening → night → settlement → home. 14일차 결산 뒤 ending.
-- 퀘스트(기획서 §11): 정의 `data/quests/ch1_main.json`(14일 의뢰표)·`pool.json`(랜덤 ★), NPC `data/npcs.json`, 로직 `scripts/core/quests.gd`(순수). DayRun 이 줍기·도착·말 걸기·저녁 슬롯·밤 케어·미니게임·선택을 이벤트로 넘김. 수첩 화면 `scripts/ui/notebook.gd`.
+- 퀘스트(기획서 §11): 정의 `data/quests/ch1_main.json`(14일 의뢰표)·`pool.json`(랜덤 30개), NPC `data/npcs.json`, 로직 `scripts/core/quests.gd`(순수). DayRun 이 줍기·도착·말 걸기·저녁 슬롯·밤 케어·미니게임·선택을 이벤트로 넘김. 수첩 화면 `scripts/ui/notebook.gd`.
 - 집 꾸미기: 정의 `data/decor.json`(칸별 배치 좌표 포함), 로직 `scripts/core/decor.gd`(save["home"]), 방 = 빈 방 그림 `art/room/` + 아이템 그림 `art/decor/` 겹치기(`scripts/ui/room_view.gd`). 원본 `art/bg/src/room_*.webp`·`decor_<칸>.webp`(마젠타 배경 시트) → import_art.gd 가 잘라 줌. 프롬프트 `docs/ART_PROMPTS_HOME.md`. 화면 `scripts/ui/decorate.gd`. 홈 대사 `data/home.json`. E2E: `<godot> --path . res://tests/e2e/home_flow.tscn -- --shots=<폴더>`
 - 아트는 `scripts/art/`의 코드 생성 플레이스홀더. 실제 아트로 바꿀 때 `render()` 시그니처만 유지.
 - 동네 배경 그림(기획서 부록 A): 원본 `art/bg/src/*.webp` → `<godot> --headless --path . -s res://tools/import_art.gd` 로 `art/bg/*.png`(340x604) 생성. 장소의 `art`·`spots` 좌표는 `data/maps/ch1_town.json` (170x230 논리 좌표, 화면 2배).
@@ -30,5 +30,5 @@
 - [x] M1 캐릭터 생성 + 저장
 - [x] M2 하루 루프 1회 완주 (E2E 통과. 사람 손 플레이 확인 전)
 - [x] M3 챕터 1 + 엔딩 (14일 E2E 통과. 낮 탐험은 사용자 요청으로 동네 터치 탐색, OPEN_QUESTIONS #28)
-- [ ] M4 일상 모드 + 하루 제한 (M4-1 일상 모드·하루 3판 제한 완료: `scripts/core/daily.gd`, `data/daily.json`, 잠든 화면 `scripts/ui/sleep.gd`. M4-2 날씨 4종 완료: 규칙은 `data/maps/ch1_town.json` weather, 효과 `scripts/explore/weather_fx.gd`. 남은 것: 랜덤 의뢰 30개·체인·희귀, 일상 요소)
+- [ ] M4 일상 모드 + 하루 제한 (M4-1 일상 모드·하루 3판 제한 완료: `scripts/core/daily.gd`, `data/daily.json`, 잠든 화면 `scripts/ui/sleep.gd`. M4-2 날씨 4종 완료: 규칙은 `data/maps/ch1_town.json` weather, 효과 `scripts/explore/weather_fx.gd`. M4-3 랜덤 의뢰 30개·체인·희귀 완료: 조건·보상 종류는 `data/quests/pool.json` note, 확률은 config quests.rareChance, 검사 `tests/test_pool.gd`. 남은 것: M4-4 일상 요소)
 - [ ] M5 출시 준비

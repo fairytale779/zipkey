@@ -270,5 +270,65 @@
         "{butler}: 넥타이 그림… 나중에 볼게."
       ]
     }
+  },
+  {
+    "id": "pizza_box",
+    "name": "피자 상자",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "sock",
+    "name": "양말",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "letter",
+    "name": "까망이 편지",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "ribbon",
+    "name": "리본",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "old_collar",
+    "name": "낡은 목걸이",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "watering_can",
+    "name": "물조리개",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "kitten",
+    "name": "아기 고양이",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "bell",
+    "name": "반짝이는 방울",
+    "placeable": true,
+    "treasure": true,
+    "rare": true,
+    "effects": {
+      "mental": 3
+    },
+    "lines": {
+      "success": [
+        "{butler}: 딸랑… 예쁜 방울이네. 네 보물 상자에 넣어 줄게."
+      ],
+      "fail": [
+        "{butler}: 딸랑… 예쁜 방울이네. 네 보물 상자에 넣어 줄게."
+      ]
+    }
   }
 ]
