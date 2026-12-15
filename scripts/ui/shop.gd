@@ -48,6 +48,7 @@ func _items() -> Array:
 
 
 func _refresh() -> void:
+	var data: Dictionary = GameState.day_data.get("shop", {})
 	_coins.text = GameState.t("shop.coins_fmt") % int(GameState.save.get("coins", 0))
 	for ch in _list.get_children():
 		ch.queue_free()
@@ -69,8 +70,8 @@ func _refresh() -> void:
 			b = UiKit.button(GameState.t("shop.max"), 10)
 			b.disabled = true
 		else:
-			b = UiKit.primary_button("%s · %s" % [nx.get("label", ""), GameState.t("shop.buy_fmt") % int(nx["price"])], 10)
-			b.disabled = not Shop.can_buy(GameState.save, item)
+			b = UiKit.primary_button("%s · %s" % [nx.get("label", ""), GameState.t("shop.buy_fmt") % Shop.price(GameState.save, item, data)], 10)
+			b.disabled = not Shop.can_buy(GameState.save, item, data)
 			b.pressed.connect(buy.bind(str(item["id"])))
 		b.custom_minimum_size = Vector2(96, 26)
 		row.add_child(b)
@@ -80,7 +81,7 @@ func _refresh() -> void:
 ## 사고 바로 저장.
 func buy(id: String) -> bool:
 	for item in _items():
-		if item["id"] == id and Shop.buy(GameState.save, item):
+		if item["id"] == id and Shop.buy(GameState.save, item, GameState.day_data.get("shop", {})):
 			if GameState.save_game() != OK:
 				_warn.text = GameState.t("common.save_failed")
 			else:

@@ -38,6 +38,9 @@ func _run() -> void:
 			break
 		morning.advance()
 		await _hold(1)
+	_check(morning.cards_shown, "오늘의 의뢰 카드가 안 나옴")
+	await _hold(3)
+	morning.advance()
 
 	# 낮 탐색: 화면 터치로 뒤지기 + 지도 이동
 	var ex: Node = await _wait_scene("explore")
@@ -78,7 +81,11 @@ func _run() -> void:
 	for id in ["fish", "flyer_job", "bottlecap"]:
 		if not run.carried.has(id):
 			lost = id
-	_check(lost != "" and ex.where_is(lost).begins_with(ex.place_id + "."), "떨어뜨린 물건이 이 장소에 없음: %s" % ex.where_is(lost))
+	var here := false
+	for k in ex.spots:
+		if str(k).begins_with(ex.place_id + ".") and ex.spots[k].any(func(it: Dictionary) -> bool: return it["id"] == lost):
+			here = true
+	_check(lost != "" and here, "떨어뜨린 물건 %s 이 이 장소(%s)에 없음" % [lost, ex.place_id])
 	ex.debug_pick(lost)
 	_check(run.carried.size() == before, "다시 주움")
 	_check(ex.debug_pick("bug") == "full", "입 슬롯 3칸 초과")

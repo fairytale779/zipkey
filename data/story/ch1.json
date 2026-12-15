@@ -1,5 +1,5 @@
 {
-  "note": "챕터 1 일차별 스크립트 (§11). who: butler | cat | narrator | clerk. {butler} {cat} {mouth} {day} 치환. daytime: explore | interview | delivery.",
+  "note": "챕터 1 일차별 스크립트 (§11). who: butler | cat | narrator | clerk. {butler} {cat} {mouth} {day} 치환. daytime: explore | interview | delivery. 의뢰(목표)는 data/quests/ch1_main.json. 여기는 아침 대사·날씨·아침 판정·선택 이벤트만.",
   "chapter": 1,
   "title": "취업 대작전",
   "lastDay": 14,
@@ -15,7 +15,6 @@
   ],
   "days": {
     "1": {
-      "goal": "생선가게에서 생선을 물어 와 집사에게 주자",
       "morning": [
         {
           "who": "butler",
@@ -37,10 +36,10 @@
           "who": "narrator",
           "text": "저녁에 물건을 집 안에 놓아두면 {butler}가 보고 스스로 움직인다."
         }
-      ]
+      ],
+      "weather": "sunny"
     },
     "2": {
-      "goal": "치즈 대장의 의뢰: 구인 전단지 구해 오기",
       "morning": [
         {
           "who": "butler",
@@ -48,49 +47,12 @@
         },
         {
           "who": "cat",
-          "text": "(골목 지붕에 치즈 대장이 날 부르는 소리가 들린다)"
-        },
-        {
-          "who": "narrator",
-          "text": "뒷골목에 가서 치즈 대장에게 말을 걸어 보자."
+          "text": "(골목 쪽에서 치즈 대장이 날 부르는 소리가 들린다)"
         }
       ],
-      "request": {
-        "npc": "cheese_boss",
-        "name": "치즈 대장",
-        "item": "flyer_job",
-        "reward": 10,
-        "flag": "met_cheese_boss",
-        "collect": "cheese_boss",
-        "ask": [
-          {
-            "who": "npc",
-            "text": "어이, 신입. 네 집사 아직도 백수냐?"
-          },
-          {
-            "who": "npc",
-            "text": "골목 어딘가에 구인 전단지가 붙어 있다. 물어다 줘라. 수고비는 두둑이 주지."
-          }
-        ],
-        "done": [
-          {
-            "who": "npc",
-            "text": "좋아, 그거다. 오늘 밤 네 집사 베개 위에 올려놔라. 수고비는 선불이다."
-          }
-        ],
-        "look": {
-          "body": "short_chubby",
-          "pattern": "tabby",
-          "color": "cheese",
-          "white": "socks",
-          "eye": "yellow",
-          "marks": []
-        },
-        "place": "alley"
-      }
+      "weather": "sunny"
     },
     "3": {
-      "goal": "편의점 앞에 떨어진 머리끈을 찾아 보자",
       "loveEvent": true,
       "morning": [
         {
@@ -103,12 +65,12 @@
         },
         {
           "who": "narrator",
-          "text": "편의점 앞 어딘가에 머리끈이 떨어져 있다고 한다."
+          "text": "뒷골목 어딘가에서 낯선 샴푸 냄새가 난다. 킁킁을 써 보자."
         }
-      ]
+      ],
+      "weather": "sunny"
     },
     "4": {
-      "goal": "집사가 지원서를 끝까지 쓰게 돕자",
       "morning": [
         {
           "who": "butler",
@@ -117,11 +79,15 @@
         {
           "who": "narrator",
           "text": "작업 진척이 40을 넘으면 8일차 서류 발표에서 합격할 수 있다. 지금 {work}."
+        },
+        {
+          "who": "narrator",
+          "text": "오늘 밤 응원하기를 두 번 해 주자."
         }
-      ]
+      ],
+      "weather": "cloudy"
     },
     "5": {
-      "goal": "비 오는 날. 옥상은 미끄러우니 아래 동네만 돌자",
       "weather": "rain",
       "morning": [
         {
@@ -135,7 +101,6 @@
       ]
     },
     "6": {
-      "goal": "주말. 집사가 뒹구는 동안 동네 순찰",
       "morning": [
         {
           "who": "butler",
@@ -144,28 +109,40 @@
         {
           "who": "cat",
           "text": "(평일에도 아무것도 안 했잖아)"
+        },
+        {
+          "who": "butler",
+          "text": "…{cat}, 심심해? 깃털 놀이 할까?"
         }
-      ]
+      ],
+      "weather": "sunny"
     },
     "7": {
-      "goal": "주말 이틀째. 내일 서류 발표 전에 마음 다잡게 하기",
       "morning": [
         {
           "who": "butler",
-          "text": "내일 서류 결과 나온다… 무섭다."
+          "text": "내일 서류 결과 나온다… 무섭다. 청소라도 하자."
+        },
+        {
+          "who": "butler",
+          "text": "이 구석에 병뚜껑은 다 뭐야? 싹 다 버려야겠다."
         },
         {
           "who": "cat",
-          "text": "(꾹꾹이라도 해 줘야겠다)"
+          "text": "(내 보물 상자가 위험하다…!)"
         }
-      ]
+      ],
+      "weather": "sunny"
     },
     "8": {
-      "goal": "서류 결과 발표의 날",
       "morning": [
         {
           "who": "butler",
           "text": "떨린다… 결과 확인한다…"
+        },
+        {
+          "who": "narrator",
+          "text": "결과가 어떻든, 오늘 밤엔 곁에 있어 주자."
         }
       ],
       "check": {
@@ -189,7 +166,6 @@
         },
         "fail": {
           "flag": "docs_failed",
-          "repeat": true,
           "effects": {
             "mental": -5
           },
@@ -199,15 +175,19 @@
               "text": "…또 떨어졌네. 지원서를 좀 더 제대로 썼어야 했나."
             },
             {
+              "who": "butler",
+              "text": "어? 다른 회사에서 면접 보자는 연락이 왔어…! 한 번 더 해 보자."
+            },
+            {
               "who": "narrator",
-              "text": "작업 진척을 40까지 올리면 다시 도전할 수 있다. (재도전)"
+              "text": "면접 루트는 그대로 간다. 대신 마음이 많이 흔들려 있다."
             }
           ]
         }
-      }
+      },
+      "weather": "sunny"
     },
     "9": {
-      "goal": "집사 친구가 놀러 왔다",
       "morning": [
         {
           "who": "narrator",
@@ -236,23 +216,27 @@
             "line": "친구: 와 고양이 진짜 순하다! 너 요즘 표정 좋아졌네? {butler}가 오랜만에 웃었다."
           }
         ]
-      }
+      },
+      "weather": "cloudy"
     },
     "10": {
-      "goal": "집사가 감기에 걸렸다. 곁에 있어 주자",
       "morning": [
         {
           "who": "butler",
           "text": "콜록… 머리가 띵하다…"
         },
         {
+          "who": "butler",
+          "text": "귤 먹고 싶다…"
+        },
+        {
           "who": "narrator",
           "text": "오늘 밤엔 '곁에 있기'를 할 수 있다. 친밀도가 크게 오른다."
         }
-      ]
+      ],
+      "weather": "rain"
     },
     "11": {
-      "goal": "면접 일정 확정. 멘탈을 지켜 주자",
       "morningEffects": {
         "mental": -10
       },
@@ -268,12 +252,21 @@
         {
           "who": "narrator",
           "text": "{butler}의 멘탈이 크게 흔들렸다."
+        },
+        {
+          "who": "cat",
+          "text": "(옥상 화분에 네잎클로버가 있다는 소문이 있다)"
         }
-      ]
+      ],
+      "weather": "sunny",
+      "morningEffectsIf": {
+        "flag": "docs_failed",
+        "effects": {
+          "mental": -15
+        }
+      }
     },
     "12": {
-      "goal": "면접 연습을 도와주자. 좋은 답변에 \"냥!\"",
-      "daytime": "interview",
       "morning": [
         {
           "who": "butler",
@@ -283,10 +276,10 @@
           "who": "narrator",
           "text": "좋은 답변이 나오면 \"냥!\"을 눌러 주자. 세 문제."
         }
-      ]
+      ],
+      "weather": "sunny"
     },
     "13": {
-      "goal": "면접 전날 밤. 푹 재우자",
       "actionMult": {
         "purring": 2
       },
@@ -298,11 +291,15 @@
         {
           "who": "narrator",
           "text": "오늘 밤 골골송 효과가 두 배다."
+        },
+        {
+          "who": "butler",
+          "text": "아, 그 우산… 편의점에 두고 왔다."
         }
-      ]
+      ],
+      "weather": "rain"
     },
     "14": {
-      "goal": "USB를 회사까지 배달하자! (60초)",
       "daytime": "delivery",
       "morning": [
         {
@@ -321,7 +318,8 @@
           "who": "narrator",
           "text": "동네 지도에서 회사까지 60초 안에 배달하자. 지붕 루트가 빠르지만 큰 개 조심!"
         }
-      ]
+      ],
+      "weather": "sunny"
     }
   }
 }

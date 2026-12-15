@@ -69,9 +69,9 @@ func test_spawns_fixed_and_count() -> void:
 	var ids: Array = Town.spot_ids(data["map"])
 	var n: int = ids.size()
 	for i in 20:
-		var list := Spawns.roll(data["spawns"], n, 1, rng, ids)
+		var list := Spawns.roll(data["spawns"], n, 1, rng, ids, [], {"daily_fish": true})
 		assert_true(list.size() >= 6 and list.size() <= 8, "6~8개: %d" % list.size())
-		assert_eq(list[0], {"item": "fish", "spawn": ids.find("fishshop.fish"), "hidden": false}, "1일차 고정 생선")
+		assert_eq(list[0], {"item": "fish", "spawn": ids.find("fishshop.fish"), "hidden": false}, "매일 생선 (8일차 의뢰 뒤)")
 		var used := {}
 		for s in list:
 			assert_true(not used.has(s["spawn"]), "스폰 지점 중복")
@@ -201,6 +201,7 @@ func test_settlement_and_commit() -> void:
 	run.begin_morning()
 	run.pick("coin")
 	run.pick("coin")
+	run.quests.clear()  # 1일차 의뢰 실패 페널티는 test_quests 에서
 	run.do_action("keyboard")
 	run.do_action("purring")
 	run.end_night()

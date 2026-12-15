@@ -7,6 +7,7 @@ const ButlerLooks := preload("res://scripts/core/butler_looks.gd")
 const DayRun := preload("res://scripts/core/day_run.gd")
 const DayData := preload("res://scripts/core/day_data.gd")
 const SaveData := preload("res://scripts/core/save_data.gd")
+const Quests := preload("res://scripts/core/quests.gd")
 
 var data := DayData.load_all()
 
@@ -79,7 +80,7 @@ func test_butler_looks() -> void:
 
 # ---- 일차 스크립트 ----
 
-func test_day8_pass_and_fail_repeat() -> void:
+func test_day8_pass_and_fail_goes_on() -> void:
 	var s := _save(8)
 	s["stats"]["work"] = 40
 	var run := _run(s)
@@ -93,29 +94,23 @@ func test_day8_pass_and_fail_repeat() -> void:
 	run2.begin_morning()
 	assert_eq(run2.check_result, "fail")
 	assert_eq(run2.morning_deltas.get("mental", 0), -5)
-	assert_eq(run2.commit()["progress"]["day"], 8, "떨어지면 8일차 재도전")
+	var s2: Dictionary = run2.commit()
+	assert_eq(s2["progress"]["day"], 9, "떨어져도 면접 루트로 (v1.1)")
+	assert_true(s2["flags"].get("docs_failed", false))
+	s2["progress"]["day"] = 11
+	s2["stats"]["mental"] = 50
+	s2["pending"] = {}
+	assert_eq(_run(s2).begin_morning(), {"mental": -15}, "서류 탈락이면 11일차 -15")
 
 
-func test_day2_request_reward() -> void:
-	var run := _run(_save(2, "boss"))
-	assert_eq(run.request_state, "none")
-	assert_eq(run.talk_npc(), "ask")
-	run.pick("flyer_job")
-	assert_eq(run.talk_npc(), "done")
-	assert_eq(run.coins_earned, 13, "10 × 대장 기질 1.3")
-	assert_true(run.carried.has("flyer_job"), "전단지는 집사에게 가져가도록 남김")
-	var s: Dictionary = run.commit()
-	assert_true(s["flags"].get("met_cheese_boss", false))
-	assert_true(s["collection"]["cats"].has("cheese_boss"), "도감 등록")
-	assert_eq(_run(_save(1)).talk_npc(), "", "의뢰 없는 날")
-
-
-func test_day3_hairtie_flag_and_spawn() -> void:
+func test_day3_hairtie_needs_sniff_spawn() -> void:
 	var run := _run(_save(3))
-	run.pick("hairtie")
+	var sp: Array = Quests.spawns(run.quests)
+	assert_eq(sp[0], {"key": "alley.trash", "item": "hairtie", "sniff": true, "quest": "ch1_d3_main"})
+	run.pick("hairtie", "alley")
 	assert_true(run.flags.get("got_hairtie", false))
+	assert_true(run.flags.get("hairtie_found", false), "머리끈 의뢰 완료")
 	assert_true(run.day_def.get("loveEvent", false), "3일차 연애운 이벤트")
-	assert_eq(data["spawns"]["fixed"]["3"][0]["item"], "hairtie")
 
 
 func test_day9_choice_once() -> void:
@@ -127,6 +122,7 @@ func test_day9_choice_once() -> void:
 
 func test_day10_stay_by_only_that_day() -> void:
 	assert_true(not _run(_save(9)).action_available("stay_by"))
+	assert_true(_run(_save(8)).action_available("stay_by"), "8일차 곁 지키기")
 	var run := _run(_save(10))
 	assert_true(run.action_available("stay_by"))
 	assert_eq(run.do_action("stay_by")["deltas"], {"bond": 15}, "10 × 애교쟁이 감정 케어 1.5")
@@ -141,9 +137,12 @@ func test_day11_mental_drop_and_day13_purring_double() -> void:
 
 func test_interview_and_delivery() -> void:
 	var run := _run(_save(12))
-	assert_eq(run.daytime(), "interview")
+	assert_eq(run.daytime(), "explore", "면접 연습 뒤 탐험도 함")
+	assert_eq(run.next_minigame(), "interview")
 	var r: Dictionary = run.apply_interview(2, 1, data["minigames"]["interview"])
 	assert_eq(r["deltas"], {"social": 8, "mental": 2}, "맞음 2 × (사회 4, 멘탈 2) + 틀림 1 × 멘탈 -2")
+	assert_eq(run.next_minigame(), "", "한 번 하면 끝")
+	assert_true(run.quests[0]["state"]["done"], "2개 맞히면 면접 연습 의뢰 완료")
 	var run14 := _run(_save(14))
 	assert_eq(run14.daytime(), "delivery")
 	run14.apply_delivery(true, data["minigames"]["delivery"])
@@ -154,11 +153,12 @@ func test_interview_and_delivery() -> void:
 
 func test_rain_day5() -> void:
 	assert_eq(_run(_save(5)).weather(), "rain")
-	assert_eq(_run(_save(4)).weather(), "")
+	assert_eq(_run(_save(4)).weather(), "cloudy")
 
 
 func test_all_days_have_morning_lines() -> void:
 	for d in range(1, Story.last_day(data["story"]) + 1):
 		var def := Story.day_def(data["story"], d)
 		assert_true(not def.get("morning", data["story"]["defaultMorning"]).is_empty(), "%d일차 아침" % d)
-		assert_true(str(def.get("goal", "")) != "", "%d일차 목표" % d)
+		var mains: Array = data["quests"]["main"].filter(func(q: Dictionary) -> bool: return q["type"] == "main" and int(q["condition"]["day"]) == d)
+		assert_eq(mains.size(), 1, "%d일차 메인 의뢰" % d)

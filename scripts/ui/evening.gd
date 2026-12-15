@@ -2,6 +2,8 @@
 ## 끌어다 놓기, 또는 아이템을 눌러 고른 뒤 슬롯 누르기.
 extends "res://scripts/ui/screen_base.gd"
 
+const QuestUi := preload("res://scripts/ui/quest_ui.gd")
+
 const ItemArt := preload("res://scripts/art/item_art.gd")
 const Text := preload("res://scripts/core/text.gd")
 
@@ -191,6 +193,8 @@ func come_home() -> Array:
 	for id in _slots:
 		_slots[id].label.visible = false
 	_lines = _result_lines(results)
+	for q in run.pop_quest_news():
+		_lines.append(QuestUi.news_line(q, deltas_text))
 	_line_i = 0
 	_dialog.visible = true
 	_go.text = GameState.t("morning.tap")

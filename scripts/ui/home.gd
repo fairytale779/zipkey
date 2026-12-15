@@ -1,6 +1,8 @@
 ## 홈: 우리 집 방 + 이름 + 스탯. 여기서 하루를 시작함 (§3-3).
 extends "res://scripts/ui/screen_base.gd"
 
+const Shop := preload("res://scripts/core/shop.gd")
+
 const Options := preload("res://scripts/core/options.gd")
 const CatTitle := preload("res://scripts/core/cat_title.gd")
 const ButlerAppearance := preload("res://scripts/core/butler_appearance.gd")
@@ -46,7 +48,12 @@ func _ready() -> void:
 	var shop := UiKit.button(GameState.t("home.shop"), 12)
 	shop.custom_minimum_size = Vector2(90, 32)
 	shop.pressed.connect(func() -> void: GameState.goto("shop"))
+	shop.visible = Shop.is_open(s, GameState.day_data.get("shop", {}))
 	btns.add_child(shop)
+	var book := UiKit.button(GameState.t("home.notebook"), 12)
+	book.custom_minimum_size = Vector2(70, 32)
+	book.pressed.connect(func() -> void: GameState.goto("notebook"))
+	btns.add_child(book)
 	if GameState.chapter_done():
 		var ending: Dictionary = {}
 		for e in GameState.day_data.get("endings", {}).get("endings", []):

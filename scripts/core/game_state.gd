@@ -76,6 +76,17 @@ func goto(scene: String) -> void:
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
 
 
+## 아침 뒤: 남은 미니게임(면접 연습·사냥 놀이 등) → 없으면 낮 탐험.
+func goto_daytime() -> void:
+	var mg: String = day_run.next_minigame() if day_run != null else ""
+	if mg == "":
+		goto("explore")
+	elif mg == "interview":
+		goto("interview")
+	else:
+		goto("hunt")
+
+
 # ---- 저장 ----
 
 func save_path() -> String:

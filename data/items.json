@@ -137,5 +137,138 @@
         "{butler}: 내 USB! 여기 있었구나."
       ]
     }
+  },
+  {
+    "id": "key",
+    "name": "열쇠",
+    "placeable": false,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 이건 열쇠…? 어디서 가져온 거야."
+      ],
+      "fail": [
+        "{butler}: 웬 열쇠이지…"
+      ]
+    },
+    "questOnly": true
+  },
+  {
+    "id": "glove",
+    "name": "장갑",
+    "placeable": false,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 이건 장갑…? 어디서 가져온 거야."
+      ],
+      "fail": [
+        "{butler}: 웬 장갑이지…"
+      ]
+    },
+    "questOnly": true
+  },
+  {
+    "id": "earphone",
+    "name": "이어폰",
+    "placeable": false,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 이건 이어폰…? 어디서 가져온 거야."
+      ],
+      "fail": [
+        "{butler}: 웬 이어폰이지…"
+      ]
+    },
+    "questOnly": true
+  },
+  {
+    "id": "kid_shoe",
+    "name": "아이 신발",
+    "placeable": false,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 이건 아이 신발…? 어디서 가져온 거야."
+      ],
+      "fail": [
+        "{butler}: 웬 아이 신발이지…"
+      ]
+    },
+    "questOnly": true
+  },
+  {
+    "id": "kongi",
+    "name": "콩이",
+    "placeable": false,
+    "questOnly": true,
+    "note": "아기 고양이를 입에 물고 옮김 (어미 고양이처럼)"
+  },
+  {
+    "id": "treasure_box",
+    "name": "보물 상자",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "parcel_box",
+    "name": "택배 상자",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "umbrella",
+    "name": "분실 우산",
+    "placeable": false,
+    "questOnly": true
+  },
+  {
+    "id": "tangerine",
+    "name": "귤",
+    "placeable": true,
+    "effects": {
+      "life": 2
+    },
+    "lines": {
+      "success": [
+        "{butler}: 콜록… 귤? 너 이거 물어 온 거야? …고마워."
+      ],
+      "fail": [
+        "{butler}: 콜록콜록… 귤은 이따 먹을게."
+      ]
+    }
+  },
+  {
+    "id": "clover",
+    "name": "네잎클로버",
+    "placeable": true,
+    "effects": {
+      "mental": 3
+    },
+    "lines": {
+      "success": [
+        "{butler}: 네잎클로버…! 면접 잘 보라고? 지갑에 넣어 둘게."
+      ],
+      "fail": [
+        "{butler}: 풀…? 화분에서 뜯어 왔구나."
+      ]
+    }
+  },
+  {
+    "id": "flyer_suit",
+    "name": "넥타이 전단지",
+    "placeable": true,
+    "effects": {
+      "social": 2
+    },
+    "lines": {
+      "success": [
+        "{butler}: 정장 대여…? 맞다, 면접 때 입을 정장이 없었지!"
+      ],
+      "fail": [
+        "{butler}: 넥타이 그림… 나중에 볼게."
+      ]
+    }
   }
 ]

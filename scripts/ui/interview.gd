@@ -139,4 +139,4 @@ func _finish() -> void:
 	_answer.text = deltas_text(r["deltas"])
 	_meow.text = GameState.t("interview.next")
 	_meow.pressed.disconnect(meow)
-	_meow.pressed.connect(func() -> void: GameState.goto("evening"))
+	_meow.pressed.connect(func() -> void: GameState.goto_daytime())

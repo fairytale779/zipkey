@@ -9,6 +9,8 @@ const Spawns := preload("res://scripts/core/spawns.gd")
 const Town := preload("res://scripts/core/town.gd")
 const TownView := preload("res://scripts/explore/town_view.gd")
 const PlaceView := preload("res://scripts/explore/place_view.gd")
+const Quests := preload("res://scripts/core/quests.gd")
+const QuestUi := preload("res://scripts/ui/quest_ui.gd")
 
 var run: RefCounted
 var map: Dictionary
@@ -23,7 +25,9 @@ var place_id := ""  ## 지금 있는 장소
 var view := "place"  ## "town" | "place"
 var busy := false  ## 이동·뒤지기 중
 var closed: Array = []
-var spots: Dictionary = {}  ## "장소.곳" → [{id, hidden}]
+var spots: Dictionary = {}  ## "장소.곳" → [{id, hidden, sniff}] (sniff: 킁킁 쓰기 전엔 못 주움)
+var npc_id := ""  ## 이 장소에 나와 있는 NPC
+var sniffed := false
 var _sniff_t := 0.0
 var _toast_t := 0.0
 var _dog_t := -1.0  ## 개 반응 남은 시간 (음수 = 개 없음)
@@ -52,6 +56,8 @@ func _ready() -> void:
 		var dcfg: Dictionary = GameState.day_data["minigames"]["delivery"]
 		time_left = float(dcfg.get("timeSec", 60))
 		run.carried = [str(dcfg.get("item", "usb"))]
+	else:
+		run.begin_explore()
 	time_max = time_left
 	_spawn_items()
 	_build_ui()
@@ -74,15 +80,44 @@ func _spawn_items() -> void:
 	for i in ids.size():
 		if closed.has(str(ids[i]).get_slice(".", 0)):
 			bad.append(i)
+	# 의뢰 물건 먼저 (spot:any 는 열린 곳 중 아무 데나)
+	var open_keys: Array = []
+	for i in ids.size():
+		var k: String = ids[i]
+		var pl := k.get_slice(".", 0)
+		if not bad.has(i) and pl != str(map.get("home", "home")) and Town.can_reach(_spot_of(k), 1):
+			open_keys.append(k)
+	for qs in Quests.spawns(run.quests):
+		var key: String = qs["key"]
+		if key == "any":
+			var free := open_keys.filter(func(k: String) -> bool: return not spots.has(k))
+			if free.is_empty():
+				continue
+			key = free[run.rng.randi() % free.size()]
+		if closed.has(key.get_slice(".", 0)):
+			continue
+		if not spots.has(key):
+			spots[key] = []
+		spots[key].append({"id": str(qs["item"]), "hidden": bool(qs["sniff"]), "sniff": bool(qs["sniff"])})
+		var idx := ids.find(key)
+		if idx >= 0 and not bad.has(idx):
+			bad.append(idx)
 	var rules: Dictionary = GameState.day_data["spawns"]
 	if rain:
 		rules = rules.duplicate()
 		rules["count"] = rules.get("rain", {}).get("count", rules.get("count", [6, 8]))
-	for s in Spawns.roll(rules, ids.size(), run.day, run.rng, ids, bad):
+	for s in Spawns.roll(rules, ids.size(), run.day, run.rng, ids, bad, run.flags):
 		var key: String = ids[s["spawn"]]
 		if not spots.has(key):
 			spots[key] = []
-		spots[key].append({"id": str(s["item"]), "hidden": bool(s["hidden"])})
+		spots[key].append({"id": str(s["item"]), "hidden": bool(s["hidden"]), "sniff": false})
+
+
+func _spot_of(key: String) -> Dictionary:
+	for s in Town.place(map, key.get_slice(".", 0)).get("spots", []):
+		if s["id"] == key.get_slice(".", 1):
+			return s
+	return {}
 
 
 func _build_ui() -> void:
@@ -125,9 +160,14 @@ func _build_ui() -> void:
 	info.add_theme_constant_override("separation", 6)
 	var where := UiKit.tag("", 10)
 	info.add_child(where)
-	var goal := UiKit.label("", 8, HORIZONTAL_ALIGNMENT_RIGHT)
+	var goal := UiKit.button("", 10)
+	goal.flat = true
+	goal.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	goal.clip_text = true
 	goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	goal.add_theme_color_override("font_color", UiKit.ACCENT)
+	goal.pressed.connect(show_quest_list)
 	info.add_child(goal)
 	root_box.add_child(info)
 
@@ -168,16 +208,11 @@ func _build_ui() -> void:
 	_cat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cat.pivot_offset = Vector2(cat_img.get_width(), cat_img.get_height() * 2)
 	_place.add_child(_cat)
-	var req: Dictionary = run.day_def.get("request", {})
-	if not req.is_empty():
-		var npc_img := CatArt.render(req.get("look", {}), GameState.cat_options)
-		_npc.texture = ImageTexture.create_from_image(npc_img)
-		_npc.custom_minimum_size = Vector2(npc_img.get_width(), npc_img.get_height()) * 2
-		_npc.flip_h = true
-		var tag := UiKit.label(str(req.get("name", "")), 8)
-		tag.theme_type_variation = "HeaderLabel"
-		tag.position = Vector2(0, -16)
-		_npc.add_child(tag)
+	var tag := UiKit.label("", 10)
+	tag.theme_type_variation = "HeaderLabel"
+	tag.name = "Tag"
+	tag.position = Vector2(0, -18)
+	_npc.add_child(tag)
 
 	var toast_l := UiKit.label("", 10)
 	toast_l.theme_type_variation = "HeaderLabel"
@@ -327,12 +362,17 @@ func _update_hud() -> void:
 	_hud["sniff"].disabled = run.sniff_left <= 0
 	_hud["where"].text = str(Town.place(map, place_id).get("name", ""))
 	_hud["map"].text = GameState.t("explore.back_place" if view == "town" else "explore.map")
-	var req: Dictionary = run.day_def.get("request", {})
 	var goal := ""
 	if mode == "delivery":
 		goal = GameState.t("explore.delivery_goal")
-	elif run.request_state == "active":
-		goal = GameState.t("explore.request_fmt") % _item_name(str(req.get("item", "")))
+	else:
+		var act := Quests.active(run.quests)
+		if act.is_empty():
+			goal = GameState.t("explore.all_done") if not run.quests.is_empty() else ""
+		else:
+			goal = QuestUi.short_line(act[0])
+			if act.size() > 1:
+				goal += GameState.t("explore.more_fmt") % (act.size() - 1)
 	_hud["goal"].text = goal
 	_hud["hint"].text = GameState.t("explore.hint_town" if view == "town" else "explore.hint_place")
 
@@ -410,14 +450,7 @@ func enter_place(id: String, dog_roll := true) -> void:
 	_place.show_place(p, float(map.get("groundY", 180)))
 	_cat.position = _place.stand_pos("") - Vector2(_cat.custom_minimum_size.x / 2.0, _cat.custom_minimum_size.y)
 	_cat.flip_h = true
-	var req: Dictionary = run.day_def.get("request", {})
-	var npc_here: bool = not req.is_empty() and str(req.get("place", "")) == id and mode == "explore" and run.request_state != "done"
-	_npc.visible = npc_here
-	_place.npc_pos = Vector2(-1, -1)
-	if npc_here:
-		var np: Array = p.get("npc", [150, 100])
-		_place.npc_pos = Vector2(np[0], np[1])
-		_npc.position = _place.npc_pos * 2.0 - Vector2(_npc.custom_minimum_size.x / 2.0, _npc.custom_minimum_size.y)
+	_show_npc()
 	_refresh_glints()
 	show_place()
 	if mode == "delivery" and id == "company":
@@ -426,15 +459,61 @@ func enter_place(id: String, dog_roll := true) -> void:
 		else:
 			toast(GameState.t("explore.no_usb"))
 		return
-	if npc_here and run.request_state == "none":
-		talk_npc()
+	if npc_id != "":
+		toast(GameState.t("explore.npc_here_fmt") % str(run.npc_def(npc_id).get("name", "")), 1.6)
+	if dog_roll and run.rng.randf() < _dog_chance(p):
+		dog_appears()
 		return
-	if dog_roll:
-		var chance := float(p.get("dog", 0.0))
-		if mode == "delivery" and id != str(map.get("home", "home")):
-			chance = maxf(chance, float(map.get("deliveryDogChance", 0.4)))
-		if run.rng.randf() < chance:
-			dog_appears()
+	_arrive(true)
+
+
+## 큰 개 확률: 장소 기본값 → 비 오면 + → 배달 날 최소값 → 골목 안전 플래그면 0 → 몰래 통과 의뢰면 그 값.
+func _dog_chance(p: Dictionary) -> float:
+	var id := str(p["id"])
+	var chance := float(p.get("dog", 0.0))
+	if rain and id != str(map.get("home", "home")) and chance > 0.0:
+		chance += float(map.get("rainDogBonus", 0.0))
+	if mode == "delivery" and id != str(map.get("home", "home")):
+		chance = maxf(chance, float(map.get("deliveryDogChance", 0.4)))
+	if p.has("safeFlag") and run.flags.get(str(p["safeFlag"]), false):
+		chance = 0.0
+	if mode == "explore":
+		var forced := Quests.dog_chance_at(run.quests, id)
+		if forced >= 0.0:
+			chance = forced
+	return chance
+
+
+## 장소에 무사히(또는 들켜서) 도착 → 배달·방문·몰래 통과 의뢰 확인.
+func _arrive(safe: bool) -> void:
+	if mode != "explore":
+		return
+	run.arrive(place_id, safe)
+	_show_news()
+	_update_hud()
+
+
+## 이 장소의 의뢰 NPC 를 세움 (없으면 숨김).
+func _show_npc() -> void:
+	var ids: Array = Quests.npcs_at(run.quests, place_id) if mode == "explore" else []
+	npc_id = str(ids[0]) if not ids.is_empty() else ""
+	_npc.visible = npc_id != ""
+	_place.npc_rect = Rect2()
+	if npc_id == "":
+		return
+	var def: Dictionary = run.npc_def(npc_id)
+	var img := QuestUi.npc_image(def)
+	var sc := 1.0 if def.get("small", false) else 2.0
+	_npc.texture = ImageTexture.create_from_image(img)
+	_npc.custom_minimum_size = Vector2(img.get_width(), img.get_height()) * sc
+	_npc.size = _npc.custom_minimum_size
+	_npc.flip_h = def.get("kind", "cat") == "cat"
+	(_npc.get_node("Tag") as Label).text = str(def.get("name", ""))
+	var p := Town.place(map, place_id)
+	var np: Array = p.get("npc", [140, float(p.get("floorY", map.get("groundY", 180)))])
+	var foot := Vector2(np[0], np[1])
+	_npc.position = foot * 2.0 - Vector2(_npc.size.x / 2.0, _npc.size.y)
+	_place.npc_rect = Rect2(_npc.position / 2.0, _npc.size / 2.0).grow(4)
 
 
 # ---- 뒤지기 ----
@@ -480,8 +559,18 @@ func _take(spot_id: String, s: Dictionary) -> String:
 		_place.queue_redraw()
 		toast(GameState.t("explore.nothing_fmt") % s.get("name", ""))
 		return "empty"
-	var it: Dictionary = list[0]
-	var r: String = run.pick(it["id"])
+	var idx := -1
+	for i in list.size():
+		if not list[i].get("sniff", false):
+			idx = i
+			break
+	if idx < 0:
+		_place.searched[spot_id] = true
+		_place.queue_redraw()
+		toast(GameState.t("explore.smell_only"), 1.8)
+		return "smell"
+	var it: Dictionary = list[idx]
+	var r: String = run.pick(it["id"], place_id)
 	match r:
 		"coin":
 			toast(GameState.t("explore.coin"))
@@ -490,9 +579,10 @@ func _take(spot_id: String, s: Dictionary) -> String:
 		_:
 			toast(GameState.t("explore.full"))
 			return r
-	list.pop_front()
+	list.remove_at(idx)
 	_refresh_glints()
 	_update_hud()
+	_show_news()
 	return r
 
 
@@ -519,6 +609,17 @@ func sniff_now() -> void:
 	if not run.use_sniff():
 		return
 	_sniff_t = float(run.cfg("explore.sniffShowSec", 5))
+	sniffed = true
+	var found := false
+	for k in spots:
+		for it in spots[k]:
+			if it.get("sniff", false):
+				it["sniff"] = false
+				it["hidden"] = false
+				found = true
+				_place.searched.erase(str(k).get_slice(".", 1))
+	if found:
+		toast(GameState.t("explore.sniff_found"), 2.0)
 	_refresh_glints()
 	toast(GameState.t("explore.sniffing"))
 	_update_hud()
@@ -539,6 +640,7 @@ func hide_from_dog() -> void:
 	_dog_t = -1.0
 	_hud["dog"].visible = false
 	toast(GameState.t("explore.dog_hidden"))
+	_arrive(true)
 
 
 ## 못 숨음 → 들키면 물건 하나 떨어뜨림 (이 장소 아무 곳에 떨어짐, 다시 주울 수 있음).
@@ -547,10 +649,12 @@ func _dog_caught() -> void:
 	_hud["dog"].visible = false
 	if not run.dog_detects():
 		toast(GameState.t("explore.dog_missed"))
+		_arrive(true)
 		return
 	var dropped: String = run.drop_random()
 	if dropped == "":
 		toast(GameState.t("explore.dog_bark"))
+		_arrive(false)
 		return
 	var list: Array = Town.place(map, place_id).get("spots", []).filter(func(s: Dictionary) -> bool: return Town.can_reach(s, 1))
 	if not list.is_empty():
@@ -563,23 +667,55 @@ func _dog_caught() -> void:
 	_refresh_glints()
 	_update_hud()
 	toast(GameState.t("explore.dropped_fmt") % _item_name(dropped), 2.0)
+	_arrive(false)
 
 
 # ---- 의뢰 냥이 ----
 
+## NPC 누르기: 의뢰 완료 / 물건 받기 / 의뢰 설명. 반환 "done" | "gave" | "talk" | ""
 func talk_npc() -> String:
-	if busy or not _dialog_lines.is_empty():
+	if busy or not _dialog_lines.is_empty() or npc_id == "" or _dog_t >= 0.0:
 		return ""
-	var r: String = run.talk_npc()
-	if r == "":
-		return r
-	show_dialog(run.day_def.get("request", {}).get(r, []))
-	if r == "done":
-		toast(GameState.t("explore.request_done") % run.request_reward())
-		_npc.visible = false
-		_place.npc_pos = Vector2(-1, -1)
+	var r: Dictionary = run.talk(npc_id)
+	var lines: Array = r["lines"].duplicate()
+	var news: Array = run.pop_quest_news()
+	for q in news:
+		lines.append({"who": "narrator", "text": QuestUi.news_line(q, deltas_text)})
+	if r["full"]:
+		toast(GameState.t("explore.full"))
+	show_dialog(lines)
 	_update_hud()
-	return r
+	if not r["completed"].is_empty():
+		return "done"
+	return "gave" if not r["gave"].is_empty() else "talk"
+
+
+## 방금 끝난 의뢰를 알림 + 완료 대사.
+func _show_news() -> void:
+	var news: Array = run.pop_quest_news()
+	if news.is_empty():
+		return
+	var lines: Array = []
+	for q in news:
+		lines.append_array(q.get("lines", {}).get("done", []))
+		lines.append({"who": "narrator", "text": QuestUi.news_line(q, deltas_text)})
+	toast(GameState.t("quest.done_fmt") % GameState.fill(str(news[0].get("title", ""))), 2.0)
+	if _dialog_lines.is_empty():
+		show_dialog(lines)
+	else:
+		_dialog_lines.append_array(lines)
+
+
+## 위 목표 줄 누르기: 오늘 의뢰 전부 보기.
+func show_quest_list() -> void:
+	if not _dialog_lines.is_empty() or mode != "explore":
+		return
+	var lines: Array = []
+	for q in run.quests:
+		var mark := QuestUi.status_mark(q)
+		lines.append({"who": "narrator", "text": "[%s] %s%s %s\n%s" % [QuestUi.type_name(q), GameState.fill(str(q["title"])), QuestUi.progress_text(q), mark, GameState.fill(str(q.get("desc", "")))]})
+	if not lines.is_empty():
+		show_dialog(lines)
 
 
 func show_dialog(lines: Array) -> void:
@@ -602,7 +738,7 @@ func _render_dialog() -> void:
 	var who := str(l.get("who", "narrator"))
 	_hud["dialog"].visible = true
 	_hud["dwho"].visible = who != "narrator"
-	_hud["dwho"].text = str(run.day_def.get("request", {}).get("name", "")) if who == "npc" else str(GameState.text_vars().get(who, ""))
+	_hud["dwho"].text = str(run.npc_def(str(l.get("npc", ""))).get("name", "")) if who == "npc" else str(GameState.text_vars().get(who, ""))
 	_hud["dtext"].text = GameState.fill(str(l.get("text", "")))
 
 

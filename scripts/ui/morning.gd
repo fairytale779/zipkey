@@ -2,6 +2,7 @@
 extends "res://scripts/ui/screen_base.gd"
 
 const Text := preload("res://scripts/core/text.gd")
+const QuestUi := preload("res://scripts/ui/quest_ui.gd")
 
 var lines: Array = []  ## [{who, text}]
 var index := 0
@@ -13,6 +14,9 @@ var _hint: Label
 var _choices: HBoxContainer
 var _dlg: PanelContainer
 var choice_pending := false  ## 선택 이벤트 대기 중이면 탭으로 못 넘김
+var cards_shown := false  ## 대사 끝 → "오늘의 의뢰" 카드
+var _room: Dictionary
+var _cards: VBoxContainer
 
 
 func _ready() -> void:
@@ -25,7 +29,7 @@ func _ready() -> void:
 	var skip := UiKit.button(GameState.t("morning.skip"), 8)
 	skip.pressed.connect(skip_all)
 	add_day_bar("morning", skip)
-	add_room("day", 300, 3)
+	_room = add_room("day", 300, 3)
 
 	_goal = UiKit.para("", 10)
 	_goal.add_theme_color_override("font_color", UiKit.ACCENT)
@@ -56,6 +60,11 @@ func _ready() -> void:
 	box.add_child(_choices)
 	_dlg = dlg
 	root_box.add_child(dlg)
+	_cards = VBoxContainer.new()
+	_cards.add_theme_constant_override("separation", 6)
+	_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_cards.visible = false
+	root_box.add_child(_cards)
 	_show()
 
 
@@ -78,9 +87,8 @@ func _build_lines() -> Array:
 
 
 func _show() -> void:
-	var day_def: Dictionary = GameState.day_data.get("story", {}).get("days", {}).get(str(GameState.save["progress"]["day"]), {})
-	var goal := str(day_def.get("goal", ""))
-	_goal.text = GameState.t("morning.goal_fmt") % GameState.fill(goal) if goal != "" else ""
+	var qs: Array = GameState.day_run.quests
+	_goal.text = GameState.t("morning.goal_fmt") % GameState.fill(str(qs[0]["title"])) if not qs.is_empty() else ""
 	if index >= lines.size():
 		return
 	var l: Dictionary = lines[index]
@@ -150,5 +158,48 @@ func skip_all() -> void:
 	_go_day()
 
 
+## 대사가 끝나면 오늘의 의뢰 카드 → 출발.
 func _go_day() -> void:
-	GameState.goto("interview" if GameState.day_run.daytime() == "interview" else "explore")
+	if cards_shown or GameState.day_run.quests.is_empty():
+		GameState.goto_daytime()
+		return
+	show_cards()
+
+
+func show_cards() -> void:
+	cards_shown = true
+	_room["holder"].visible = false
+	_dlg.visible = false
+	_goal.visible = false
+	var run: RefCounted = GameState.day_run
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	var h := UiKit.tag(GameState.t("morning.quests"), 12)
+	head.add_child(h)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(gap)
+	head.add_child(UiKit.label(GameState.t("weather." + run.weather()), 10))
+	_cards.add_child(head)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	for q in run.quests:
+		list.add_child(QuestUi.card(q))
+		for l in q.get("lines", {}).get("intro", []):
+			var who := str(run.npc_def(str(l.get("npc", ""))).get("name", ""))
+			var said := UiKit.para("%s: %s" % [who, GameState.fill(str(l["text"]))], 10)
+			list.add_child(said)
+	_cards.add_child(scroll)
+	var hint := UiKit.label(GameState.t("morning.quest_hint"), 10)
+	hint.add_theme_color_override("font_color", UiKit.MUTED)
+	_cards.add_child(hint)
+	var go := UiKit.primary_button(GameState.t("morning.go"), 12)
+	go.custom_minimum_size = Vector2(0, 36)
+	go.pressed.connect(func() -> void: GameState.goto_daytime())
+	_cards.add_child(go)
+	_cards.visible = true

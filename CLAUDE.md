@@ -15,7 +15,8 @@
 - M2 E2E (1일차 완주 + 결산 수치 확인): `<godot> --path . res://tests/e2e/m2_flow.tscn`
 - M3 E2E (14일 완주 + 엔딩, 스크린샷은 선택): `<godot> --path . res://tests/e2e/m3_flow.tscn -- --shots=<폴더>`
 - 낮 탐험은 점프 플랫포머가 아니라 동네 지도 + 장소 터치 탐색 (`scripts/explore/`, `data/maps/ch1_town.json`, 길 찾기는 `scripts/core/town.gd`). 사용자가 점프 방식을 불편해해서 바꿈.
-- 하루 루프 계산은 `scripts/core/day_run.gd` (난수는 rng 하나, 테스트에서 시드 고정). 화면: morning → explore(12일차 interview, 14일차 배달은 explore 안에서 → 바로 settlement) → evening → night → settlement → home. 14일차 결산 뒤 ending.
+- 하루 루프 계산은 `scripts/core/day_run.gd` (난수는 rng 하나, 테스트에서 시드 고정). 화면: morning(대사 → 오늘의 의뢰 카드) → 미니게임 의뢰가 있으면 hunt/interview → explore(14일차 배달은 explore 안에서 → 바로 settlement) → evening → night → settlement → home. 14일차 결산 뒤 ending.
+- 퀘스트(기획서 §11): 정의 `data/quests/ch1_main.json`(14일 의뢰표)·`pool.json`(랜덤 ★), NPC `data/npcs.json`, 로직 `scripts/core/quests.gd`(순수). DayRun 이 줍기·도착·말 걸기·저녁 슬롯·밤 케어·미니게임·선택을 이벤트로 넘김. 수첩 화면 `scripts/ui/notebook.gd`.
 - 아트는 `scripts/art/`의 코드 생성 플레이스홀더. 실제 아트로 바꿀 때 `render()` 시그니처만 유지.
 - 동네 배경 그림(기획서 부록 A): 원본 `art/bg/src/*.webp` → `<godot> --headless --path . -s res://tools/import_art.gd` 로 `art/bg/*.png`(340x604) 생성. 장소의 `art`·`spots` 좌표는 `data/maps/ch1_town.json` (170x230 논리 좌표, 화면 2배).
 - 웹 빌드(임시 확인용): `<godot> --headless --path . --export-release "Web" build/web/index.html` → `node tools/serve_web.mjs` → `cloudflared tunnel --url http://localhost:8060` (임시 주소, 끄면 사라짐). 템플릿은 `.export_templates/` (git 제외).

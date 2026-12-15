@@ -2,6 +2,8 @@
 ## 상점(§10-3)은 홈에서 연다 (코인이 저장된 뒤 쓰도록). 챕터 마지막 날이면 엔딩으로.
 extends "res://scripts/ui/screen_base.gd"
 
+const QuestUi := preload("res://scripts/ui/quest_ui.gd")
+
 var run: RefCounted
 var summary: Dictionary = {}
 var _warn: Label
@@ -43,6 +45,29 @@ func _ready() -> void:
 		rl.add_theme_color_override("font_color", UiTheme.BAD)
 		c.box.add_child(rl)
 	root_box.add_child(c.root)
+
+	var report: Array = run.quest_report()
+	if not report.is_empty():
+		var qc := UiKit.card_box(3)
+		qc.box.add_child(UiKit.tag(GameState.t("settlement.quests"), 10))
+		for r in report:
+			var q: Dictionary = r["q"]
+			var mark := GameState.t("quest.done_mark")
+			var col := UiTheme.GOOD
+			if not r["done"]:
+				var retry: bool = q.get("type", "") == "main" and q.get("onFail", {}).get("retry", false) and int(q.get("retries", 0)) < int(GameState.get_config("quests.retryMax", 1))
+				mark = GameState.t("quest.retry_tomorrow" if retry else "quest.failed_mark")
+				col = UiTheme.BAD
+			var row := HBoxContainer.new()
+			var tl := UiKit.label("[%s] %s" % [QuestUi.type_name(q), GameState.fill(str(q["title"]))], 10, HORIZONTAL_ALIGNMENT_LEFT)
+			tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tl.clip_text = true
+			row.add_child(tl)
+			var ml := UiKit.label(mark, 10)
+			ml.add_theme_color_override("font_color", col)
+			row.add_child(ml)
+			qc.box.add_child(row)
+		root_box.add_child(qc.root)
 
 	root_box.add_child(UiKit.spacer())
 	_warn = UiKit.warn_label()

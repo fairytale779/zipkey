@@ -1,0 +1,359 @@
+{
+  "note": "랜덤 의뢰 풀 (§11-9) 중 ★ 표시 9개 (#1 2 3 5 6 9 11 12 13). condition: weather·notWeather·flag·notFlag·statMax·weekday·uncollected. template.target: [{id,name}] 중 하나 / fromNpcs:stray 면 도감 미등록 냥이. spot:any / place:any 는 그날 열린 곳 중 랜덤.",
+  "quests": [
+    {
+      "id": "pool_soggy_flyers",
+      "type": "board",
+      "condition": {
+        "weather": "rain"
+      },
+      "weight": 10,
+      "title": "젖은 전단지 구출",
+      "desc": "비에 전단지가 떨어졌다. 게시판 앞에서 두 장 주워 오자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "flyer_gym",
+        "count": 2,
+        "spawn": [
+          {
+            "spot": "board.ledge"
+          },
+          {
+            "spot": "board.shelf"
+          }
+        ]
+      },
+      "reward": {
+        "coins": 5,
+        "rep": {
+          "town": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "전단지 두 장을 지켜 냈다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_lost_item",
+      "type": "board",
+      "template": {
+        "target": [
+          {
+            "id": "key",
+            "name": "열쇠"
+          },
+          {
+            "id": "glove",
+            "name": "장갑"
+          },
+          {
+            "id": "earphone",
+            "name": "이어폰"
+          },
+          {
+            "id": "kid_shoe",
+            "name": "아이 신발"
+          }
+        ]
+      },
+      "condition": {},
+      "weight": 10,
+      "title": "{targetName} 그림 전단지",
+      "desc": "게시판에 {targetName} 그림. 잃어버렸나 봐. 킁킁으로 찾아서 게시판에 두자.",
+      "goal": {
+        "kind": "find",
+        "item": "{target}",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "any",
+            "sniff": true
+          }
+        ],
+        "deliverTo": "place:board"
+      },
+      "reward": {
+        "coins": 10,
+        "rep": {
+          "town": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "게시판 아래 {targetName}을(를) 두었다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_missing_cat",
+      "type": "board",
+      "template": {
+        "fromNpcs": "stray"
+      },
+      "condition": {
+        "uncollected": true
+      },
+      "weight": 8,
+      "title": "고양이 그림 전단지",
+      "desc": "게시판에 {targetName} 그림. 동네 어딘가 있을 거다. 찾아서 말을 걸자.",
+      "goal": {
+        "kind": "talk",
+        "npc": "{target}"
+      },
+      "npcs": [
+        {
+          "id": "{target}",
+          "place": "any"
+        }
+      ],
+      "reward": {
+        "collect": "{target}",
+        "rep": {
+          "town": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "{targetName}을(를) 찾았다! 도감에 올렸다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_fish_delivery",
+      "type": "npc",
+      "giver": "fish_uncle",
+      "condition": {
+        "flag": "daily_fish"
+      },
+      "weight": 8,
+      "title": "생선 배달",
+      "desc": "생선가게 아저씨가 옆집 할머니께 생선을 갖다 달란다. 받아서 우리 집 앞(옆집)까지.",
+      "goal": {
+        "kind": "deliver",
+        "item": "fish",
+        "giveFrom": "fish_uncle",
+        "deliverTo": "place:home"
+      },
+      "npcs": [
+        {
+          "id": "fish_uncle",
+          "place": "fishshop"
+        }
+      ],
+      "reward": {
+        "coins": 3,
+        "rep": {
+          "granny_next": 1,
+          "fish_uncle": 1
+        }
+      },
+      "lines": {
+        "give": [
+          {
+            "who": "npc",
+            "npc": "fish_uncle",
+            "text": "옆집 할머니 댁에 이거 좀 갖다 드려라."
+          }
+        ],
+        "done": [
+          {
+            "who": "narrator",
+            "text": "옆집 할머니: 아이고, 고양이가 배달을 다 하네. 고맙다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_sausage",
+      "type": "npc",
+      "giver": "kkamangi",
+      "condition": {
+        "weather": "sunny"
+      },
+      "weight": 8,
+      "title": "소시지 작전",
+      "desc": "까망이 왈: 편의점 알바생 앞에서 애교를 부려 봐. 소시지가 나온다.",
+      "goal": {
+        "kind": "lure",
+        "npc": "store_clerk"
+      },
+      "npcs": [
+        {
+          "id": "store_clerk",
+          "place": "store"
+        }
+      ],
+      "reward": {
+        "coins": 5,
+        "rep": {
+          "store_clerk": 1,
+          "kkamangi": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "store_clerk",
+            "text": "어머, 귀여워! 이거 먹어~"
+          },
+          {
+            "who": "narrator",
+            "text": "소시지를 얻었다. 까망이랑 나눠 먹었다."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_sneak_dog",
+      "type": "npc",
+      "giver": "cheese_boss",
+      "condition": {
+        "notFlag": "alley_safe"
+      },
+      "weight": 6,
+      "title": "복실이 몰래 통과",
+      "desc": "치즈 대장 왈: 뒷골목 복실이 영역을 들키지 말고 지나가라.",
+      "goal": {
+        "kind": "sneak",
+        "place": "alley",
+        "dogChance": 1
+      },
+      "reward": {
+        "rep": {
+          "cheese_boss": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "narrator",
+            "text": "복실이 몰래 통과 성공!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_bottlecaps",
+      "type": "npc",
+      "giver": "calico_granny",
+      "condition": {
+        "flag": "shop_open",
+        "notWeather": "rain"
+      },
+      "weight": 6,
+      "title": "병뚜껑 모으기",
+      "desc": "삼색이 할매가 병뚜껑 3개를 더 원한다. 옥상에 갖다 드리면 다음 구매 20% 할인.",
+      "goal": {
+        "kind": "fetch",
+        "item": "bottlecap",
+        "count": 3,
+        "spawn": [
+          {
+            "spot": "any"
+          },
+          {
+            "spot": "any"
+          },
+          {
+            "spot": "any"
+          }
+        ],
+        "deliverTo": "npc:calico_granny"
+      },
+      "npcs": [
+        {
+          "id": "calico_granny",
+          "place": "rooftop"
+        }
+      ],
+      "reward": {
+        "flags": [
+          "shop_discount"
+        ],
+        "rep": {
+          "calico_granny": 1
+        }
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "npc",
+            "npc": "calico_granny",
+            "text": "고와라. 다음엔 싸게 주마."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_tissue",
+      "type": "wish",
+      "condition": {
+        "statMax": {
+          "life": 40
+        }
+      },
+      "weight": 8,
+      "title": "휴지가 떨어졌다",
+      "desc": "집사 소원: 휴지가 없다… 할인 쿠폰을 물어 와 책상에 두자.",
+      "goal": {
+        "kind": "fetch",
+        "item": "coupon",
+        "count": 1,
+        "spawn": [
+          {
+            "spot": "any"
+          }
+        ],
+        "deliverTo": "slot:desk"
+      },
+      "reward": {
+        "life": 5
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "butler",
+            "text": "쿠폰이다! 휴지 사러 가야지."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pool_monday",
+      "type": "wish",
+      "condition": {
+        "weekday": "mon"
+      },
+      "weight": 10,
+      "title": "월요병 퇴치",
+      "desc": "월요일 아침. 집사 얼굴을 밟아 깨우자.",
+      "goal": {
+        "kind": "minigame",
+        "minigame": "facestep"
+      },
+      "reward": {
+        "life": 4
+      },
+      "lines": {
+        "done": [
+          {
+            "who": "butler",
+            "text": "일어났다, 일어났어… 월요일 싫어…"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -20,7 +20,7 @@ var _tex_cache := {}
 var haze := 0.0  ## 배경 그림 위 흰 안개 (map.placeHaze)
 var glint: Dictionary = {}  ## spot id → true (반짝임)
 var searched: Dictionary = {}  ## spot id → true (이미 뒤짐, 빈 곳)
-var npc_pos := Vector2(-1, -1)  ## 논리 좌표. 음수면 없음
+var npc_rect := Rect2()  ## 논리 좌표. 비었으면 NPC 없음
 var cat_node: TextureRect
 var npc_node: TextureRect
 
@@ -52,7 +52,7 @@ func _gui_input(e: InputEvent) -> void:
 	if not pressed:
 		return
 	var lp: Vector2 = e.position / S
-	if npc_pos.x >= 0 and lp.distance_to(npc_pos + Vector2(0, -10)) < 16:
+	if npc_rect.has_area() and npc_rect.has_point(lp):
 		npc_tapped.emit()
 		accept_event()
 		return

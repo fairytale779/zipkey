@@ -1,0 +1,135 @@
+{
+  "note": "동네 등장인물 (§11-5). kind: cat(고양이 그림) | person(집사 그림 재활용). chat: 할 의뢰가 없을 때 말 걸면 하는 말. stray: 도감 미등록이면 실종 냥이 의뢰 대상.",
+  "npcs": [
+    {
+      "id": "cheese_boss",
+      "name": "치즈 대장",
+      "kind": "cat",
+      "look": {
+        "body": "short_chubby",
+        "pattern": "tabby",
+        "color": "cheese",
+        "white": "socks",
+        "eye": "yellow",
+        "marks": []
+      },
+      "chat": [
+        "어이, 신입. 오늘도 순찰 중이냐?"
+      ]
+    },
+    {
+      "id": "calico_granny",
+      "name": "삼색이 할매",
+      "kind": "cat",
+      "look": {
+        "body": "short_chubby",
+        "pattern": "calico",
+        "color": "cream",
+        "white": "bicolor",
+        "eye": "green",
+        "marks": []
+      },
+      "chat": [
+        "어서 오렴. 반짝이는 건 늘 환영이란다."
+      ]
+    },
+    {
+      "id": "kkamangi",
+      "name": "까망이",
+      "kind": "cat",
+      "look": {
+        "body": "short_slim",
+        "pattern": "solid",
+        "color": "black",
+        "white": "none",
+        "eye": "yellow",
+        "marks": []
+      },
+      "chat": [
+        "…뭘 봐. 정보 필요하면 소시지나 가져와."
+      ]
+    },
+    {
+      "id": "kongi",
+      "name": "콩이",
+      "kind": "cat",
+      "small": true,
+      "look": {
+        "body": "short_slim",
+        "pattern": "tabby",
+        "color": "cream",
+        "white": "mitted",
+        "eye": "blue",
+        "marks": []
+      },
+      "stray": true,
+      "chat": [
+        "냐아… (졸졸 따라온다)"
+      ]
+    },
+    {
+      "id": "bori",
+      "name": "보리",
+      "kind": "cat",
+      "look": {
+        "body": "long",
+        "pattern": "solid",
+        "color": "bluegray",
+        "white": "tuxedo",
+        "eye": "green",
+        "marks": []
+      },
+      "stray": true,
+      "chat": [
+        "…집에 가는 길을 잃었어."
+      ]
+    },
+    {
+      "id": "store_clerk",
+      "name": "편의점 알바생",
+      "kind": "person",
+      "look": {
+        "hair": "ponytail",
+        "hairColor": "brown",
+        "skin": 0,
+        "outfitColor": "green",
+        "accessories": []
+      },
+      "chat": [
+        "어? 고양이다! 안녕~"
+      ]
+    },
+    {
+      "id": "fish_uncle",
+      "name": "생선가게 아저씨",
+      "kind": "person",
+      "look": {
+        "hair": "short",
+        "hairColor": "ash",
+        "skin": 2,
+        "outfitColor": "navy",
+        "accessories": []
+      },
+      "chat": [
+        "허허, 너 또 왔냐. 오늘은 안 된다~"
+      ]
+    },
+    {
+      "id": "granny_next",
+      "name": "옆집 할머니",
+      "kind": "person",
+      "look": {
+        "hair": "bun",
+        "hairColor": "ash",
+        "skin": 1,
+        "outfitColor": "yellow",
+        "accessories": [
+          "glasses"
+        ]
+      },
+      "chat": [
+        "아이고, 이쁜 것."
+      ]
+    }
+  ]
+}

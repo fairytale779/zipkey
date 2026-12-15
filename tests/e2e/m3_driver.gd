@@ -1,16 +1,18 @@
-## M3 E2E: 챕터 1을 1일차부터 14일차 엔딩까지 실제 화면으로 진행.
+## M3 E2E: 챕터 1을 1일차부터 14일차 엔딩까지 실제 화면으로 진행 (기획서 v1.1 퀘스트 시스템).
 ##   <godot> --path . res://tests/e2e/m3_flow.tscn [-- --shots=<폴더>]
-## 확인: 의뢰(2), 머리끈·상점(3), 비(5), 서류 탈락 → 재도전 → 합격(8), 선택(9), 곁에 있기(10),
-##       멘탈 하락(11), 면접 연습(12), 골골송 2배(13), USB 배달(14) → 엔딩 → 홈.
-## 별도 저장 파일(user://e2e_m3_save.json), 난수 시드 고정.
+## 날마다 아침 "오늘의 의뢰" 카드를 보고, 의뢰를 사람처럼 하나씩 해결함:
+##   물어오기·킁킁 찾기 → 배달(장소·NPC·저녁 슬롯), NPC 말 걸기, 몰래 통과, 밤 케어, 미니게임(사냥 놀이·면접·월요병).
+## 결산에서 그날 의뢰가 전부 끝났는지 확인. 별도 저장 파일, 난수 시드 고정.
 extends Node
 
 const SaveData := preload("res://scripts/core/save_data.gd")
 const Town := preload("res://scripts/core/town.gd")
+const Quests := preload("res://scripts/core/quests.gd")
 
 var _failures: Array[String] = []
 var _shots := ""
 var run: RefCounted
+var _seen_kinds := {}
 
 
 func _ready() -> void:
@@ -40,16 +42,15 @@ func _run() -> void:
 		var home: Node = await _goto("home")
 		home.start_day()
 		run = GameState.day_run
+		for q in run.quests:
+			_seen_kinds[str(q["goal"]["kind"])] = true
 		await _morning(day)
-		match run.daytime():
-			"interview":
-				await _interview()
-			"delivery":
-				await _delivery()
-				continue
-			_:
-				await _explore(day)
-		await _evening()
+		await _minigames(day)
+		if run.daytime() == "delivery":
+			await _delivery()
+			continue
+		await _explore(day)
+		await _evening(day)
 		await _night(day)
 		await _settle(day)
 
@@ -66,52 +67,115 @@ func _run() -> void:
 		await _hold(1)
 	await _wait_scene("home")
 	await _shot("home_after")
+	await _goto("notebook")
+	await _hold(3)
+	await _shot("notebook")
 	var saved := SaveData.read(GameState.save_path())
 	_check(saved["flags"].get("usb_delivered", false), "USB 배달 저장")
 	_check(saved["flags"].get("docs_passed", false), "서류 합격 저장")
-	_check(saved["collection"]["cats"].has("cheese_boss"), "치즈 대장 도감")
-	print("E2E M3 엔딩: %s, 스탯 %s, 코인 %d" % [saved["flags"]["ch1_ending"], saved["stats"], saved["coins"]])
+	for c in ["cheese_boss", "kkamangi", "calico_granny", "kongi", "bori"]:
+		_check(saved["collection"]["cats"].has(c), "도감: %s" % c)
+	_check(int(saved.get("npcRep", {}).get("cheese_boss", 0)) >= 3, "치즈 대장 호감도: %s" % [saved.get("npcRep", {})])
+	for k in ["fetch", "find", "deliver", "visit", "sneak", "talk", "care", "stay", "minigame", "timed", "choice"]:
+		_check(_seen_kinds.has(k), "목표 유형 %s 가 안 나옴" % k)
+	var log: Array = saved["quests"]["log"]
+	print("E2E M3 엔딩: %s, 스탯 %s, 코인 %d, 의뢰 %d개 (완료 %d)" % [saved["flags"]["ch1_ending"], saved["stats"], saved["coins"],
+		log.size(), log.filter(func(e: Dictionary) -> bool: return e["done"]).size()])
 	GameState.delete_save()
 
 
-## 날마다 시작 전 조정 (분기 확인용).
+## 날마다 시작 전 조정.
 func _before_day(day: int) -> void:
 	var s: Dictionary = GameState.save
 	match day:
-		3:
-			# 상점: 점프력 Lv2
+		4:
+			var h: Node = await _goto("home")
+			_check(not _find_text(h, GameState.t("home.shop")), "4일차 전에는 상점이 닫혀 있어야 함")
+		5:
+			# 4일차 삼색이 할매 의뢰로 상점 열림 → 점프력 Lv2
+			_check(s["flags"].get("shop_open", false), "상점 개방 플래그")
 			s["coins"] = int(s["coins"]) + 30
 			var shop: Node = await _goto("shop")
 			await _shot("shop")
 			_check(shop.buy("jump"), "점프력 구매 실패")
 			_check(int(GameState.save["upgrades"]["jump"]) == 2, "점프력 2단계")
 		8:
-			# 첫 도전은 일부러 떨어뜨리고, 재도전 때 합격
-			s["stats"]["work"] = 45 if s["flags"].get("docs_failed", false) else 10
+			s["stats"]["work"] = maxi(int(s["stats"]["work"]), 45)
 		14:
-			# 합격 + 보너스 엔딩이 나오도록 (USB 배달 성공 전제)
 			s["stats"]["social"] = 62
 			s["stats"]["love"] = 45
 
 
+func _find_text(n: Node, text: String) -> bool:
+	if n is Button and (n as Button).text == text and (n as Button).is_visible_in_tree():
+		return true
+	for c in n.get_children():
+		if _find_text(c, text):
+			return true
+	return false
+
+
 func _morning(day: int) -> void:
 	var m: Node = await _wait_scene("morning")
-	if day in [1, 8, 9, 11, 14]:
+	if day in [1, 8, 11]:
 		await _shot("d%02d_morning" % day)
 	if day == 11:
 		_check(int(run.morning_deltas.get("mental", 0)) <= -10, "11일차 멘탈 하락: %s" % [run.morning_deltas])
 	if day == 8:
-		var want := "pass" if GameState.save["flags"].get("docs_failed", false) else "fail"
-		_check(run.check_result == want, "8일차 서류 결과 %s (기대 %s)" % [run.check_result, want])
+		_check(run.check_result == "pass", "8일차 서류 합격: %s" % run.check_result)
 	for i in 40:
-		if get_tree().current_scene != m:
-			return
+		if get_tree().current_scene != m or m.cards_shown:
+			break
 		if m.choice_pending:
 			await _shot("d09_choice")
 			m.choose("charm")
 		else:
 			m.advance()
 		await _hold(1)
+	_check(m.cards_shown, "%d일차 오늘의 의뢰 카드" % day)
+	await _hold(3)
+	if day in [1, 2, 4, 8]:
+		await _shot("d%02d_quests" % day)
+	m.advance()
+
+
+## 아침 뒤 미니게임 (사냥 놀이·면접 연습·월요병 퇴치).
+func _minigames(day: int) -> void:
+	for i in 3:
+		await _hold(3)
+		var cur := get_tree().current_scene
+		if cur == null:
+			return
+		var path := cur.scene_file_path
+		if path.ends_with("hunt.tscn"):
+			await _hunt(cur, day)
+		elif path.ends_with("interview.tscn"):
+			await _interview(cur)
+		else:
+			return
+
+
+func _hunt(h: Node, day: int) -> void:
+	await _hold(3)
+	await _shot("d%02d_%s" % [day, h.id])
+	for r in int(h.cfg["rounds"]):
+		await _until(func() -> bool: return h._pause <= 0.0 and h.in_zone(), 600)
+		h.press()
+		await _hold(2)
+	_check(h.done and h.hits >= int(h.cfg["need"]), "%s 성공: %d" % [h.id, h.hits])
+	await _shot("d%02d_%s_done" % [day, h.id])
+	h._btn.pressed.emit()
+
+
+func _interview(iv: Node) -> void:
+	await _hold(3)
+	await _shot("d12_interview")
+	for q in 3:
+		await _until(func() -> bool: return iv.current_is_good(), 400)
+		_check(iv.meow(), "좋은 답에 냥 실패 (%d번)" % q)
+		await _hold(2)
+	_check(iv.done and iv.correct == 3, "면접 연습 3/3: %d" % iv.correct)
+	iv._meow.pressed.emit()
 
 
 func _explore(day: int) -> void:
@@ -122,36 +186,8 @@ func _explore(day: int) -> void:
 		ex.toggle_map()
 		await _hold(2)
 		await _shot("d01_town")
-		for pid in ["fishshop", "board", "rooftop"]:
-			await _visit(ex, pid)
-			await _shot("d01_" + pid)
-	if day == 2:
-		ex.go_to("alley")
-		await _until(func() -> bool: return ex.place_id == "alley" and not ex.busy, 900)
-		if ex._dog_t >= 0.0:
-			ex.hide_from_dog()
-		await _hold(2)
-		_check(run.request_state == "active", "치즈 대장 의뢰를 못 받음: %s" % run.request_state)
-		await _shot("d02_request")
-		await _skip_dialog(ex)
-		_check(ex.debug_pick("flyer_job") == "carried", "구인 전단지")
-		_check(ex.talk_npc() == "done", "의뢰 완료")
-		await _skip_dialog(ex)
-		_check(run.coins_earned >= 13, "의뢰 보상 (대장 기질 ×1.3)")
-	if day == 3:
-		_check(ex.where_is("hairtie") == "store.table", "머리끈 위치: %s" % ex.where_is("hairtie"))
-		ex.go_to("store")
-		await _until(func() -> bool: return ex.place_id == "store" and not ex.busy, 900)
-		if ex._dog_t >= 0.0:
-			ex.hide_from_dog()
-		await _hold(2)
-		var r: String = await ex.search("table")
-		_check(r == "carried" and run.flags.get("got_hairtie", false), "머리끈 줍기: %s" % r)
-		await _shot("d03_store")
 	if day == 5:
 		_check(ex.rain and ex.closed.has("rooftop") and not ex.closed.has("board"), "비 오는 날 닫힘: %s" % [ex.closed])
-		for k in ex.spots:
-			_check(not ex.closed.has(str(k).get_slice(".", 0)), "닫힌 곳에 아이템: %s" % k)
 		ex.toggle_map()
 		await _hold(2)
 		await _shot("d05_rain")
@@ -163,43 +199,134 @@ func _explore(day: int) -> void:
 		await _hold(4)
 		await _shot("d06_dog")
 		ex.hide_from_dog()
-	# 아이템 두 개쯤 줍기
-	for id in ex.item_ids().duplicate():
-		if run.carried.size() >= 2:
-			break
-		if id != "coin":
-			ex.debug_pick(id)
+		await _skip_dialog(ex)
+	for pass_i in 3:
+		for q in Quests.active(run.quests):
+			await _solve(ex, q, day)
+	for q in Quests.active(run.quests):
+		var k := str(q["goal"]["kind"])
+		var later: bool = k in ["care", "stay", "minigame", "choice"] or str(q["goal"].get("deliverTo", "")).begins_with("slot:")
+		_check(later, "%d일차 탐험에서 못 끝냄: %s" % [day, q["title"]])
 	await _hold(2)
+	await _shot("d%02d_explore_end" % day)
 	ex.finish()
 
 
-func _visit(ex: Node, pid: String) -> void:
-	ex.go_to(pid)
-	await _until(func() -> bool: return ex.place_id == pid and not ex.busy, 900)
+## 의뢰 하나를 사람처럼 해결.
+func _solve(ex: Node, q: Dictionary, day: int) -> void:
+	var g: Dictionary = q["goal"]
+	var kind := str(g["kind"])
+	var item := str(g.get("item", ""))
+	var dest := str(g.get("deliverTo", ""))
+	match kind:
+		"fetch", "find":
+			var need := Quests.need(q)
+			for i in need + 2:
+				if run.carried.count(item) >= need or q["state"]["done"]:
+					break
+				var key: String = ex.where_is(item)
+				if key == "":
+					break
+				var hidden: bool = ex.spots[key].any(func(it: Dictionary) -> bool: return it["id"] == item and it.get("sniff", false))
+				await _go(ex, key.get_slice(".", 0))
+				if hidden:
+					var r0: String = await ex.search(key.get_slice(".", 1))
+					_check(r0 == "smell", "킁킁 전엔 못 찾아야 함: %s" % r0)
+					await _shot("d%02d_smell" % day)
+					ex.sniff_now()
+					await _hold(3)
+					await _shot("d%02d_sniff" % day)
+				var r: String = await ex.search(key.get_slice(".", 1))
+				await _skip_dialog(ex)
+				if r == "full":
+					break
+		"deliver":
+			if g.has("giveFrom") and not q["state"]["given"]:
+				await _talk(ex, str(g["giveFrom"]), q)
+				if day == 5:
+					await _shot("d05_kongi")
+	if q["state"]["done"]:
+		return
+	match kind:
+		"talk", "lure":
+			await _talk(ex, str(g["npc"]), q)
+		"visit":
+			await _go(ex, str(g["place"]), true)
+		"sneak":
+			await _go(ex, str(g["place"]), true, day == 11)
+	if dest.begins_with("place:") and run.carried.has(item):
+		await _go(ex, dest.trim_prefix("place:"), true)
+	elif dest.begins_with("npc:") and run.carried.count(item) >= Quests.need(q):
+		await _talk(ex, dest.trim_prefix("npc:"), q)
+		if day == 4:
+			await _shot("d04_granny")
+
+
+func _npc_place(npc: String) -> String:
+	for q in Quests.active(run.quests):
+		for n in q.get("npcs", []):
+			if n["id"] == npc:
+				return str(n["place"])
+	return ""
+
+
+func _talk(ex: Node, npc: String, q: Dictionary) -> void:
+	var pl := _npc_place(npc)
+	_check(pl != "", "NPC 위치 모름: %s (%s)" % [npc, q["title"]])
+	if pl == "":
+		return
+	await _go(ex, pl)
+	if ex.npc_id != npc:
+		ex.npc_id = npc
+	await _hold(2)
+	if npc == "cheese_boss" or npc == "kongi":
+		# 진짜 터치: NPC 그림 가운데
+		var r: Rect2 = ex._place.npc_rect
+		await _touch(ex._place.global_position + r.get_center() * 2.0)
+	else:
+		ex.talk_npc()
+	await _hold(2)
+	await _shot("talk_%s_d%02d" % [npc, run.day])
+	await _skip_dialog(ex)
+
+
+## 장소로 이동 (이미 거기면 다시 들어감 → 도착 판정). 개가 나오면 숨기.
+func _go(ex: Node, pid: String, reenter := false, shoot_dog := false) -> void:
+	await _skip_dialog(ex)
+	if ex.place_id == pid:
+		if not reenter:
+			return
+		ex.enter_place(pid)
+	else:
+		ex.go_to(pid)
+	await _until(func() -> bool: return ex.place_id == pid and not ex.busy, 600)
+	_check(ex.place_id == pid, "이동 실패: %s → %s" % [ex.place_id, pid])
+	await _hold(2)
 	if ex._dog_t >= 0.0:
+		if shoot_dog:
+			await _shot("d%02d_sneak_dog" % run.day)
 		ex.hide_from_dog()
-	await _hold(3)
+		await _hold(1)
+	await _skip_dialog(ex)
+
+
+func _touch(pos: Vector2) -> void:
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.position = pos
+		e.global_position = pos
+		Input.parse_input_event(e)
+		await _hold(1)
 
 
 func _skip_dialog(ex: Node) -> void:
-	for i in 10:
+	for i in 20:
 		if ex._dialog_lines.is_empty():
 			return
 		ex.advance_dialog()
 		await _hold(1)
-
-
-func _interview() -> void:
-	var iv: Node = await _wait_scene("interview")
-	await _hold(3)
-	await _shot("d12_interview")
-	for q in 3:
-		await _until(func() -> bool: return iv.current_is_good(), 400)
-		_check(iv.meow(), "좋은 답에 냥 실패 (%d번)" % q)
-		await _hold(2)
-	_check(iv.done and iv.correct == 3, "면접 연습 3/3: %d" % iv.correct)
-	await _shot("d12_result")
-	iv._meow.pressed.emit()
 
 
 func _delivery() -> void:
@@ -220,6 +347,7 @@ func _delivery() -> void:
 			ex.go_to("company")
 		await get_tree().physics_frame
 	_check(ex.delivery_result == "success", "USB 배달 실패 (남은 시간 %s)" % ex.time_left)
+	_check(run.quests[0]["state"]["done"], "배달 의뢰 완료")
 	await _hold(3)
 	await _shot("d14_done")
 	ex._hud["result"].pressed.emit()
@@ -229,28 +357,46 @@ func _delivery() -> void:
 	_check(st.confirm(), "마지막 결산 저장 실패")
 
 
-func _evening() -> void:
+## 저녁: 슬롯 배달 의뢰 먼저, 나머지는 빈 슬롯에.
+func _evening(day: int) -> void:
 	var ev: Node = await _wait_scene("evening")
 	await _hold(2)
+	var free := ["pillow", "desk", "floor"]
+	for q in Quests.active(run.quests):
+		var dest := str(q["goal"].get("deliverTo", ""))
+		if not dest.begins_with("slot:"):
+			continue
+		for i in Quests.need(q):
+			var slot := dest.trim_prefix("slot:")
+			if slot == "any":
+				slot = free[0] if not free.is_empty() else ""
+			_check(ev.place(slot, str(q["goal"]["item"])), "%d일차 %s 슬롯 배치 실패 (%s)" % [day, slot, q["title"]])
+			free.erase(slot)
 	for it in run.carried.duplicate():
-		if ev.place("pillow", it):
+		if free.is_empty():
 			break
+		if ev.place(free[0], it):
+			free.pop_front()
 	ev.come_home()
 	await _hold(2)
+	if day in [1, 10]:
+		await _shot("d%02d_evening" % day)
 	ev.to_night()
 
 
 func _night(day: int) -> void:
 	var nt: Node = await _wait_scene("night")
 	await _hold(2)
-	if day == 10:
-		_check(run.action_available("stay_by"), "10일차 곁에 있기")
-		_check(not nt.do_action("stay_by").is_empty(), "곁에 있기 실패")
-		await _shot("d10_night")
-	if day == 13:
-		var r: Dictionary = nt.do_action("purring")
-		var want: float = 2.0 * run.peffect("emotionCareMul", 1.0) * run.peffect("cuteActionMul", 1.0)
-		_check(is_equal_approx(float(r.get("mult", 0)), want), "13일차 골골송 2배: %s (기대 배율 %s)" % [r, want])
+	for q in Quests.active(run.quests):
+		var g: Dictionary = q["goal"]
+		if str(g["kind"]) in ["care", "stay"]:
+			for i in Quests.need(q):
+				var r: Dictionary = nt.do_action(str(g["action"]))
+				_check(not r.is_empty(), "%d일차 밤 %s 실패" % [day, g["action"]])
+				if day == 13 and g["action"] == "purring":
+					var want: float = 2.0 * run.peffect("emotionCareMul", 1.0) * run.peffect("cuteActionMul", 1.0)
+					_check(is_equal_approx(float(r.get("mult", 0)), want), "13일차 골골송 2배: %s" % [r])
+			await _shot("d%02d_night" % day)
 	for id in ["greet", "kneading"]:
 		if run.ap_left() > 0 and run.action_available(id):
 			nt.do_action(id)
@@ -262,8 +408,10 @@ func _night(day: int) -> void:
 func _settle(day: int) -> void:
 	var st: Node = await _wait_scene("settlement")
 	await _hold(2)
-	if day == 8 and run.repeat_day:
-		await _shot("d08_retry")
+	for q in run.quests:
+		_check(q["state"]["done"], "%d일차 의뢰 못 끝냄: %s" % [day, q["title"]])
+	if day in [2, 4, 7]:
+		await _shot("d%02d_settlement" % day)
 	_check(st.confirm(), "%d일차 결산 저장 실패" % day)
 	await _wait_scene("home")
 

@@ -70,5 +70,8 @@
         }
       ]
     }
-  ]
+  ],
+  "discount": 0.8,
+  "discountFlag": "shop_discount",
+  "openFlag": "shop_open"
 }

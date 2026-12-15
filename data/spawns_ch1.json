@@ -1,5 +1,5 @@
 {
-  "note": "spawn 번호는 data/maps/ch1_alley.json 의 spawns 순번(0부터).",
+  "note": "고정 스폰은 의뢰(data/quests)가 깔고, 여기는 랜덤만. flagged: 플래그가 있으면 매일 고정 스폰.",
   "count": [
     6,
     8
@@ -35,31 +35,19 @@
       "weight": 1
     }
   ],
-  "fixed": {
-    "1": [
-      {
-        "item": "fish",
-        "spot": "fishshop.fish"
-      }
-    ],
-    "2": [
-      {
-        "item": "flyer_job",
-        "spot": "board.board"
-      }
-    ],
-    "3": [
-      {
-        "item": "hairtie",
-        "spot": "store.table"
-      }
-    ]
-  },
+  "fixed": {},
   "rain": {
     "count": [
       5,
       6
     ],
     "note": "비 오는 날 개수 (바깥 장소 빼고)"
-  }
+  },
+  "flagged": [
+    {
+      "flag": "daily_fish",
+      "item": "fish",
+      "spot": "fishshop.fish"
+    }
+  ]
 }

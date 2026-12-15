@@ -9,6 +9,7 @@ extends RefCounted
 const Stats := preload("res://scripts/core/stats.gd")
 const Options := preload("res://scripts/core/options.gd")
 const Story := preload("res://scripts/core/story.gd")
+const Quests := preload("res://scripts/core/quests.gd")
 
 var data: Dictionary
 var rng: RandomNumberGenerator
@@ -39,8 +40,13 @@ var collected_cats: Array = []
 var check_result := ""  ## "pass" | "fail" | "" (서류 발표 같은 아침 판정)
 var repeat_day := false  ## true 면 다음 날로 안 넘어감 (재도전)
 var choice_made := ""
-var request_state := ""  ## "" 없음 | "none" 아직 | "active" 받음 | "done" 완료
 var minigame_result: Dictionary = {}
+
+## ---- 퀘스트 (§11) ----
+var quests: Array = []  ## 오늘의 의뢰 인스턴스 (Quests.instance)
+var rep: Dictionary = {}  ## NPC 호감도
+var quest_news: Array = []  ## 방금 끝난 의뢰 (화면이 꺼내서 보여 줌)
+var _explore_started := false
 
 
 func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator) -> void:
@@ -56,8 +62,10 @@ func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator)
 	day_def = Story.day_def(data.get("story", {}), day)
 	flags = save.get("flags", {}).duplicate(true)
 	collected_cats = save.get("collection", {}).get("cats", []).duplicate()
-	if day_def.has("request"):
-		request_state = "none"
+	rep = save.get("npcRep", {}).duplicate(true)
+	var qs: Dictionary = save.get("quests", {})
+	quests = Quests.todays(qs.get("active", []), data.get("quests", {}), quest_ctx(), cfg("quests", {}), qs.get("cooldown", {}),
+		Story.last_day(data.get("story", {})), rng, open_places())
 
 
 # ---- 공통 ----
@@ -111,7 +119,11 @@ func begin_morning() -> Dictionary:
 	var pending: Dictionary = save.get("pending", {})
 	morning_deltas = _apply(pending)
 	save["pending"] = {}
-	Stats.add_into(morning_deltas, _apply(day_def.get("morningEffects", {})))
+	var me: Dictionary = day_def.get("morningEffects", {})
+	var alt: Dictionary = day_def.get("morningEffectsIf", {})
+	if not alt.is_empty() and flags.get(str(alt.get("flag", "")), false):
+		me = alt.get("effects", {})
+	Stats.add_into(morning_deltas, _apply(me))
 	var check: Dictionary = day_def.get("check", {})
 	if not check.is_empty():
 		var ok := int(stats.get(str(check["stat"]), 0)) >= int(check["min"])
@@ -136,7 +148,122 @@ func daytime() -> String:
 
 
 func weather() -> String:
-	return str(day_def.get("weather", ""))
+	return str(day_def.get("weather", "sunny"))
+
+
+## 퀘스트 조건 판정에 쓰는 오늘 상황.
+func quest_ctx() -> Dictionary:
+	var strays := []
+	for n in data.get("npcs", []):
+		if n.get("stray", false):
+			strays.append(n)
+	return {"chapter": int(save.get("progress", {}).get("chapter", 1)), "day": day, "weather": weather(), "flags": flags,
+		"stats": stats, "collected": collected_cats, "weekday": Quests.weekday(day, str(cfg("quests.weekStart", "mon"))), "strays": strays,
+		"mouth": mouth_slots()}
+
+
+## 오늘 갈 수 있는 장소 (집·배달 전용·비에 닫힌 곳 빼고). NPC place:any 용.
+func open_places() -> Array:
+	var out := []
+	var m: Dictionary = data.get("map", {})
+	for p in m.get("places", []):
+		if p.get("deliveryOnly", false) or p["id"] == str(m.get("home", "home")):
+			continue
+		if weather() == "rain" and p.get("outdoor", false):
+			continue
+		out.append(str(p["id"]))
+	return out
+
+
+func npc_def(id: String) -> Dictionary:
+	return Options.find(data.get("npcs", []), id)
+
+
+## 이벤트를 퀘스트에 전달하고 끝난 의뢰의 보상을 줌.
+func quest_event(ev: Dictionary) -> Dictionary:
+	var res := Quests.on_event(quests, ev, carried, mouth_slots())
+	for q in res["completed"]:
+		_quest_reward(q)
+		quest_news.append(q)
+	return res
+
+
+## 보상: 스탯·코인(냥이 의뢰는 성격 보정)·플래그·호감도·도감.
+func _quest_reward(q: Dictionary) -> void:
+	var r: Dictionary = q.get("reward", {})
+	var d := {}
+	for k in r:
+		if stats.has(k) or k in cfg("stats.order", []) or k == "bond":
+			d[k] = int(r[k])
+	var gained := {"deltas": _apply(d), "coins": 0}
+	if r.has("coins"):
+		var mul := peffect("requestRewardMul", 1.0) if q.get("type", "") == "npc" else 1.0
+		gained["coins"] = roundi(int(r["coins"]) * mul)
+		coins_earned += int(gained["coins"])
+	for f in r.get("flags", []):
+		flags[str(f)] = true
+	var rep_max := int(cfg("quests.repMax", 5))
+	for n in r.get("rep", {}):
+		rep[n] = mini(rep_max, int(rep.get(n, 0)) + int(r["rep"][n]))
+	if r.has("collect") and not collected_cats.has(str(r["collect"])):
+		collected_cats.append(str(r["collect"]))
+	q["gained"] = gained
+
+
+## 화면이 보여 줄 새로 끝난 의뢰를 꺼냄.
+func pop_quest_news() -> Array:
+	var out := quest_news.duplicate()
+	quest_news.clear()
+	return out
+
+
+## 아직 안 한 미니게임 (아침 뒤에 할 것). 없으면 "".
+func next_minigame() -> String:
+	var l := Quests.pending_minigames(quests)
+	return str(l[0]) if not l.is_empty() else ""
+
+
+## 탐험 시작: 의뢰 물건을 입에 물고 나감 (한 번만).
+func begin_explore() -> void:
+	if _explore_started:
+		return
+	_explore_started = true
+	for it in Quests.start_items(quests):
+		if can_carry():
+			carried.append(it)
+
+
+## 장소 도착 (개를 피했으면 safe).
+func arrive(place: String, safe: bool) -> Dictionary:
+	return quest_event({"type": "arrive", "place": place, "safe": safe})
+
+
+## NPC 에게 말 걸기. 반환 {lines, completed, gave, full}
+func talk(npc: String) -> Dictionary:
+	var res := quest_event({"type": "talk", "npc": npc})
+	var lines: Array = []
+	for q in res["completed"]:
+		lines.append_array(q.get("lines", {}).get("done", []))
+	for g in res["gave"]:
+		lines.append_array(g["quest"].get("lines", {}).get("give", []))
+	if lines.is_empty() and not res["full"]:
+		for q in Quests.active(quests):
+			if q.get("giver", "") == npc or q.get("goal", {}).get("npc", "") == npc:
+				lines.append_array(q.get("lines", {}).get("talk", []))
+				break
+		if lines.is_empty():
+			for l in npc_def(npc).get("chat", []):
+				lines.append({"who": "npc", "npc": npc, "text": l})
+	res["lines"] = lines
+	return res
+
+
+## 결산용 의뢰 결과 [{title, type, done}]
+func quest_report() -> Array:
+	var out := []
+	for q in quests:
+		out.append({"title": str(q.get("title", "")), "type": str(q.get("type", "")), "done": bool(q["state"]["done"]), "q": q})
+	return out
 
 
 ## 선택 이벤트 (예: 9일차 친구 방문). 반환 {deltas, line}
@@ -148,7 +275,9 @@ func choose(option_id: String) -> Dictionary:
 			choice_made = option_id
 			if o.has("flag"):
 				flags[str(o["flag"])] = true
-			return {"deltas": _apply(o.get("effects", {})), "line": str(o.get("line", ""))}
+			var deltas := _apply(o.get("effects", {}))
+			quest_event({"type": "choice", "id": option_id})
+			return {"deltas": deltas, "line": str(o.get("line", ""))}
 	return {}
 
 
@@ -182,7 +311,7 @@ func can_carry() -> bool:
 
 
 ## 아이템에 닿았을 때. 반환 "coin" | "carried" | "full" | "unknown".
-func pick(id: String) -> String:
+func pick(id: String, place: String = "") -> String:
 	var def := item_def(id)
 	if def.is_empty():
 		return "unknown"
@@ -196,29 +325,8 @@ func pick(id: String) -> String:
 		flags[str(def["flagOnPick"])] = true
 	if def.get("treasure", false) and not treasures.has(id):
 		treasures.append(id)
+	quest_event({"type": "pick", "item": id, "place": place})
 	return "carried"
-
-
-## 동네 냥이 의뢰 (§6-2). 말 걸기 → 처음엔 의뢰 받음("ask"), 의뢰 물건을 물고 있으면 완료("done").
-## 완료 시 코인 보상 (성격 보정). 물건은 그대로 입에 남음 (집사에게 가져가라는 의뢰).
-func talk_npc() -> String:
-	var req: Dictionary = day_def.get("request", {})
-	if req.is_empty() or request_state == "done":
-		return ""
-	if carried.has(str(req["item"])):
-		request_state = "done"
-		coins_earned += request_reward()
-		if req.has("flag"):
-			flags[str(req["flag"])] = true
-		if req.has("collect") and not collected_cats.has(req["collect"]):
-			collected_cats.append(req["collect"])
-		return "done"
-	request_state = "active"
-	return "ask"
-
-
-func request_reward() -> int:
-	return roundi(int(day_def.get("request", {}).get("reward", 0)) * peffect("requestRewardMul", 1.0))
 
 
 ## 개와 닿았을 때 들켰는지 (§6-2, 새침 -50%).
@@ -275,6 +383,7 @@ func resolve_evening() -> Array:
 		if not placed.has(sid):
 			continue
 		var item: String = placed[sid]
+		quest_event({"type": "slot", "slot": sid, "item": item})
 		var r := {"slot": sid, "item": item, "found": false, "success": false, "deltas": {}, "repeat": false}
 		if rng.randf() < float(slot.get("findChance", 1.0)):
 			r["found"] = true
@@ -284,9 +393,16 @@ func resolve_evening() -> Array:
 			inventory.append(item)
 		evening_results.append(r)
 	placed.clear()
-	inventory.append_array(carried)
-	carried.clear()
+	_stash_carried()
 	return evening_results
+
+
+## 입에 남은 물건 → 보물 상자. 의뢰 전용 물건(콩이·우산 등)은 버림.
+func _stash_carried() -> void:
+	for id in carried:
+		if not item_def(id).get("questOnly", false):
+			inventory.append(id)
+	carried.clear()
 
 
 ## 아이템 효과 적용. 효과가 없는 아이템(병뚜껑 등)은 보물 상자로 돌아감.
@@ -368,6 +484,7 @@ func do_action(id: String, item_id: String = "") -> Dictionary:
 			r.merge(_item_effect(item_id, false), true)
 			night_results.append(r)
 			return r
+	quest_event({"type": "care", "action": id, "success": r["success"]})
 	if r["success"]:
 		r["deltas"] = _apply(a.get("effects", {}), mult)
 		for k in a.get("nextDay", {}):
@@ -398,6 +515,16 @@ func apply_interview(correct: int, wrong: int, cfg: Dictionary) -> Dictionary:
 	for i in wrong:
 		Stats.add_into(d, cfg.get("perWrong", {}))
 	minigame_result = {"type": "interview", "correct": correct, "wrong": wrong, "deltas": _apply(d)}
+	minigame_result["success"] = correct >= int(cfg.get("successMin", 2))
+	quest_event({"type": "minigame", "id": "interview", "success": minigame_result["success"]})
+	return minigame_result
+
+
+## 타이밍 미니게임 (사냥 놀이·월요병 퇴치). hits 번 맞힘.
+func apply_timing(id: String, hits: int, cfg: Dictionary) -> Dictionary:
+	var ok := hits >= int(cfg.get("need", 1))
+	minigame_result = {"type": id, "hits": hits, "success": ok, "line": str(cfg.get("success" if ok else "fail", ""))}
+	quest_event({"type": "minigame", "id": id, "success": ok})
 	return minigame_result
 
 
@@ -407,6 +534,7 @@ func apply_delivery(success: bool, cfg: Dictionary) -> Dictionary:
 	if success:
 		flags[str(cfg.get("flag", "usb_delivered"))] = true
 	minigame_result = {"type": "delivery", "success": success, "deltas": _apply(branch.get("effects", {})), "line": str(branch.get("line", ""))}
+	quest_event({"type": "minigame", "id": "delivery", "success": success})
 	return minigame_result
 
 
@@ -443,8 +571,29 @@ func commit() -> Dictionary:
 	var s := save.duplicate(true)
 	s["stats"] = stats.duplicate(true)
 	s["coins"] = int(s.get("coins", 0)) + coins_earned
-	inventory.append_array(carried)
-	carried.clear()
+	_stash_carried()
+	var qend := Quests.end_of_day(quests, day, cfg("quests", {}))
+	for it in qend["lose_items"]:
+		while inventory.has(it):
+			inventory.erase(it)
+	if int(qend["mental"]) != 0:
+		next_day["mental"] = int(next_day.get("mental", 0)) + int(qend["mental"])
+	var qs: Dictionary = s.get("quests", {}).duplicate(true)
+	var done_ids: Array = qs.get("done", [])
+	for q in quests:
+		if q["state"]["done"] and not done_ids.has(q["id"]):
+			done_ids.append(q["id"])
+	var cooldown: Dictionary = qs.get("cooldown", {})
+	cooldown.merge(qend["cooldown"], true)
+	var failed_ids: Array = qs.get("failed", [])
+	for q in qend["failed"]:
+		if not q.get("type", "") == "main" or not q.get("onFail", {}).get("retry", false) or int(q.get("retries", 0)) >= int(cfg("quests.retryMax", 1)):
+			failed_ids.append(q["id"])
+	var log: Array = qs.get("log", [])
+	for q in quests:
+		log.append({"day": day, "id": q["id"], "title": str(q.get("title", "")), "type": str(q.get("type", "")), "done": bool(q["state"]["done"])})
+	s["quests"] = {"active": qend["carry"], "done": done_ids, "failed": failed_ids, "cooldown": cooldown, "log": log}
+	s["npcRep"] = rep.duplicate(true)
 	s["inventory"] = inventory.duplicate()
 	if not s.has("collection"):
 		s["collection"] = {}

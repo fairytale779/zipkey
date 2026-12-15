@@ -1,6 +1,8 @@
 ## 밤 케어 (§9): 행동력만큼 집사에게 케어 행동. 하단 시트 2열 버튼.
 extends "res://scripts/ui/screen_base.gd"
 
+const QuestUi := preload("res://scripts/ui/quest_ui.gd")
+
 const ItemArt := preload("res://scripts/art/item_art.gd")
 const Text := preload("res://scripts/core/text.gd")
 
@@ -139,6 +141,8 @@ func do_action(id: String, item_id: String = "") -> Dictionary:
 	if nd != "":
 		d = (d + " · " if d != "" else "") + "%s %s" % [GameState.t("phase.morning"), nd]
 	_bubble.text = line + ("\n(%s)" % d if d != "" else "")
+	for q in run.pop_quest_news():
+		_bubble.text += "\n" + QuestUi.news_line(q, deltas_text)
 	_refresh()
 	return r
 

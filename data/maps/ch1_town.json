@@ -1,5 +1,5 @@
 {
- "note": "챕터 1 동네 (낮 탐색, OPEN_QUESTIONS #28·#39). 좌표는 170x230 논리 픽셀(화면에 2배 = 340x460). places[].map: 동네 지도 위치. spots: 눌러서 뒤지는 곳 [x,y,w,h], reach: 필요한 점프력 단계. art: 배경 그림(340x604 PNG, cropY 만큼 위를 잘라서 씀)이 있으면 뒤질 곳은 그림 위의 투명한 터치 영역. 없으면 kind 로 코드가 그림. floorY: 고양이가 서는 높이. dog: 들어갈 때 큰 개 확률. outdoor: 비 오는 날 못 감. deliveryOnly: 14일차에만. town.haze/placeHaze: 배경 그림 위에 덮는 흰 안개 (길·핀·고양이가 잘 보이게). 이동은 누르면 바로, 걸린 시간만큼 남은 시간이 줄어듦.",
+ "note": "챕터 1 동네 (낮 탐색, OPEN_QUESTIONS #28·#39). 좌표는 170x230 논리 픽셀(화면에 2배 = 340x460). places[].map: 동네 지도 위치. spots: 눌러서 뒤지는 곳 [x,y,w,h], reach: 필요한 점프력 단계. art: 배경 그림(340x604 PNG, cropY 만큼 위를 잘라서 씀)이 있으면 뒤질 곳은 그림 위의 투명한 터치 영역. 없으면 kind 로 코드가 그림. floorY: 고양이가 서는 높이. dog: 들어갈 때 큰 개 확률. outdoor: 비 오는 날 못 감. deliveryOnly: 14일차에만. town.haze/placeHaze: 배경 그림 위에 덮는 흰 안개 (길·핀·고양이가 잘 보이게). 이동은 누르면 바로, 걸린 시간만큼 남은 시간이 줄어듦. rainDogBonus: 비 오면 개가 처마 밑에 모여 확률이 오름. safeFlag: 그 플래그가 있으면 개가 안 나옴 (11일차 복실이 따돌리기).",
  "size": [
   170,
   230
@@ -142,7 +142,8 @@
      ],
      "reach": 3
     }
-   ]
+   ],
+   "safeFlag": "alley_safe"
   },
   {
    "id": "board",
@@ -558,5 +559,6 @@
    12
   ]
  ],
- "placeHaze": 0.12
+ "placeHaze": 0.12,
+ "rainDogBonus": 0.15
 }
