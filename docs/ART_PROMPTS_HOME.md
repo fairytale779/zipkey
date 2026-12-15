@@ -5,45 +5,42 @@
 
 ---
 
-## ⑨ 집사 방 (홈·아침·저녁·밤 화면 배경)
+## ⑨ 빈 방 (홈·아침·저녁·밤 화면 배경)
+
+가구는 하나도 넣지 않는다. 침대·책상까지 전부 꾸미기 아이템(⑪)으로 따로 만들어서 게임이 그 위에 그린다.
 
 - 파일: `art/bg/src/room_day.webp`
 - 비율: **1:1 정사각형**
   - 방 화면은 가로 340, 세로 250~300 정도라서 위아래를 조금씩 잘라 쓴다.
 - 꼭 지킬 것:
-  - 가운데 바닥은 비워 둔다. 집사와 고양이가 여기 선다.
-  - 바닥 선은 그림 높이의 약 70% 지점.
-  - 침대 머리(베개)는 왼쪽, 책상은 오른쪽.
-  - 커튼·러그·화분·선반·벽 포스터는 넣지 않는다. 꾸미기 아이템이라 게임에서 위에 그린다.
+  - 바닥 선은 그림 높이의 약 70% 지점, 완전히 수평.
+  - 창문은 벽 가운데 위쪽.
+  - 가구는 하나도 없어야 한다. 벽·창문·바닥만 있다.
 
 ```
-Same pixel art style and palette as the neighborhood backgrounds. Square 1:1 pixel art game background: front-facing interior view of a tiny, cozy Korean studio apartment room (one-room 원룸) where a young job-seeker lives with a cat. 16-bit retro style, limited palette of about 32 colors, crisp hard pixel edges, no anti-aliasing, flat shading with simple highlights.
+Same pixel art style and palette as the neighborhood backgrounds. Square 1:1 pixel art game background: front-facing interior view of a completely EMPTY tiny Korean studio apartment room (one-room 원룸), ready to be furnished in a room decorating game. 16-bit retro style, limited palette of about 32 colors, crisp hard pixel edges, no anti-aliasing, flat shading with simple highlights.
 
 Composition (flat front view, like a stage):
-- Back wall fills the upper 70% of the image; wooden floor fills the bottom 30%. The floor line is perfectly horizontal.
-- Left side: a low single bed with a fluffy pillow at the far left and a soft pastel blanket, a small bedside stool.
-- Center of the back wall: one window with a simple frame showing a soft blue sky and a hint of neighborhood rooftops. No curtains.
-- Right side: a small wooden desk with a laptop, a mug and a desk lamp, a simple chair tucked in.
-- The center of the floor in front of the window must stay EMPTY and uncluttered: two characters will stand there.
-- Plain warm cream wall with a thin baseboard, slightly worn but clean and lived-in, a few tiny details (a power outlet, a phone charger cable, a small calendar-free corkboard with nothing pinned).
+- Back wall fills the upper 70% of the image; wooden floor fills the bottom 30%. The floor line is perfectly horizontal and runs across the whole width.
+- Center of the back wall, in the upper half: one window with a simple white frame showing a soft blue sky and a hint of neighborhood rooftops. No curtains.
+- Plain warm cream wall with a thin white baseboard, a small power outlet and a light switch. Wooden plank floor.
+- Absolutely no furniture and no objects: no bed, no desk, no chair, no shelves, no rug, no plants, no posters, no lamp.
 
-Mood: warm afternoon light coming in through the window, gentle soft shadows, cute and slightly humble, slice-of-life. No curtains, no rug, no plants, no shelves, no posters. No characters, no people, no animals. No readable text, letters or logos anywhere.
+Mood: warm afternoon light coming in through the window making a soft bright patch on the floor, cute and cozy even though empty. No characters, no people, no animals. No readable text, letters or logos anywhere.
 ```
 
-**밤 버전 (선택)**
+**저녁·밤 버전 (선택)**
 
-밤은 지금처럼 코드로 어둡게 칠할 수도 있다. 따로 만들면 더 예쁘다. 파일: `art/bg/src/room_night.webp`
-
-```
-Same room, same layout, same camera and same pixel art style. Change only the time to late night: dark navy sky with a small moon and a few stars in the window, the room lit only by the warm yellow desk lamp and the cool blue glow of the laptop screen, soft pools of light and deep cozy shadows. Keep every piece of furniture in exactly the same position. Center floor stays empty. No characters, no text.
-```
-
-**저녁 버전 (선택)**
-
-파일: `art/bg/src/room_eve.webp`
+저녁과 밤은 지금처럼 코드로 색을 칠해도 된다. 따로 만들면 창밖이 더 예쁘다.
+- 파일: `art/bg/src/room_eve.webp`, `room_night.webp`
+- 스탠드 불빛은 책상 아이템에 달린 것이라 밤 그림에는 넣지 않는다. 불빛은 게임이 그린다.
 
 ```
-Same room, same layout, same camera and same pixel art style. Change only the time to early evening: orange-pink sunset sky in the window, warm golden light stretching across the floor, slightly longer soft shadows. Keep every piece of furniture in exactly the same position. Center floor stays empty. No characters, no text.
+Same empty room, same layout, same camera and same pixel art style. Change only the time to early evening: orange-pink sunset sky in the window, warm golden light stretching across the floor. Still completely empty, no furniture. No characters, no text.
+```
+
+```
+Same empty room, same layout, same camera and same pixel art style. Change only the time to late night: dark navy sky with a small moon and a few stars in the window, the room dim and bluish, soft moonlight on the floor under the window. Still completely empty, no furniture, no lamp. No characters, no text.
 ```
 
 ---
@@ -77,9 +74,9 @@ Leave open ground in the foreground center for a cat character. Bright clear mor
 
 1. `tools/import_art.gd`로 크기를 맞춘다.
 2. 집사 방:
-   - 코드로 그리던 침대·책상·창문을 이 그림으로 바꾼다.
-   - 저녁 물건 놓는 자리(베개·책상·바닥)를 그림에 맞춘다.
-   - 커튼·러그·화분·선반·벽 장식·고양이 가구는 지금처럼 그림 위에 그린다.
+   - 빈 방 그림 위에 꾸미기 아이템 그림을 겹쳐 그린다.
+   - 침대·책상도 꾸미기 칸으로 추가한다. 자리는 고정(침대 왼쪽, 책상 오른쪽)이고 모양만 바뀐다.
+   - 저녁 물건 놓는 자리(베개·책상 위·바닥)는 놓인 침대·책상 그림에 맞춘다.
 3. 벽지·바닥 꾸미기는 그림 한 장으로는 색을 바꾸기 어렵다. 방법은 둘 중 하나:
    - (a) "방 테마"로 묶는다. 같은 구도로 벽지·바닥만 바꾼 그림을 3~4장 더 만든다.
    - (b) 그림 위에 색을 덧칠하는 쉬운 방식으로 한다.
@@ -93,9 +90,9 @@ Leave open ground in the foreground center for a cat character. Bright clear mor
 
 만드는 방법:
 
-- **종류별로 한 장(시트)씩** 만든다. 커튼 3개를 한 장에 나란히 두는 식이다.
+- **종류별로 한 장(시트)씩** 만든다. 침대 4개를 한 장에 나란히 두는 식이다.
   - 같은 장 안에서 크기와 화풍이 맞춰진다.
-  - 6장이면 끝난다.
+  - 침대·책상·커튼·벽 장식·선반·고양이 가구·러그·화분, 8장이면 끝난다.
 - 이미지 생성기는 투명 배경을 잘 못 만든다. 그래서 배경은 **단색 마젠타(#FF00FF)**로 한다.
   - 마젠타는 Claude가 `tools/import_art.gd`에서 지우고, 한 개씩 잘라서 `art/decor/<id>.png`로 저장한다.
 - 정면 시점, 바닥 그림자 없음, 아이템끼리 넉넉히 띄우기.
@@ -105,6 +102,16 @@ Leave open ground in the foreground center for a cat character. Bright clear mor
 
 ```
 Same pixel art style and palette as the room background. Pixel art sprite sheet of separate furniture/decor items for a cozy room decorating game, flat front view, 16-bit retro style, crisp hard pixel edges, no anti-aliasing, dark ink outline around every item. Items arranged in one horizontal row with wide empty space between them, all at the same scale as each other. Solid flat magenta background (#FF00FF) everywhere behind the items, no floor, no cast shadows, no text, no characters, no animals.
+```
+
+**침대** (`decor_bed.webp`). 방 왼쪽에 놓인다. 베개가 왼쪽 끝에 오게 그린다. 아래 선을 맞춘다.
+```
+Items, left to right, all standing on the same baseline, each about the same width: 1) a simple low wooden single bed with a white pillow on the left end and a light blue blanket, 2) a cozy bed with a mint quilted blanket and a pastel pink pillow, 3) a white princess-style bed with a frilly pink canopy-free headboard and a strawberry-pattern blanket, 4) a dark wood bed with a cat-ear shaped headboard and a yellow blanket with paw prints. In every bed the pillow is at the left end and the top of the blanket is flat so a small item can be placed on it.
+```
+
+**책상** (`decor_desk.webp`). 방 오른쪽에 놓인다. 책상 위가 평평하고 비어 있는 곳이 있어야 한다. 저녁에 물어 온 물건을 올려놓는 자리다. 아래 선을 맞춘다.
+```
+Items, left to right, all standing on the same baseline, each about the same width: 1) a small plain wooden desk with a gray laptop and a mug, 2) a white desk with a desk lamp, a small cactus and stacked books, 3) a mint desk with a retro computer monitor and pastel stationery, 4) a low wooden desk with a cushion chair and a cat-shaped lamp. The left half of every desktop is flat and empty so a small item can be placed on it. Draw the desk lamp turned off.
 ```
 
 **커튼** (`decor_window.webp`). 창문 양옆 커튼과 위 덮개(밸런스)를 한 세트로 그린다.
@@ -137,9 +144,9 @@ Items, left to right, seen from a low front angle so they look like flat wide ov
 Items, left to right, all standing on the same baseline in small terracotta pots: 1) a small round cactus with one pink flower, 2) a leafy monstera with three split leaves, 3) a tall sunflower with a big yellow bloom.
 ```
 
-**벽지·바닥** (⑨ 방 그림의 변형). 같은 대화창에서 ⑨를 만든 다음 이어서 만든다. 파일: `room_<테마>.webp`
+**벽지·바닥** (⑨ 빈 방 그림의 변형). 같은 대화창에서 ⑨를 만든 다음 이어서 만든다. 파일: `room_<테마>.webp`
 ```
-Same room, same layout, same camera and same pixel art style. Change only the wallpaper to <A> and the floor to <B>. Keep every piece of furniture in exactly the same position. Center floor stays empty. No characters, no text.
+Same room, same layout, same camera and same pixel art style. Change only the wallpaper to <A> and the floor to <B>. Keep the window in exactly the same position. Still completely empty, no furniture. No characters, no text.
 ```
 - `mint`: A = mint green wallpaper with small white polka dots / B = light mint vinyl floor
 - `pink`: A = strawberry-milk pink check wallpaper / B = fluffy pink carpet
