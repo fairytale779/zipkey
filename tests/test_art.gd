@@ -100,3 +100,15 @@ func test_place_weather_art() -> void:
 	assert_eq(PV.art_path("res://art/bg/town.png", "cloudy"), "res://art/bg/town.png")
 	assert_eq(PV.art_path("res://art/bg/alley.png", "sunny"), "res://art/bg/alley.png")
 	assert_eq(PV.art_path("", "rain"), "")
+	assert_eq(PV.art_path("res://art/bg/board.png", "snow"), "res://art/bg/board_snow.png")
+
+
+## weatherRects 는 그 장소의 뒤질 곳을 빠짐없이 담고, 그 날씨 그림이 실제로 있어야 함.
+func test_weather_rects_complete() -> void:
+	var PV := preload("res://scripts/explore/place_view.gd")
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/ch1_town.json"))
+	for p in map["places"]:
+		for w in p.get("weatherRects", {}):
+			assert_true(PV.art_path(p["art"]["file"], w) != p["art"]["file"], "날씨 그림 없음: %s %s" % [p["id"], w])
+			for s in p["spots"]:
+				assert_true(p["weatherRects"][w].has(s["id"]), "자리 빠짐: %s %s %s" % [p["id"], w, s["id"]])

@@ -344,19 +344,31 @@ func _drop_test(ex: Node) -> void:
 	await _wait_ms(500)
 	_check(run.carried.has("coupon"), "의뢰 목록 밑 물건 줍기: %s" % [run.carried])
 	# 뒷골목: 네 자리 다 반짝이를 눌러서 주워지는지
-	ex.enter_place("alley", false)
-	for s in Town.place(ex.map, "alley")["spots"]:
-		run.carried.assign([])
-		ex.spots["alley." + s["id"]] = [{"id": "coupon", "hidden": false}]
-	ex._refresh_glints()
-	await _hold(4)
-	await _shot("d03_alley")
-	for s in Town.place(ex.map, "alley")["spots"]:
-		run.carried.assign([])
+	# (비·눈 그림은 물건 위치가 달라서 날씨마다)
+	var real_weather: String = ex.weather
+	for w in ["sunny", "rain", "snow"]:
+		ex.weather = w
+		ex._fx.weather = w
+		ex.enter_place("alley", false)
+		for s in Town.place(ex.map, "alley")["spots"]:
+			ex.spots["alley." + s["id"]] = [{"id": "coupon", "hidden": false}]
+		ex._refresh_glints()
+		await _wait_ms(2500)
+		await _shot("d03_alley_" + w)
+		for s in Town.place(ex.map, "alley")["spots"]:
+			run.carried.assign([])
+			await _wait_ms(300)
+			await _touch(ex._place.global_position + ex._place.star_pos(s) * 2.0)
+			await _wait_ms(500)
+			_check(run.carried.has("coupon") and ex.spots["alley." + s["id"]].is_empty(), "뒷골목(%s) %s 줍기" % [w, s["id"]])
+	for pair in [["home", "rain"], ["store", "snow"], ["board", "heat"], ["fishshop", "snow"], ["rooftop", "snow"], ["store", "heat"], ["fishshop", "heat"]]:
+		ex.weather = pair[1]
+		ex._fx.weather = pair[1]
+		ex.enter_place(pair[0], false)
 		await _wait_ms(300)
-		await _touch(ex._place.global_position + ex._place.star_pos(s) * 2.0)
-		await _wait_ms(500)
-		_check(run.carried.has("coupon") and ex.spots["alley." + s["id"]].is_empty(), "뒷골목 %s 줍기" % s["id"])
+		await _shot("wx_%s_%s" % pair)
+	ex.weather = real_weather
+	ex._fx.weather = real_weather
 	ex.run.save["upgrades"]["jump"] = int(GameState.save["upgrades"]["jump"])
 	ex.spots = saved_spots
 	run.carried.assign(before)

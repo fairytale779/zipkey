@@ -38,8 +38,11 @@ func show_place(p: Dictionary, p_ground_y: float) -> void:
 	queue_redraw()
 
 
+## 날씨 그림의 물건 위치가 맑은 날과 다르면 장소의 weatherRects 를 씀.
 func spot_rect(spot: Dictionary) -> Rect2:
 	var r: Array = spot["rect"]
+	if has_weather_art():
+		r = place.get("weatherRects", {}).get(weather, {}).get(spot.get("id", ""), r)
 	return Rect2(r[0], r[1], r[2], r[3])
 
 

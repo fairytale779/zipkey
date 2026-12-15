@@ -1,4 +1,4 @@
-## 장소 그림 위 날씨 효과 (장소 그림은 맑은 날 것만 있어서 덧그림). weather: rain | snow | heat | 그 밖은 없음.
+## 장소 그림 위 날씨 효과 (날씨 그림이 없는 장소는 색까지 덧그림). weather: rain | snow | heat | 그 밖은 없음.
 extends Control
 
 var weather := "":
@@ -15,6 +15,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true  # 햇빛·빗줄기가 그림 밖으로 안 번지게
 
 
 func _process(delta: float) -> void:
