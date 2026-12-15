@@ -96,8 +96,11 @@ func _play_day(day: int, force_weather := "") -> void:
 	if run.daytime() == "delivery":
 		await _delivery()
 		return
-	await _explore(day)
-	await _evening(day)
+	if run.daytime() == "home":
+		await _wait_scene("night")  # 탐험·저녁 없이 바로 밤
+	else:
+		await _explore(day)
+		await _evening(day)
 	await _night(day)
 	await _settle(day)
 
@@ -107,6 +110,8 @@ func _daily_mode() -> void:
 	GameState.date_override = "2026-12-15"
 	var limit := int(GameState.get_config("daily.playsPerDay", 3))
 	var forced := ["snow", "heat", "rain"]
+	var events: Array = GameState.day_data["events"]
+	GameState.day_data["events"] = []
 	for i in limit:
 		var day := int(GameState.save["progress"]["day"])
 		await _play_day(day, forced[i % forced.size()])
@@ -123,6 +128,26 @@ func _daily_mode() -> void:
 	_check(sl.left_seconds() > 0, "남은 시간 표시")
 	GameState.date_override = "2026-12-16"
 	_check(GameState.can_play_today(), "다음 날은 다시 할 수 있음")
+	# 일상 이벤트 3종: 감기 → 대청소 → 주말 같이 놀기
+	for id in ["butler_cold", "cleaning_day", "weekend_play"]:
+		var day := int(GameState.save["progress"]["day"])
+		var e: Dictionary = events.filter(func(x: Dictionary) -> bool: return x["id"] == id)[0].duplicate(true)
+		if id != "weekend_play":  # 주말은 요일 조건 그대로 (20일차 = 토요일)
+			e["condition"] = {}
+		GameState.day_data["events"] = [e]
+		await _play_day(day)
+		_check(run.event.get("id", "") == id, "%d일차 이벤트 %s: %s" % [day, id, run.event.get("id", "")])
+		if id == "cleaning_day":
+			_check(run.found_treasure != "" and GameState.save["collection"]["treasures"].has(run.found_treasure), "대청소 보물")
+	GameState.day_data["events"] = events
+	var diary: Array = GameState.save.get("diary", [])
+	_check(diary.size() >= 20, "일기가 날마다 쌓임: %d" % diary.size())
+	var nb: Node = await _goto("notebook")
+	for t in ["quests", "diary", "treasure", "town"]:
+		nb._chips[t].pressed.emit()
+		await _hold(3)
+		_check(nb.tab == t and nb._list.get_child_count() > 0, "수첩 탭 %s" % t)
+		await _shot("notebook_" + t)
 	GameState.date_override = ""
 
 
@@ -159,7 +184,7 @@ func _find_text(n: Node, text: String) -> bool:
 
 func _morning(day: int) -> void:
 	var m: Node = await _wait_scene("morning")
-	if day in [1, 8, 11, 15]:
+	if day in [1, 8, 11, 15] or day >= 18:
 		await _shot("d%02d_morning" % day)
 	if day == 11:
 		_check(int(run.morning_deltas.get("mental", 0)) <= -10, "11일차 멘탈 하락: %s" % [run.morning_deltas])
@@ -178,7 +203,7 @@ func _morning(day: int) -> void:
 	if not is_instance_valid(m):
 		return
 	await _hold(3)
-	if day in [1, 2, 4, 8]:
+	if day in [1, 2, 4, 8] or day >= 18:
 		await _shot("d%02d_quests" % day)
 	m.advance()
 
@@ -249,7 +274,7 @@ func _explore(day: int) -> void:
 		ex.go_to("rooftop")
 		await _hold(2)
 		_check(ex.place_id == "home", "비 오는데 옥상으로 감")
-	if day > 14:
+	if day in [15, 16, 17]:
 		await _weather_check(ex, day)
 	if day == 6:
 		ex.dog_appears()
@@ -529,7 +554,8 @@ func _settle(day: int) -> void:
 	await _hold(2)
 	for q in run.quests:
 		_check(q["state"]["done"], "%d일차 의뢰 못 끝냄: %s" % [day, q["title"]])
-	if day in [2, 4, 7]:
+	_check(run.diary_line() != "", "%d일차 일기" % day)
+	if day in [2, 4, 7] or day >= 18:
 		await _shot("d%02d_settlement" % day)
 	_check(st.confirm(), "%d일차 결산 저장 실패" % day)
 	await _wait_scene("home")

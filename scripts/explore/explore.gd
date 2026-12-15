@@ -111,6 +111,9 @@ func _spawn_items() -> void:
 	if rain:
 		rules = rules.duplicate()
 		rules["count"] = rules.get("rain", {}).get("count", rules.get("count", [6, 8]))
+	# 이미 모은 보물은 또 안 나옴
+	rules = rules.duplicate()
+	rules["pool"] = rules.get("pool", []).filter(func(p: Dictionary) -> bool: return not (p.get("once", false) and run.treasures.has(str(p["item"]))))
 	for s in Spawns.roll(rules, ids.size(), run.day, run.rng, ids, bad, run.flags):
 		var key: String = ids[s["spawn"]]
 		if not spots.has(key):

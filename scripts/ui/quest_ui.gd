@@ -7,7 +7,7 @@ const Quests := preload("res://scripts/core/quests.gd")
 const CatArt := preload("res://scripts/art/cat_art.gd")
 const ButlerArt := preload("res://scripts/art/butler_art.gd")
 
-const TYPE_COLORS := {"main": "#ffd84d", "npc": "#9fe0c4", "board": "#f6c7a0", "wish": "#f5b8cf", "chain": "#b9c8f5", "rare": "#ffe9a8", "cat": "#f6c7a0", "daily": "#c9ecd9", "special": "#f5b8cf"}
+const TYPE_COLORS := {"main": "#ffd84d", "npc": "#9fe0c4", "board": "#f6c7a0", "wish": "#f5b8cf", "chain": "#b9c8f5", "rare": "#ffe9a8", "cat": "#f6c7a0", "daily": "#c9ecd9", "special": "#f5b8cf", "event": "#ffd84d"}
 
 
 static func type_name(q: Dictionary) -> String:

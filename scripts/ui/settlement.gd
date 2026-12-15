@@ -46,6 +46,13 @@ func _ready() -> void:
 		c.box.add_child(rl)
 	root_box.add_child(c.root)
 
+	var diary: String = run.diary_line()
+	if diary != "":
+		var dc := UiKit.card_box(3)
+		dc.box.add_child(UiKit.tag(GameState.fill(GameState.t("settlement.diary")), 10))
+		dc.box.add_child(UiKit.para("“" + GameState.fill(diary) + "”", 10))
+		root_box.add_child(dc.root)
+
 	var report: Array = run.quest_report()
 	if not report.is_empty():
 		var qc := UiKit.card_box(3)

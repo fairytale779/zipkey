@@ -76,9 +76,14 @@ func _build_lines() -> Array:
 	if not md.is_empty():
 		var shown := deltas_text(md)
 		if shown != "":
-			out.append({"who": "narrator", "text": GameState.t("morning.pending_fmt") % shown})
+			out.append({"who": "narrator", "text": GameState.t("morning.event_fmt" if GameState.day_run.event.has("effects") else "morning.pending_fmt") % shown})
 	out.append_array(day_def.get("morning", story.get("defaultMorning", [])))
 	out.append_array(GameState.day_run.check_lines())
+	var run: RefCounted = GameState.day_run
+	if run.found_treasure != "":
+		out.append({"who": "narrator", "text": GameState.t("morning.found_fmt") % str(run.item_def(run.found_treasure).get("name", ""))})
+	elif run.found_coins > 0:
+		out.append({"who": "narrator", "text": GameState.t("morning.found_coins_fmt") % run.found_coins})
 	for q in GameState.day_run.quests:
 		out.append_array(q.get("lines", {}).get("appear", []))
 	var choice: Dictionary = day_def.get("choice", {})
@@ -196,10 +201,10 @@ func show_cards() -> void:
 			var said := UiKit.para("%s: %s" % [who, GameState.fill(str(l["text"]))], 10)
 			list.add_child(said)
 	_cards.add_child(scroll)
-	var hint := UiKit.label(GameState.t("morning.quest_hint"), 10)
+	var hint := UiKit.label(GameState.t("morning.home_hint" if run.daytime() == "home" else "morning.quest_hint"), 10)
 	hint.add_theme_color_override("font_color", UiKit.MUTED)
 	_cards.add_child(hint)
-	var go := UiKit.primary_button(GameState.t("morning.go"), 12)
+	var go := UiKit.primary_button(GameState.t("morning.play" if run.daytime() == "home" else "morning.go"), 12)
 	go.custom_minimum_size = Vector2(0, 36)
 	go.pressed.connect(func() -> void: GameState.goto_daytime())
 	_cards.add_child(go)

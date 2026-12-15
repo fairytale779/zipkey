@@ -330,5 +330,125 @@
         "{butler}: 딸랑… 예쁜 방울이네. 네 보물 상자에 넣어 줄게."
       ]
     }
+  },
+  {
+    "id": "marble",
+    "name": "유리구슬",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 구슬 안에 하늘이 들어 있네. 돌려줄게."
+      ],
+      "fail": [
+        "{butler}: 구슬 안에 하늘이 들어 있네. 돌려줄게."
+      ]
+    }
+  },
+  {
+    "id": "button",
+    "name": "단추",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 어디서 떨어진 단추지? 네 보물이구나."
+      ],
+      "fail": [
+        "{butler}: 어디서 떨어진 단추지? 네 보물이구나."
+      ]
+    }
+  },
+  {
+    "id": "feather",
+    "name": "깃털",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 예쁜 깃털이네. 설마 잡은 건 아니지…?"
+      ],
+      "fail": [
+        "{butler}: 예쁜 깃털이네. 설마 잡은 건 아니지…?"
+      ]
+    }
+  },
+  {
+    "id": "acorn",
+    "name": "도토리",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 도토리? 다람쥐랑 친구라도 됐어?"
+      ],
+      "fail": [
+        "{butler}: 도토리? 다람쥐랑 친구라도 됐어?"
+      ]
+    }
+  },
+  {
+    "id": "old_coin",
+    "name": "옛날 동전",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 이거 엄청 오래된 동전인데! 잘 간직해."
+      ],
+      "fail": [
+        "{butler}: 이거 엄청 오래된 동전인데! 잘 간직해."
+      ]
+    }
+  },
+  {
+    "id": "toy_mouse",
+    "name": "태엽 쥐",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 태엽 쥐잖아. 네가 잡은 첫 쥐구나."
+      ],
+      "fail": [
+        "{butler}: 태엽 쥐잖아. 네가 잡은 첫 쥐구나."
+      ]
+    }
+  },
+  {
+    "id": "sea_glass",
+    "name": "바다 유리",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 여기 바다도 없는데… 신기하다."
+      ],
+      "fail": [
+        "{butler}: 여기 바다도 없는데… 신기하다."
+      ]
+    }
+  },
+  {
+    "id": "movie_ticket",
+    "name": "영화표",
+    "placeable": true,
+    "treasure": true,
+    "effects": {},
+    "lines": {
+      "success": [
+        "{butler}: 옛날 영화표네. 누군가의 추억이겠지."
+      ],
+      "fail": [
+        "{butler}: 옛날 영화표네. 누군가의 추억이겠지."
+      ]
+    }
   }
 ]

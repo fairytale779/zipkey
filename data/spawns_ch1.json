@@ -1,5 +1,5 @@
 {
-  "note": "고정 스폰은 의뢰(data/quests)가 깔고, 여기는 랜덤만. flagged: 플래그가 있으면 매일 고정 스폰.",
+  "note": "고정 스폰은 의뢰(data/quests)가 깔고, 여기는 랜덤만. flagged: 플래그가 있으면 매일 고정 스폰. once: 이미 모은 보물이면 안 나옴.",
   "count": [
     6,
     8
@@ -33,6 +33,46 @@
     {
       "item": "bug",
       "weight": 1
+    },
+    {
+      "item": "marble",
+      "weight": 0.4,
+      "once": true
+    },
+    {
+      "item": "button",
+      "weight": 0.4,
+      "once": true
+    },
+    {
+      "item": "feather",
+      "weight": 0.4,
+      "once": true
+    },
+    {
+      "item": "acorn",
+      "weight": 0.4,
+      "once": true
+    },
+    {
+      "item": "old_coin",
+      "weight": 0.4,
+      "once": true
+    },
+    {
+      "item": "toy_mouse",
+      "weight": 0.4,
+      "once": true
+    },
+    {
+      "item": "sea_glass",
+      "weight": 0.4,
+      "once": true
+    },
+    {
+      "item": "movie_ticket",
+      "weight": 0.4,
+      "once": true
     }
   ],
   "fixed": {},

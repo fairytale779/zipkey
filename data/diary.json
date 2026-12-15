@@ -1,0 +1,297 @@
+{
+  "note": "집사 일기 (§12). 매일 밤 한 줄. when 의 태그가 모두 있는 규칙 중 weight 로 뽑음. 태그: always, daily, event:<id>, weather:<날씨>, night:<행동>(성공한 것), nightNone, delivered/deliveryFailed(USB 배달), gift, item:<놓아 둔 물건>, questDone, questAll, quest:<의뢰 id>, mentalLow/Mid/High(밤 기준), mentalUp, mentalDown, bondUp, coins. recent: 최근 몇 줄과 안 겹치게. max: 저장할 최대 줄 수.",
+  "recent": 6,
+  "max": 100,
+  "rules": [
+    {
+      "when": [
+        "delivered"
+      ],
+      "weight": 80,
+      "lines": [
+        "면접장 창틀에 USB가 놓여 있었다. 그 옆에 발자국 네 개. 평생 못 잊을 거다."
+      ]
+    },
+    {
+      "when": [
+        "deliveryFailed"
+      ],
+      "weight": 80,
+      "lines": [
+        "USB 없이 면접을 봤다. 집에 오니 {cat} 녀석이 흙투성이였다. 혹시… 설마."
+      ]
+    },
+    {
+      "when": [
+        "event:weekend_play"
+      ],
+      "weight": 30,
+      "lines": [
+        "하루 종일 {cat} 녀석이랑 놀았다. 월요일이 안 왔으면 좋겠다.",
+        "주말의 절반은 장난감을 흔들다 끝났다. 팔이 아픈데 웃음이 난다.",
+        "아무 데도 안 간 주말. 그런데 하나도 안 심심했다."
+      ]
+    },
+    {
+      "when": [
+        "event:butler_cold",
+        "night:stay_by"
+      ],
+      "weight": 40,
+      "lines": [
+        "열이 났는데 {cat} 녀석이 밤새 옆에 붙어 있었다. 약보다 낫다.",
+        "콜록거릴 때마다 작은 발이 이마를 짚었다. 간호받는 기분."
+      ]
+    },
+    {
+      "when": [
+        "event:butler_cold"
+      ],
+      "weight": 15,
+      "lines": [
+        "감기에 걸렸다. 집에 누가 있다는 게 이렇게 든든한 거였나."
+      ]
+    },
+    {
+      "when": [
+        "event:cleaning_day"
+      ],
+      "weight": 25,
+      "lines": [
+        "대청소를 했다. 소파 밑은 고양이 박물관이었다.",
+        "청소기를 돌렸더니 {cat} 녀석이 냉장고 위로 피난 갔다."
+      ]
+    },
+    {
+      "when": [
+        "quest:pool_anniversary"
+      ],
+      "weight": 60,
+      "lines": [
+        "우리가 만난 날. 작은 선물이 내 앞에 놓여 있었다. 울 뻔했다."
+      ]
+    },
+    {
+      "when": [
+        "quest:pool_chicken"
+      ],
+      "weight": 20,
+      "lines": [
+        "치킨 한 조각이 사라졌다. 범인은 입을 핥고 있다."
+      ]
+    },
+    {
+      "when": [
+        "quest:pool_monday"
+      ],
+      "weight": 20,
+      "lines": [
+        "월요일 아침, 얼굴을 밟혀서 일어났다. 지각은 면했다."
+      ]
+    },
+    {
+      "when": [
+        "weather:rain"
+      ],
+      "weight": 5,
+      "lines": [
+        "비가 왔다. 젖은 발자국이 현관부터 이불까지 이어져 있다.",
+        "빗소리를 들으며 둘이 나란히 창밖을 봤다."
+      ]
+    },
+    {
+      "when": [
+        "weather:snow"
+      ],
+      "weight": 8,
+      "lines": [
+        "눈이 왔다. 마당에 작은 발자국이 한 줄 찍혀 있었다.",
+        "추운 날엔 고양이가 난로다. 털 날리는 난로."
+      ]
+    },
+    {
+      "when": [
+        "weather:heat"
+      ],
+      "weight": 8,
+      "lines": [
+        "너무 더웠다. 시원한 바닥은 이미 {cat} 녀석 차지였다."
+      ]
+    },
+    {
+      "when": [
+        "night:kneading"
+      ],
+      "weight": 5,
+      "lines": [
+        "배 위에서 꾹꾹이를 받았다. 하루치 피로가 반죽됐다.",
+        "꾹꾹. 오늘도 빵집이 열렸다."
+      ]
+    },
+    {
+      "when": [
+        "night:purring"
+      ],
+      "weight": 5,
+      "lines": [
+        "골골 소리를 들으며 잤다. 세상에서 제일 작은 엔진.",
+        "골골송 덕분에 걱정 하나를 까먹었다."
+      ]
+    },
+    {
+      "when": [
+        "night:greet"
+      ],
+      "weight": 5,
+      "lines": [
+        "문을 열자마자 마중 나와 있었다. 집에 오고 싶은 이유가 생겼다.",
+        "현관에 꼬리 하나가 물음표처럼 서 있었다."
+      ]
+    },
+    {
+      "when": [
+        "night:lap"
+      ],
+      "weight": 6,
+      "lines": [
+        "무릎을 점령당했다. 다리가 저린데 못 움직이겠다."
+      ]
+    },
+    {
+      "when": [
+        "night:keyboard"
+      ],
+      "weight": 7,
+      "lines": [
+        "키보드를 빼앗겼다. 메일에 'ㅁㄴㅇㄹㄹㄹ'라고 보낼 뻔했다."
+      ]
+    },
+    {
+      "when": [
+        "night:cheer"
+      ],
+      "weight": 6,
+      "lines": [
+        "책상 옆에서 냥냥 응원을 받았다. 조금 더 해 볼 힘이 났다."
+      ]
+    },
+    {
+      "when": [
+        "night:knock"
+      ],
+      "weight": 6,
+      "lines": [
+        "컵이 또 떨어졌다. 덕분에 방을 치웠다. 일부러 그런 걸까?"
+      ]
+    },
+    {
+      "when": [
+        "night:zoomies"
+      ],
+      "weight": 6,
+      "lines": [
+        "새벽에 우당탕 소리가 났다. 우리 집에 말이 사는 것 같다."
+      ]
+    },
+    {
+      "when": [
+        "gift"
+      ],
+      "weight": 9,
+      "lines": [
+        "머리맡에 선물이 놓여 있었다. 뭔지는 몰라도 고맙다.",
+        "오늘도 조공을 받았다. 나, 대접받는 집사다."
+      ]
+    },
+    {
+      "when": [
+        "item:fish"
+      ],
+      "weight": 7,
+      "lines": [
+        "집에 생선이 있었다. 장을 본 기억은 없다.",
+        "생선 반찬으로 밥을 먹었다. 출처는 묻지 않기로 했다."
+      ]
+    },
+    {
+      "when": [
+        "item:bug"
+      ],
+      "weight": 12,
+      "lines": [
+        "벌레를 선물받았다. 마음만 받고 싶었다."
+      ]
+    },
+    {
+      "when": [
+        "item:coupon"
+      ],
+      "weight": 7,
+      "lines": [
+        "할인 쿠폰이 집에 있었다. 우리 집 고양이는 살림꾼인가."
+      ]
+    },
+    {
+      "when": [
+        "item:flyer_job"
+      ],
+      "weight": 7,
+      "lines": [
+        "구인 전단지가 놓여 있었다. 이력서를 한 줄 더 썼다."
+      ]
+    },
+    {
+      "when": [
+        "questAll"
+      ],
+      "weight": 4,
+      "lines": [
+        "{cat} 녀석, 오늘따라 뿌듯한 얼굴이다. 밖에서 무슨 일이 있었을까.",
+        "털에 낙엽이 붙어 있다. 바쁜 하루였나 보다."
+      ]
+    },
+    {
+      "when": [
+        "mentalLow"
+      ],
+      "weight": 5,
+      "lines": [
+        "힘든 하루였다. 그래도 옆에 따뜻한 게 하나 있다.",
+        "아무 말도 하기 싫은 날. 말 안 해도 되는 친구가 있어 다행이다."
+      ]
+    },
+    {
+      "when": [
+        "mentalHigh"
+      ],
+      "weight": 4,
+      "lines": [
+        "요즘 좀 괜찮은 것 같다. 아니, 꽤 괜찮다.",
+        "웃는 날이 늘었다. 휴대폰 사진첩은 고양이로 가득하다."
+      ]
+    },
+    {
+      "when": [
+        "nightNone"
+      ],
+      "weight": 10,
+      "lines": [
+        "오늘은 {cat} 녀석이 일찍 잔다. 조용해서 조금 허전하다."
+      ]
+    },
+    {
+      "when": [
+        "always"
+      ],
+      "weight": 2,
+      "lines": [
+        "별일 없는 하루. 별일 없어서 좋은 하루.",
+        "자기 전에 코를 콕 눌러 줬다. 잘 자, {cat}.",
+        "내일도 잘 부탁해, {cat}.",
+        "창가 자리를 빼앗겼다. 햇볕이 잘 드는 걸 용케 안다.",
+        "밥그릇 앞에서 나를 빤히 보길래 간식을 줬다. 또 졌다.",
+        "양말 한 짝이 없어졌다. 누군지 알 것 같다."
+      ]
+    }
+  ]
+}

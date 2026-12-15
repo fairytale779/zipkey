@@ -83,7 +83,7 @@ func goto(scene: String) -> void:
 func goto_daytime() -> void:
 	var mg: String = day_run.next_minigame() if day_run != null else ""
 	if mg == "":
-		goto("explore")
+		goto("night" if day_run != null and day_run.daytime() == "home" else "explore")
 	elif mg == "interview":
 		goto("interview")
 	else:

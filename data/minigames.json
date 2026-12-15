@@ -138,7 +138,10 @@
     "hit": "냠!",
     "miss": "들켰다!",
     "success": "치킨 한 조각 성공!",
-    "fail": "{butler}: 야, 다 봤어! …푸하하."
+    "fail": "{butler}: 야, 다 봤어! …푸하하.",
+    "failEffects": {
+      "mental": 2
+    }
   },
   "bughunt": {
     "note": "콩이 사냥 교육 (§11-9 #18).",
@@ -153,5 +156,41 @@
     "miss": "놓쳤다…",
     "success": "콩이가 따라 하며 벌레를 잡았다!",
     "fail": "콩이가 고개를 갸웃한다."
+  },
+  "laser": {
+    "rounds": 5,
+    "need": 3,
+    "note": "주말 같이 놀기: 빨간 점.",
+    "title": "빨간 점을 잡아라",
+    "desc": "{butler}가 빨간 점을 요리조리 움직인다. 초록 칸에 왔을 때 덮치자!",
+    "button": "덮치기!",
+    "speed": 270,
+    "zone": 56,
+    "hit": "잡았… 어?",
+    "miss": "빨라!",
+    "success": "{butler}: 우와, 잡았다! 근데 발밑엔 아무것도 없네? 하하.",
+    "fail": "{butler}: 오늘도 빨간 점의 승리! 다음 주에 또 하자.",
+    "failEffects": {
+      "bond": 3,
+      "mental": 2
+    }
+  },
+  "boxhide": {
+    "rounds": 5,
+    "need": 3,
+    "note": "주말 같이 놀기: 상자 까꿍.",
+    "title": "상자 까꿍",
+    "desc": "{butler}가 {cat}를 찾는다. 가까이(초록 칸) 왔을 때 튀어나오자!",
+    "button": "까꿍!",
+    "speed": 220,
+    "zone": 54,
+    "hit": "으악!",
+    "miss": "너무 일러…",
+    "success": "{butler}: 깜짝이야! 심장 떨어지는 줄 알았네, 하하!",
+    "fail": "{butler}: 꼬리 다 보여~ 귀여우니까 모른 척해 줄게.",
+    "failEffects": {
+      "bond": 3,
+      "mental": 2
+    }
   }
 }

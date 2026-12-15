@@ -11,6 +11,8 @@ const Options := preload("res://scripts/core/options.gd")
 const Story := preload("res://scripts/core/story.gd")
 const Quests := preload("res://scripts/core/quests.gd")
 const Daily := preload("res://scripts/core/daily.gd")
+const Events := preload("res://scripts/core/events.gd")
+const Diary := preload("res://scripts/core/diary.gd")
 
 var data: Dictionary
 var rng: RandomNumberGenerator
@@ -52,6 +54,12 @@ var rep: Dictionary = {}  ## NPC 호감도
 var quest_news: Array = []  ## 방금 끝난 의뢰 (화면이 꺼내서 보여 줌)
 var _explore_started := false
 
+## ---- 일상 이벤트·일기 (§12) ----
+var event: Dictionary = {}  ## 오늘의 이벤트 (data/events.json). 없으면 {}
+var found_treasure := ""  ## 대청소에서 나온 보물
+var found_coins := 0
+var _diary := ""
+
 
 func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator) -> void:
 	save = p_save.duplicate(true)
@@ -71,13 +79,21 @@ func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator)
 	flags = save.get("flags", {}).duplicate(true)
 	collected_cats = save.get("collection", {}).get("cats", []).duplicate()
 	rep = save.get("npcRep", {}).duplicate(true)
+	if daily:
+		event = Events.pick(data.get("events", []), quest_ctx(), save.get("events", {}), rng)
+		if not event.is_empty():
+			day_def = Events.apply_to(day_def, event, data.get("daily", {}).get("weatherLines", {}).get(weather(), null), rng)
 	var qs: Dictionary = save.get("quests", {})
 	var qcfg: Dictionary = cfg("quests", {}).duplicate()
 	if daily:
+		qcfg["homeOnly"] = daytime() == "home"
 		qcfg["daily"] = true
 		qcfg["maxActive"] = Daily.quest_count(cfg("daily", {}), rng)
 	quests = Quests.todays(qs.get("active", []), data.get("quests", {}), quest_ctx(), qcfg, qs.get("cooldown", {}),
 		Story.last_day(data.get("story", {})), rng, open_places())
+	var eq: Array = event.get("quests", [])
+	if not eq.is_empty():
+		quests.push_front(Quests.instance(eq[rng.randi() % eq.size()], quest_ctx(), rng, open_places()))
 
 
 # ---- 공통 ----
@@ -136,6 +152,15 @@ func begin_morning() -> Dictionary:
 	if not alt.is_empty() and flags.get(str(alt.get("flag", "")), false):
 		me = alt.get("effects", {})
 	Stats.add_into(morning_deltas, _apply(me))
+	if event.get("find", "") == "treasure":
+		var missing := Events.missing_treasures(data["items"], treasures)
+		if missing.is_empty():
+			found_coins = int(event.get("findCoins", 0))
+			coins_earned += found_coins
+		else:
+			found_treasure = missing[rng.randi() % missing.size()]
+			treasures.append(found_treasure)
+			inventory.append(found_treasure)
 	var check: Dictionary = day_def.get("check", {})
 	if not check.is_empty():
 		var ok := int(stats.get(str(check["stat"]), 0)) >= int(check["min"])
@@ -488,7 +513,7 @@ func action_available(id: String) -> bool:
 	var a := action_def(id)
 	if a.is_empty() or ap_left() <= 0 or ended:
 		return false
-	if a.has("days") and not a["days"].has(day):
+	if a.has("days") and not a["days"].has(day) and not day_def.get("nightActions", []).has(id):
 		return false
 	if a.get("firstOnly", false) and not night_log.is_empty():
 		return false
@@ -565,7 +590,9 @@ func apply_interview(correct: int, wrong: int, cfg: Dictionary) -> Dictionary:
 ## 타이밍 미니게임 (사냥 놀이·월요병 퇴치). hits 번 맞힘.
 func apply_timing(id: String, hits: int, cfg: Dictionary) -> Dictionary:
 	var ok := hits >= int(cfg.get("need", 1))
-	minigame_result = {"type": id, "hits": hits, "success": ok, "line": str(cfg.get("success" if ok else "fail", ""))}
+	minigame_result = {"type": id, "hits": hits, "success": ok, "line": str(cfg.get("success" if ok else "fail", "")), "deltas": {}}
+	if not ok:
+		minigame_result["deltas"] = _apply(cfg.get("failEffects", {}))
 	quest_event({"type": "minigame", "id": id, "success": ok})
 	return minigame_result
 
@@ -602,10 +629,55 @@ func settlement() -> Dictionary:
 ## 친밀도 변화 → 한 줄 힌트 (숫자 대신).
 func bond_hint() -> String:
 	var b := int(settlement()["bond"])
+	if int(stats.get("bond", 0)) >= int(cfg("stats.max", 100)) and b >= 0:
+		b = 999  # 이미 꽉 차서 더 안 오르는 날도 좋은 날
 	for h in data["settlement"].get("bondHints", []):
 		if b >= int(h["min"]):
 			return str(h["text"])
 	return ""
+
+
+## 오늘 있었던 일 태그 (일기 고르기용, data/diary.json note 참고).
+func diary_tags() -> Array:
+	var t := ["always", "weather:" + weather(), "mental" + mental_band().capitalize()]
+	if daily:
+		t.append("daily")
+	if not event.is_empty():
+		t.append("event:" + str(event["id"]))
+	for r in night_results:
+		if str(r["id"]) == "gift":
+			t.append("gift")
+		elif r["success"]:
+			t.append("night:" + str(r["id"]))
+	if str(minigame_result.get("type", "")) == "delivery":
+		t.append("delivered" if minigame_result["success"] else "deliveryFailed")
+	elif night_log.is_empty():
+		t.append("nightNone")
+	for r in evening_results:
+		if r["found"] and r["success"]:
+			t.append("item:" + str(r["item"]))
+	for q in quests:
+		if q["state"]["done"]:
+			t.append("questDone")
+			t.append("quest:" + str(q["base"]))
+	if not quests.is_empty() and quests.all(func(q: Dictionary) -> bool: return q["state"]["done"]):
+		t.append("questAll")
+	var d: Dictionary = settlement()["deltas"]
+	if int(d.get("mental", 0)) != 0:
+		t.append("mentalUp" if int(d["mental"]) > 0 else "mentalDown")
+	if int(settlement()["bond"]) > 0:
+		t.append("bondUp")
+	if coins_earned > 0:
+		t.append("coins")
+	return t
+
+
+## 오늘 밤 집사 일기 한 줄 (한 번 정하면 그대로). {cat}·{butler} 는 화면에서 채움.
+func diary_line() -> String:
+	if _diary == "":
+		var dd: Dictionary = data.get("diary", {})
+		_diary = Diary.pick(dd.get("rules", []), diary_tags(), Diary.recent_lines(save.get("diary", []), int(dd.get("recent", 0))), rng)
+	return _diary
 
 
 ## 결산 확정: 다음 날로 넘긴 새 저장 데이터.
@@ -614,12 +686,24 @@ func commit() -> Dictionary:
 	if not s.has("progress"):
 		s["progress"] = {}
 	s["progress"]["lastWeather"] = weather()
+	var line := diary_line()
+	if line != "":
+		var diary: Array = s.get("diary", [])
+		diary.append({"day": day, "weather": weather(), "text": line})
+		s["diary"] = diary.slice(maxi(0, diary.size() - int(data.get("diary", {}).get("max", 100))))
+	if not event.is_empty():
+		var ev_cd: Dictionary = s.get("events", {})
+		ev_cd[str(event["id"])] = day + int(event.get("cooldownDays", 1))
+		s["events"] = ev_cd
 	if not decor_gained.is_empty():
 		if not s.has("home"):
 			s["home"] = {"owned": [], "placed": {}}
 		for d in decor_gained:
 			if not s["home"]["owned"].has(d):
 				s["home"]["owned"].append(d)
+	var tp := Events.treasure_progress(data["items"], treasures)
+	if int(tp["total"]) > 0 and int(tp["have"]) == int(tp["total"]):
+		titles_gained.append(str(cfg("daily.treasureTitle", "")))
 	if not titles_gained.is_empty():
 		if not s.has("collection"):
 			s["collection"] = {}

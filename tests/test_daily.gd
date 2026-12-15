@@ -5,7 +5,13 @@ const DayRun := preload("res://scripts/core/day_run.gd")
 const DayData := preload("res://scripts/core/day_data.gd")
 const SaveData := preload("res://scripts/core/save_data.gd")
 
-var data := DayData.load_all()
+var data := _no_events(DayData.load_all())
+
+
+## 이벤트(주말·감기 등)는 test_events.gd 에서 봄.
+func _no_events(d: Dictionary) -> Dictionary:
+	d["events"] = []
+	return d
 
 
 func _save(day: int) -> Dictionary:

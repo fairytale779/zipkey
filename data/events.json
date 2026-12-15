@@ -1,0 +1,194 @@
+{
+  "note": "일상 이벤트 (§12). 일상 모드에서 위에서부터 보고 하루에 하나. condition 은 의뢰와 같은 조건(+ weekdays 목록, chance). cooldownDays: 며칠 뒤부터 다시. morning: 아침 대사 세트 중 하나로 교체(weatherLine:false 면 날씨 대사 생략). daytime home: 탐험 대신 집에서 보냄(미니게임 → 밤). effects: 아침 효과. nightActions: 그날 밤만 열리는 행동. quests: 하나를 오늘 의뢰로. find treasure: 아직 없는 보물 하나, 다 모았으면 findCoins.",
+  "events": [
+    {
+      "id": "weekend_play",
+      "condition": {
+        "weekdays": [
+          "sat",
+          "sun"
+        ]
+      },
+      "daytime": "home",
+      "weatherLine": false,
+      "morning": [
+        [
+          {
+            "who": "butler",
+            "text": "주말이다아… {cat}, 오늘은 하루 종일 같이 있자!"
+          },
+          {
+            "who": "cat",
+            "text": "(오늘 동네 순찰은 쉰다냥)"
+          }
+        ],
+        [
+          {
+            "who": "narrator",
+            "text": "늦은 아침. {butler}가 이불 속에서 장난감을 흔든다."
+          },
+          {
+            "who": "cat",
+            "text": "(못 참겠다냥)"
+          }
+        ],
+        [
+          {
+            "who": "butler",
+            "text": "오늘은 아무 데도 안 나가! 우리 뭐 하고 놀까?"
+          },
+          {
+            "who": "cat",
+            "text": "(꼬리가 먼저 대답했다)"
+          }
+        ]
+      ],
+      "quests": [
+        {
+          "id": "event_play_hunt",
+          "type": "event",
+          "title": "주말엔 사냥 놀이",
+          "desc": "{butler}와 깃털 장난감으로 한판 놀자!",
+          "goal": {
+            "kind": "minigame",
+            "minigame": "hunt"
+          },
+          "reward": {
+            "bond": 6,
+            "mental": 4
+          },
+          "lines": {
+            "done": []
+          }
+        },
+        {
+          "id": "event_play_laser",
+          "type": "event",
+          "title": "빨간 점을 잡아라",
+          "desc": "{butler}가 빨간 점을 켰다. 오늘은 꼭 잡는다!",
+          "goal": {
+            "kind": "minigame",
+            "minigame": "laser"
+          },
+          "reward": {
+            "bond": 6,
+            "mental": 4
+          },
+          "lines": {
+            "done": []
+          }
+        },
+        {
+          "id": "event_play_boxhide",
+          "type": "event",
+          "title": "상자 까꿍",
+          "desc": "상자에 숨어 있다가 {butler}를 깜짝 놀래 주자.",
+          "goal": {
+            "kind": "minigame",
+            "minigame": "boxhide"
+          },
+          "reward": {
+            "bond": 6,
+            "mental": 4
+          },
+          "lines": {
+            "done": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "butler_cold",
+      "condition": {
+        "chance": 0.12
+      },
+      "cooldownDays": 10,
+      "effects": {
+        "mental": -3
+      },
+      "nightActions": [
+        "stay_by"
+      ],
+      "morning": [
+        [
+          {
+            "who": "butler",
+            "text": "콜록… 감기인가 봐. 오늘은 일찍 들어와서 누워야겠다."
+          },
+          {
+            "who": "cat",
+            "text": "(밤에 옆에 딱 붙어 있어야겠다)"
+          }
+        ],
+        [
+          {
+            "who": "narrator",
+            "text": "{butler}가 코를 훌쩍인다. 이마가 조금 뜨겁다."
+          },
+          {
+            "who": "cat",
+            "text": "(오늘 밤엔 내가 난로다냥)"
+          }
+        ]
+      ],
+      "quests": [
+        {
+          "id": "event_cold",
+          "type": "event",
+          "title": "집사 감기",
+          "desc": "{butler}가 감기에 걸렸다. 밤에 '곁에 있기'로 옆에 붙어 있자.",
+          "goal": {
+            "kind": "stay",
+            "action": "stay_by",
+            "count": 1
+          },
+          "reward": {
+            "mental": 5
+          },
+          "lines": {
+            "done": [
+              {
+                "who": "butler",
+                "text": "따뜻하다… 덕분에 금방 나을 것 같아."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cleaning_day",
+      "condition": {
+        "chance": 0.15
+      },
+      "cooldownDays": 7,
+      "effects": {
+        "life": 4
+      },
+      "find": "treasure",
+      "findCoins": 8,
+      "morning": [
+        [
+          {
+            "who": "narrator",
+            "text": "대청소의 날! {butler}가 아침부터 소파를 밀어낸다."
+          },
+          {
+            "who": "cat",
+            "text": "(앗, 거긴 내 비밀 창고인데)"
+          }
+        ],
+        [
+          {
+            "who": "butler",
+            "text": "오늘은 구석구석 청소하고 나간다! {cat}, 비켜 봐~"
+          },
+          {
+            "who": "cat",
+            "text": "(청소기는 적이다냥)"
+          }
+        ]
+      ]
+    }
+  ]
+}

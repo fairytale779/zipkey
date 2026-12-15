@@ -206,5 +206,21 @@
   "quest.type.rare": "✦ 희귀",
   "quest.type.cat": "냥 욕심",
   "quest.type.daily": "일상",
-  "quest.type.special": "기념일"
+  "quest.type.special": "기념일",
+  "quest.type.event": "오늘의 일",
+  "settlement.diary": "{butler}의 일기",
+  "notebook.tab.quests": "의뢰",
+  "notebook.tab.diary": "일기",
+  "notebook.tab.treasure": "보물",
+  "notebook.tab.town": "동네",
+  "notebook.diary": "{butler}의 일기장",
+  "notebook.treasure": "보물 상자",
+  "notebook.treasure_fmt": "%d / %d개 · 완성도 %d%%",
+  "notebook.treasure_hint": "동네를 뒤지다 보면 새 보물이 나와요. 대청소 날에도 찾을 수 있어요.",
+  "notebook.titles": "칭호",
+  "morning.found_fmt": "소파 밑에서 %s 발견! 보물 상자에 넣었다.",
+  "morning.found_coins_fmt": "소파 밑에서 동전 %d개를 발견했다!",
+  "morning.event_fmt": "오늘 아침 %s",
+  "morning.home_hint": "오늘은 탐험 대신 집에서 같이 놀아요",
+  "morning.play": "같이 놀자!"
 }

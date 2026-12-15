@@ -47,7 +47,7 @@ func _ready() -> void:
 	id = run.next_minigame()
 	cfg = GameState.day_data["minigames"].get(id, {})
 	if cfg.is_empty():
-		GameState.goto("explore")
+		GameState.goto_daytime()
 		return
 	add_day_bar("morning")
 	add_room("day", 200, 3)
@@ -128,6 +128,8 @@ func _finish() -> void:
 	var r: Dictionary = GameState.day_run.apply_timing(id, hits, cfg)
 	_count.text = GameState.t("hunt.result_fmt") % hits
 	var text := GameState.fill(str(r["line"]))
+	if deltas_text(r["deltas"]) != "":
+		text += "\n" + deltas_text(r["deltas"])
 	for q in GameState.day_run.pop_quest_news():
 		text += "\n" + preload("res://scripts/ui/quest_ui.gd").news_line(q, deltas_text)
 	_feedback.text = text

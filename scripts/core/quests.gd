@@ -13,6 +13,10 @@ static func weekday(day: int, week_start: String) -> String:
 	return WEEKDAYS[(start + day - 1) % 7]
 
 
+## 밖에 안 나가도 되는 목표
+const HOME_KINDS := ["minigame", "care", "stay"]
+
+
 ## ctx: {chapter, day, weather, flags, stats, collected, weekday, strays}
 static func cond_ok(cond: Dictionary, ctx: Dictionary) -> bool:
 	if cond.has("chapter") and int(cond["chapter"]) != int(ctx.get("chapter", 1)):
@@ -36,6 +40,8 @@ static func cond_ok(cond: Dictionary, ctx: Dictionary) -> bool:
 		if int(stats.get(k, 0)) < int(cond["statMin"][k]):
 			return false
 	if cond.has("weekday") and str(cond["weekday"]) != str(ctx.get("weekday", "")):
+		return false
+	if cond.has("weekdays") and not cond["weekdays"].has(str(ctx.get("weekday", ""))):
 		return false
 	if cond.get("uncollected", false) and uncollected_strays(ctx).is_empty():
 		return false
@@ -142,6 +148,9 @@ static func todays(carry: Array, defs: Dictionary, ctx: Dictionary, cfg: Diction
 			continue
 		var cond: Dictionary = d.get("condition", {})
 		if cond.get("once", false) and done.has(str(d["id"])):
+			continue
+		# 집에서 보내는 날(주말)엔 밖에 나가야 하는 의뢰를 안 뽑음
+		if cfg.get("homeOnly", false) and not str(d.get("goal", {}).get("kind", "")) in HOME_KINDS:
 			continue
 		if not cond_ok(cond, ctx):
 			continue

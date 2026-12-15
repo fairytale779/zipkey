@@ -73,7 +73,7 @@
     "rareHintChance": 0.5
   },
   "daily": {
-    "note": "일상 모드 (챕터 1 엔딩 뒤). playsPerDay: 현실 하루에 진행할 수 있는 게임 하루 수 (§3-1). questsMin~Max: 하루 랜덤 의뢰 수 (§12). weather: 날씨 가중치. seasons: 현실 달(month)에 따른 계절별 날씨 가중치 (§11-4 일상 모드는 현실 계절). 없으면 weather.",
+    "note": "일상 모드 (챕터 1 엔딩 뒤). playsPerDay: 현실 하루에 진행할 수 있는 게임 하루 수 (§3-1). questsMin~Max: 하루 랜덤 의뢰 수 (§12). weather: 날씨 가중치. seasons: 현실 달(month)에 따른 계절별 날씨 가중치 (§11-4 일상 모드는 현실 계절). 없으면 weather. treasureTitle: 보물을 다 모으면 받는 칭호.",
     "playsPerDay": 3,
     "questsMin": 1,
     "questsMax": 2,
@@ -131,6 +131,7 @@
           "cloudy": 2
         }
       }
-    }
+    },
+    "treasureTitle": "보물 수집가"
   }
 }

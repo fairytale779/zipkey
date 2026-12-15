@@ -1,8 +1,16 @@
-## 고양이 수첩 (§11-1): 의뢰 기록(발자국 도장), 재도전 중인 의뢰, 동네 호감도, 고양이 도감.
+## 고양이 수첩 (§11-1), 탭 4개: 의뢰 기록(발자국 도장) / 집사 일기 / 보물 상자 완성도·칭호 / 동네 호감도·고양이 도감.
 extends "res://scripts/ui/screen_base.gd"
 
 const ItemArt := preload("res://scripts/art/item_art.gd")
 const QuestUi := preload("res://scripts/ui/quest_ui.gd")
+const Events := preload("res://scripts/core/events.gd")
+const CatTitle := preload("res://scripts/core/cat_title.gd")
+const TABS := ["quests", "diary", "treasure", "town"]
+
+var tab := ""
+var _list: VBoxContainer
+var _scroll: ScrollContainer
+var _chips := {}
 
 
 func _ready() -> void:
@@ -12,6 +20,15 @@ func _ready() -> void:
 		GameState.goto("title")
 		return
 	add_header(GameState.t("notebook.header"))
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 4)
+	for id in TABS:
+		var b := UiKit.toggle(GameState.t("notebook.tab." + id))
+		b.custom_minimum_size = Vector2(0, 28)
+		b.pressed.connect(func() -> void: show_tab(id))
+		bar.add_child(b)
+		_chips[id] = b
+	root_box.add_child(bar)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -20,7 +37,35 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
 	root_box.add_child(scroll)
+	_list = list
+	_scroll = scroll
+	var back := UiKit.button(GameState.t("notebook.back"), 12)
+	back.custom_minimum_size = Vector2(0, 32)
+	back.pressed.connect(func() -> void: GameState.goto("home"))
+	root_box.add_child(back)
+	show_tab("quests")
 
+
+func show_tab(id: String) -> void:
+	tab = id
+	UiKit.sync_chips(_chips, id)
+	for c in _list.get_children():
+		_list.remove_child(c)
+		c.queue_free()
+	_scroll.scroll_vertical = 0
+	var s: Dictionary = GameState.save
+	match id:
+		"quests":
+			_build_quests(_list, s)
+		"diary":
+			_build_diary(_list, s)
+		"treasure":
+			_build_treasure(_list, s)
+		"town":
+			_build_town(_list, s)
+
+
+func _build_quests(list: VBoxContainer, s: Dictionary) -> void:
 	var qs: Dictionary = s.get("quests", {})
 	# 재도전 중
 	var active: Array = qs.get("active", [])
@@ -62,6 +107,71 @@ func _ready() -> void:
 		c.box.add_child(row)
 	list.add_child(c.root)
 
+
+## 집사 일기장 (최근 날부터).
+func _build_diary(list: VBoxContainer, s: Dictionary) -> void:
+	list.add_child(UiKit.tag(GameState.fill(GameState.t("notebook.diary")), 10))
+	var diary: Array = s.get("diary", [])
+	if diary.is_empty():
+		list.add_child(UiKit.label(GameState.t("notebook.empty"), 10))
+	for i in range(diary.size() - 1, -1, -1):
+		var e: Dictionary = diary[i]
+		var c := UiKit.card_box(2)
+		var d := UiKit.label("%s · %s" % [GameState.t("notebook.day_fmt") % int(e["day"]), GameState.t("weather." + str(e.get("weather", "sunny")))], 10, HORIZONTAL_ALIGNMENT_LEFT)
+		d.add_theme_color_override("font_color", UiKit.MUTED)
+		c.box.add_child(d)
+		c.box.add_child(UiKit.para(GameState.fill(str(e.get("text", ""))), 10))
+		list.add_child(c.root)
+
+
+## 보물 상자: 모은 보물과 완성도. 그 아래 칭호.
+func _build_treasure(list: VBoxContainer, s: Dictionary) -> void:
+	var owned: Array = s.get("collection", {}).get("treasures", [])
+	var items: Array = GameState.day_data["items"]
+	var p := Events.treasure_progress(items, owned)
+	list.add_child(UiKit.tag(GameState.t("notebook.treasure"), 10))
+	var pc := UiKit.card_box(4)
+	pc.box.add_child(UiKit.label(GameState.t("notebook.treasure_fmt") % [p["have"], p["total"], p["percent"]], 12))
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.value = p["percent"]
+	bar.custom_minimum_size = Vector2(0, 10)
+	bar.add_theme_stylebox_override("fill", UiTheme.box(UiTheme.YELLOW, UiTheme.INK, 0, 0, 0, 0))
+	pc.box.add_child(bar)
+	list.add_child(pc.root)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 10)
+	for i in items:
+		if not i.get("treasure", false):
+			continue
+		var got: bool = owned.has(i["id"])
+		var cell := VBoxContainer.new()
+		cell.custom_minimum_size = Vector2(76, 0)
+		var holder := CenterContainer.new()
+		holder.custom_minimum_size = Vector2(0, 44)
+		var img := UiKit.image_rect(ItemArt.render(str(i["id"])), 4)
+		if not got:
+			img.modulate = Color(0.1, 0.1, 0.12, 0.35)
+		holder.add_child(img)
+		cell.add_child(holder)
+		cell.add_child(UiKit.label(str(i["name"]) if got else "???", 10))
+		grid.add_child(cell)
+	list.add_child(grid)
+	var hint := UiKit.para(GameState.t("notebook.treasure_hint"), 10)
+	hint.add_theme_color_override("font_color", UiKit.MUTED)
+	list.add_child(hint)
+	var titles: Array = s.get("collection", {}).get("titles", [])
+	if not titles.is_empty():
+		list.add_child(UiKit.tag(GameState.t("notebook.titles"), 10))
+		var tc := UiKit.card_box(2)
+		for id in titles:
+			tc.box.add_child(UiKit.label(str(CatTitle.find_by_id(GameState.cat_titles, str(id)).get("name", id)), 10))
+		list.add_child(tc.root)
+
+
+func _build_town(list: VBoxContainer, s: Dictionary) -> void:
 	# 동네 호감도
 	list.add_child(UiKit.tag(GameState.t("notebook.rep"), 10))
 	var rc := UiKit.card_box(2)
@@ -101,11 +211,6 @@ func _ready() -> void:
 		cell.add_child(UiKit.label(str(n["name"]) if got else "???", 10))
 		grid.add_child(cell)
 	list.add_child(grid)
-
-	var back := UiKit.button(GameState.t("notebook.back"), 12)
-	back.custom_minimum_size = Vector2(0, 32)
-	back.pressed.connect(func() -> void: GameState.goto("home"))
-	root_box.add_child(back)
 
 
 func _rep_row(name: String, v: int, mx: int) -> Control:
