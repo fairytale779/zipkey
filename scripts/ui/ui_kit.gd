@@ -101,6 +101,17 @@ static func option_row(title: String, options: Array, on_pick: Callable, use_swa
 	return {"row": row, "chips": chips, "label": name_l}
 
 
+## 자물쇠 그림 (잠긴 항목 앞에).
+static func lock_icon() -> Texture2D:
+	var rows := ["..kkkkk..", ".kk...kk.", ".k.....k.", ".k.....k.", "kkkkkkkkk", "kyyyyyyyk", "kyyykyyyk", "kyyykyyyk", "kyyyyyyyk", "kkkkkkkkk"]
+	var img := Image.create_empty(9, 10, false, Image.FORMAT_RGBA8)
+	for y in rows.size():
+		for x in 9:
+			if rows[y][x] != ".":
+				img.set_pixel(x, y, UiTheme.INK if rows[y][x] == "k" else UiTheme.YELLOW)
+	return ImageTexture.create_from_image(img)
+
+
 ## 선택 상태 맞추기. selected는 값 하나 또는 배열.
 static func sync_chips(chips: Dictionary, selected: Variant) -> void:
 	for id in chips:

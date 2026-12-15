@@ -1,0 +1,341 @@
+{
+  "note": "웹툰 지망생 챕터 1 일차별 스크립트. 형식은 data/story/ch1.json 과 같음. 의뢰는 같은 폴더 quests.json.",
+  "chapter": 1,
+  "title": "마감 대작전",
+  "lastDay": 14,
+  "defaultMorning": [
+    {
+      "who": "narrator",
+      "text": "{day}일차 아침. {butler}의 손에는 아직 펜이 쥐어져 있다."
+    },
+    {
+      "who": "cat",
+      "text": "(오늘도 쓸 만한 걸 물어 와야겠다)"
+    }
+  ],
+  "days": {
+    "1": {
+      "weather": "sunny",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "또 낙선이야… '그림은 좋은데 이야기가 평범합니다'래."
+        },
+        {
+          "who": "butler",
+          "text": "평범한 게 뭐 어때서. …컵라면 물이나 올리자."
+        },
+        {
+          "who": "cat",
+          "text": "(사흘째 컵라면이다. 이 인간, 내가 키워야겠다)"
+        },
+        {
+          "who": "narrator",
+          "text": "낮에는 동네 곳곳을 눌러 뒤져서 물건을 물어 오자. 입에는 한 번에 {mouth}개까지."
+        },
+        {
+          "who": "narrator",
+          "text": "저녁에 물건을 집 안에 놓아두면 {butler}가 보고 스스로 움직인다."
+        }
+      ]
+    },
+    "2": {
+      "weather": "sunny",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "이제 뭘 그려야 할지도 모르겠어…"
+        },
+        {
+          "who": "butler",
+          "text": "{cat}, 넌 좋겠다. 마감이 없어서."
+        },
+        {
+          "who": "cat",
+          "text": "(골목 쪽에서 치즈 대장이 날 부르는 소리가 들린다)"
+        }
+      ]
+    },
+    "3": {
+      "weather": "sunny",
+      "loveEvent": true,
+      "morning": [
+        {
+          "who": "butler",
+          "text": "어제 창문 열어 두고 그리다가, 스케치가 한 장 날아갔어."
+        },
+        {
+          "who": "butler",
+          "text": "하필 편의점 알바생을 그린 거라… 누가 보면 큰일인데."
+        },
+        {
+          "who": "cat",
+          "text": "(얼굴이 빨개졌다. 수상하다)"
+        },
+        {
+          "who": "narrator",
+          "text": "뒷골목 어딘가에서 연필 냄새가 난다. 킁킁을 써 보자."
+        }
+      ]
+    },
+    "4": {
+      "weather": "cloudy",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "정했어. 신인 공모전, 이번엔 진짜 끝까지 그린다."
+        },
+        {
+          "who": "narrator",
+          "text": "작업 진척이 40을 넘으면 8일차 예심을 통과할 수 있다. 지금 {work}."
+        },
+        {
+          "who": "narrator",
+          "text": "오늘 밤 응원하기를 두 번 해 주자."
+        }
+      ]
+    },
+    "5": {
+      "weather": "rain",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "으악! 창문! 원고가 비바람에 다 날아갔어!"
+        },
+        {
+          "who": "narrator",
+          "text": "비가 와서 옥상엔 못 간다. 원고는 게시판 근처에 떨어진 것 같다."
+        }
+      ]
+    },
+    "6": {
+      "weather": "sunny",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "주말이다! …작가한테 주말이 어디 있냐고?"
+        },
+        {
+          "who": "cat",
+          "text": "(주말이라서 안 그리고, 평일이라서 안 그리고)"
+        },
+        {
+          "who": "butler",
+          "text": "…{cat}, 딱 한 판만 놀까? 머리 식힐 겸."
+        }
+      ]
+    },
+    "7": {
+      "weather": "sunny",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "어? 태블릿 펜 어디 갔지? 어젯밤까지 있었는데?"
+        },
+        {
+          "who": "butler",
+          "text": "내일이 예심 발표인데 펜이 없으면 본심 원고를 못 그려…"
+        },
+        {
+          "who": "cat",
+          "text": "(비둘기가 뭔가 반짝이는 걸 물고 옥상으로 가는 걸 봤다)"
+        }
+      ]
+    },
+    "8": {
+      "weather": "sunny",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "떨린다… 예심 결과 확인한다…"
+        },
+        {
+          "who": "narrator",
+          "text": "결과가 어떻든, 오늘 밤엔 곁에 있어 주자."
+        }
+      ],
+      "check": {
+        "stat": "work",
+        "min": 40,
+        "pass": {
+          "flag": "prelim_passed",
+          "effects": {
+            "mental": 8
+          },
+          "lines": [
+            {
+              "who": "butler",
+              "text": "어? 예심 통과…? 통과래! {cat}, 내 만화가 뽑혔어!"
+            },
+            {
+              "who": "cat",
+              "text": "(주인공 고양이가 잘생겼더라니)"
+            }
+          ]
+        },
+        "fail": {
+          "flag": "prelim_failed",
+          "effects": {
+            "mental": -5
+          },
+          "lines": [
+            {
+              "who": "butler",
+              "text": "…명단에 없네. 조금만 더 그렸으면 됐을까."
+            },
+            {
+              "who": "butler",
+              "text": "어? 독자 투표로 한 명을 더 뽑는대. 나… 올라갔어! 꼴찌로!"
+            },
+            {
+              "who": "narrator",
+              "text": "본심에는 그대로 간다. 대신 마음이 많이 흔들려 있다."
+            }
+          ]
+        }
+      }
+    },
+    "9": {
+      "weather": "cloudy",
+      "morning": [
+        {
+          "who": "narrator",
+          "text": "예심 작품이 인터넷에 공개됐다. 댓글이 달리기 시작한다."
+        },
+        {
+          "who": "butler",
+          "text": "'그림체가 낡았다'… '고양이만 귀엽다'… 하하."
+        },
+        {
+          "who": "narrator",
+          "text": "{butler}의 손이 멈췄다. 노트북 화면이 유난히 밝다."
+        }
+      ],
+      "choice": {
+        "prompt": "댓글을 읽는 집사에게 어떻게 할까?",
+        "options": [
+          {
+            "id": "guard",
+            "label": "노트북을 엉덩이로 덮는다",
+            "effects": {
+              "bond": 3,
+              "mental": 3
+            },
+            "line": "{butler}: 야, 안 보이잖아. …그래. 그만 볼게. 고마워."
+          },
+          {
+            "id": "charm",
+            "label": "좋은 댓글을 앞발로 짚는다",
+            "effects": {
+              "work": 4,
+              "social": 2
+            },
+            "line": "{butler}: '다음 화 언제 나와요?' …기다리는 사람이 있네. 한 컷만 더 그리자."
+          }
+        ]
+      }
+    },
+    "10": {
+      "weather": "rain",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "아야… 손목이… 펜을 못 쥐겠어."
+        },
+        {
+          "who": "butler",
+          "text": "비 오는 날엔 더 쑤시네. 파스가 있었나…"
+        },
+        {
+          "who": "narrator",
+          "text": "오늘 밤엔 '곁에 있기'를 할 수 있다. 친밀도가 크게 오른다."
+        }
+      ]
+    },
+    "11": {
+      "weather": "sunny",
+      "morningEffects": {
+        "mental": -10
+      },
+      "morningEffectsIf": {
+        "flag": "prelim_failed",
+        "effects": {
+          "mental": -15
+        }
+      },
+      "morning": [
+        {
+          "who": "butler",
+          "text": "본심은 편집부 미팅이래. 14일… 사흘 뒤야."
+        },
+        {
+          "who": "butler",
+          "text": "근데 마지막 화가 안 풀려. 머릿속이 하얘."
+        },
+        {
+          "who": "narrator",
+          "text": "{butler}의 멘탈이 크게 흔들렸다."
+        },
+        {
+          "who": "cat",
+          "text": "(할매가 그랬다. 게시판 화분 뒤에 옛날 만화책이 버려져 있다고)"
+        }
+      ]
+    },
+    "12": {
+      "weather": "sunny",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "{cat}, 마지막 화 대사를 읽어 볼 테니까 들어 줄래?"
+        },
+        {
+          "who": "narrator",
+          "text": "좋은 대사가 나오면 \"냥!\"을 눌러 주자. 세 장면."
+        }
+      ]
+    },
+    "13": {
+      "weather": "rain",
+      "actionMult": {
+        "purring": 2
+      },
+      "morning": [
+        {
+          "who": "butler",
+          "text": "다 그렸다… 진짜로 다 그렸어. 내일은 미팅이다."
+        },
+        {
+          "who": "narrator",
+          "text": "오늘 밤 골골송 효과가 두 배다. 푹 재우자."
+        },
+        {
+          "who": "butler",
+          "text": "아, 내 우산… 생선가게에 두고 왔다."
+        }
+      ]
+    },
+    "14": {
+      "weather": "sunny",
+      "daytime": "delivery",
+      "morning": [
+        {
+          "who": "butler",
+          "text": "다녀올게! 머리 괜찮아? …늦었다, 간다!"
+        },
+        {
+          "who": "narrator",
+          "text": "쾅. 문이 닫혔다. 책상 위에 콘티북이 덩그러니 남아 있다."
+        },
+        {
+          "who": "cat",
+          "text": "(저거 마지막 화가 들어 있는 거잖아…!)"
+        },
+        {
+          "who": "narrator",
+          "text": "동네 지도에서 편집부까지 60초 안에 배달하자. 지붕 루트가 빠르지만 큰 개 조심!"
+        }
+      ]
+    }
+  }
+}

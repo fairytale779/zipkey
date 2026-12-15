@@ -1,0 +1,91 @@
+{
+  "note": "웹툰 지망생 엔딩. 점수 = 사회성 × socialWeight + 작업 진척 × workWeight + 멘탈 × mentalWeight + (콘티북 배달 성공 ? usbBonus : usbPenalty). 그림이 중심이라 작업 진척 비중이 크다.",
+  "score": {
+    "socialWeight": 0.5,
+    "workWeight": 0.8,
+    "mentalWeight": 0.3,
+    "usbFlag": "storyboard_delivered",
+    "usbBonus": 20,
+    "usbPenalty": -20
+  },
+  "endings": [
+    {
+      "id": "pass",
+      "name": "연재 확정",
+      "minScore": 80,
+      "lines": [
+        {
+          "who": "narrator",
+          "text": "일주일 뒤, 전화벨이 울렸다."
+        },
+        {
+          "who": "butler",
+          "text": "네… 네?! 대상이요? 연재요?! {cat}! 나 작가 됐어!"
+        },
+        {
+          "who": "narrator",
+          "text": "첫 화 제목은 '우리 집 편집장님'. 주인공은 {cat}를 꼭 닮았다."
+        },
+        {
+          "who": "cat",
+          "text": "(실물이 더 낫지만, 뭐, 봐줄 만하군)"
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "name": "수정 후 재도전",
+      "minScore": 50,
+      "nextChapter": {
+        "work": -5
+      },
+      "lines": [
+        {
+          "who": "butler",
+          "text": "편집자님이 2화까지 고쳐서 다시 보자고 하셨어! 떨어진 게 아니래!"
+        },
+        {
+          "who": "cat",
+          "text": "(한 번 더 키워야겠군)"
+        }
+      ]
+    },
+    {
+      "id": "fail",
+      "name": "낙선, 그래도 완결",
+      "minScore": -999,
+      "effects": {
+        "bond": 15
+      },
+      "lines": [
+        {
+          "who": "butler",
+          "text": "떨어졌어. 근데… 나 처음으로 끝까지 그렸다?"
+        },
+        {
+          "who": "butler",
+          "text": "인터넷에 혼자 올려 볼래. 첫 독자는 너야, {cat}."
+        }
+      ]
+    }
+  ],
+  "bonus": {
+    "id": "clerk",
+    "name": "보너스: 1호 팬",
+    "needEnding": "pass",
+    "stat": "love",
+    "min": 40,
+    "lines": [
+      {
+        "who": "clerk",
+        "text": "저… 이거 작가님 맞으시죠? 스케치 주웠을 때부터 팬이었어요. 사인해 주세요!"
+      },
+      {
+        "who": "butler",
+        "text": "패, 팬이요…? 아, 네… (사인하는 손이 덜덜 떨린다)"
+      }
+    ]
+  },
+  "nextChapterTitle": "챕터 2 · 첫 연재 생존기",
+  "comingSoon": "챕터 2 준비 중이에요. 조금만 기다려 주세요!"
+}

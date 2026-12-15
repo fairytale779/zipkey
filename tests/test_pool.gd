@@ -252,3 +252,15 @@ func test_quest_places_open() -> void:
 				continue
 			assert_true(not by_id[pl].get("deliveryOnly", false), "%s: %s 는 평소에 못 감" % [d["id"], pl])
 			assert_true(not (can_rain and by_id[pl].get("outdoor", false)), "%s: 비 오면 %s 닫힘" % [d["id"], pl])
+
+
+## 점프력이 모자라 못 닿는 자리에 물건이 놓이는 의뢰는 안 나옴.
+func test_unreachable_spawn_is_skipped() -> void:
+	var d := preload("res://scripts/core/day_data.gd").load_all()
+	var s := {"progress": {"chapter": 1, "day": 5}, "stats": {}, "cat": {}, "upgrades": {"jump": 2}}
+	var rng := RandomNumberGenerator.new()
+	var DR := preload("res://scripts/core/day_run.gd")
+	var scar: Dictionary = d["quests"]["pool"].filter(func(q: Dictionary) -> bool: return q["id"] == "chain_scar2")[0]
+	assert_true(not DR.new(s, d, rng).reachable(scar), "지붕 위는 3단계부터")
+	s["upgrades"]["jump"] = 3
+	assert_true(DR.new(s, d, rng).reachable(scar))

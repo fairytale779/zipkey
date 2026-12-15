@@ -1,0 +1,440 @@
+{
+  "note": "웹툰 지망생일 때만 다른 것. 최상위 열쇠는 DayData.load_all 의 묶음 이름, strings 는 화면 문구. 목록은 id(일기는 when)가 같은 것만 덮고 없으면 덧붙임.",
+  "strings": {
+    "interview.header": "대사 고르기",
+    "interview.q_fmt": "장면 %d/%d",
+    "interview.result_fmt": "좋은 대사 %d개를 골랐다",
+    "interview.done": "마지막 화 완성",
+    "interview.miss": "좋은 대사를 놓쳤다",
+    "interview.bad": "음… 그건 좀 오글거리는데",
+    "explore.delivery_goal": "편집부 깃발까지!",
+    "explore.no_usb": "콘티북이 없다! 떨어뜨린 곳으로 돌아가자",
+    "ending.clerk": "편의점 알바생"
+  },
+  "map": {
+    "places": [
+      {
+        "id": "company",
+        "name": "웹툰 편집부"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "flyer_job",
+      "effects": {
+        "work": 2,
+        "social": 5
+      },
+      "lines": {
+        "success": [
+          "{butler}: 알바 자리…? 그래, 물감값은 벌어야지. 주말만 해 볼까."
+        ],
+        "fail": [
+          "{butler}: 알바… 마감 끝나고 생각할게."
+        ]
+      }
+    },
+    {
+      "id": "clover",
+      "lines": {
+        "success": [
+          "{butler}: 네잎클로버…! 공모전 붙으라고? 펜꽂이에 꽂아 둘게."
+        ],
+        "fail": [
+          "{butler}: 풀…? 화분에서 뜯어 왔구나."
+        ]
+      }
+    },
+    {
+      "id": "flyer_suit",
+      "lines": {
+        "success": [
+          "{butler}: 넥타이…? 편집부 갈 때 옷은 좀 챙겨 입어야겠다."
+        ],
+        "fail": [
+          "{butler}: 넥타이 그림… 잘 그렸네. 참고해야지."
+        ]
+      }
+    },
+    {
+      "id": "poster_contest",
+      "name": "공모전 포스터",
+      "placeable": true,
+      "effects": {
+        "work": 10,
+        "mental": 2
+      },
+      "lines": {
+        "success": [
+          "{butler}: 신인 웹툰 공모전…? 너도 내가 다시 그렸으면 좋겠어?"
+        ],
+        "fail": [
+          "{butler}: 공모전… 또 떨어지면 어떡해. 내일 볼게."
+        ]
+      }
+    },
+    {
+      "id": "sketch",
+      "name": "스케치",
+      "placeable": true,
+      "story": true,
+      "effects": {
+        "love": 10
+      },
+      "lines": {
+        "success": [
+          "{butler}: 이거 내 스케치…! 뒤에 '그림 예뻐요!'…? 설마 그 알바생이?"
+        ],
+        "fail": [
+          "{butler}: 내 스케치네. …뒷면은 왜 이렇게 구겨졌지."
+        ]
+      }
+    },
+    {
+      "id": "draft_page",
+      "name": "원고 조각",
+      "placeable": true,
+      "effects": {
+        "work": 8
+      },
+      "lines": {
+        "success": [
+          "{butler}: 내 원고! 젖었지만 살릴 수 있어. 바로 말리자!"
+        ],
+        "fail": [
+          "{butler}: 젖은 원고네… 말려서 내일 다시 볼게."
+        ]
+      }
+    },
+    {
+      "id": "tablet_pen",
+      "name": "태블릿 펜",
+      "placeable": true,
+      "story": true,
+      "effects": {
+        "work": 3
+      },
+      "lines": {
+        "success": [
+          "{butler}: 내 펜! 이게 없으면 아무것도 못 그린다고!"
+        ],
+        "fail": [
+          "{butler}: 내 펜! 이게 없으면 아무것도 못 그린다고!"
+        ]
+      }
+    },
+    {
+      "id": "pain_patch",
+      "name": "파스",
+      "placeable": true,
+      "effects": {
+        "life": 2
+      },
+      "lines": {
+        "success": [
+          "{butler}: 파스…? 손목 아픈 거 알고 있었어? …눈물 나게 시원하다."
+        ],
+        "fail": [
+          "{butler}: 파스네. 자기 전에 붙일게."
+        ]
+      }
+    },
+    {
+      "id": "old_comic",
+      "name": "옛날 만화책",
+      "placeable": true,
+      "story": true,
+      "effects": {
+        "work": 5,
+        "mental": 3
+      },
+      "lines": {
+        "success": [
+          "{butler}: 이거… 내가 열 살 때 그린 만화책이잖아! 이때는 그냥 재밌어서 그렸는데."
+        ],
+        "fail": [
+          "{butler}: 옛날 만화책이네. 이따 읽어 볼게."
+        ]
+      }
+    },
+    {
+      "id": "storyboard",
+      "name": "콘티북",
+      "placeable": true,
+      "story": true,
+      "effects": {},
+      "lines": {
+        "success": [
+          "{butler}: 내 콘티북! 여기 있었구나."
+        ],
+        "fail": [
+          "{butler}: 내 콘티북! 여기 있었구나."
+        ]
+      }
+    }
+  ],
+  "minigames": {
+    "interview": {
+      "note": "마지막 화 대사 고르기 (12일차). 취준생 12일차와 같은 방식.",
+      "perCorrect": {
+        "work": 4,
+        "mental": 2
+      },
+      "perWrong": {
+        "mental": -2
+      },
+      "questions": [
+        {
+          "q": "비 오는 날, 주인공이 길고양이를 만났다.",
+          "answers": [
+            {
+              "text": "고양이다. 끝.",
+              "good": false
+            },
+            {
+              "text": "우산은 하나, 젖은 건 둘. 그럼 같이 쓰자.",
+              "good": true
+            },
+            {
+              "text": "나는 사실 우주에서 온 왕자다!",
+              "good": false
+            }
+          ]
+        },
+        {
+          "q": "주인공이 꿈을 포기하려는 밤.",
+          "answers": [
+            {
+              "text": "에라 모르겠다. 치킨이나 시키자.",
+              "good": false
+            },
+            {
+              "text": "포기하면 편하다고 누가 그랬더라.",
+              "good": false
+            },
+            {
+              "text": "고양이가 펜을 물어 왔다. 한 줄만 더 긋자.",
+              "good": true
+            }
+          ]
+        },
+        {
+          "q": "마지막 장면. 둘이 창밖을 본다.",
+          "answers": [
+            {
+              "text": "내가 널 키운 줄 알았는데, 네가 날 키웠구나.",
+              "good": true
+            },
+            {
+              "text": "다음 시즌에 계속… 될까?",
+              "good": false
+            },
+            {
+              "text": "그리고 모두 꿈이었다.",
+              "good": false
+            }
+          ]
+        }
+      ]
+    },
+    "delivery": {
+      "note": "콘티북 배달 타임어택 (14일차).",
+      "item": "storyboard",
+      "flag": "storyboard_delivered",
+      "success": {
+        "line": "{cat}가 편집부 창틀에 콘티북을 내려놓았다. {butler}: …어? {cat}?! 너 여기까지 온 거야?"
+      },
+      "fail": {
+        "line": "시간이 다 됐다… {butler}는 콘티북 없이 말로만 마지막 화를 설명했다."
+      }
+    }
+  },
+  "reactions": {
+    "cheer": {
+      "success": {
+        "low": [
+          "{butler}: 옆에 있어 주는 거야? …한 컷만 더 그려 볼게."
+        ],
+        "mid": [
+          "{butler}: 편집장님이 보고 계시니 집중해야겠다."
+        ],
+        "high": [
+          "{butler}: 좋아, 오늘 이 화 끝낸다!"
+        ]
+      },
+      "fail": {
+        "low": [
+          "{butler}: 미안, 오늘은 펜 들 힘도 없어."
+        ],
+        "mid": [
+          "{butler}: 너 보니까 만화 말고 너만 그리고 싶어졌어."
+        ],
+        "high": [
+          "{butler}: 너무 귀여워서 집중이 안 돼. 크로키부터 하자."
+        ]
+      }
+    },
+    "keyboard": {
+      "success": {
+        "low": [
+          "{butler}: 태블릿 위에 앉았네… 그래, 쉬라는 거지."
+        ],
+        "mid": [
+          "{butler}: 야, 주인공 얼굴에 발자국 찍혔잖아!"
+        ],
+        "high": [
+          "{butler}: 태블릿 위가 그렇게 따뜻해? 잠깐 같이 쉬자."
+        ]
+      }
+    },
+    "stay_by": {
+      "success": {
+        "low": [
+          "{butler}: …옆에 있어 주는구나. 고마워."
+        ],
+        "mid": [
+          "{butler}: 조용하고 따뜻하다. 좋은 밤이네."
+        ],
+        "high": [
+          "{butler}: 너 있으면 마감도 안 무서워."
+        ]
+      }
+    }
+  },
+  "actions": [
+    {
+      "id": "keyboard",
+      "name": "태블릿 점령"
+    }
+  ],
+  "diary": {
+    "rules": [
+      {
+        "when": [
+          "delivered"
+        ],
+        "lines": [
+          "편집부 창틀에 콘티북이 놓여 있었다. 그 옆에 발자국 네 개. 이건 꼭 만화로 그릴 거다."
+        ]
+      },
+      {
+        "when": [
+          "deliveryFailed"
+        ],
+        "lines": [
+          "콘티북 없이 미팅을 했다. 집에 오니 {cat} 녀석이 흙투성이였다. 혹시… 설마."
+        ]
+      },
+      {
+        "when": [
+          "night:cheer"
+        ],
+        "lines": [
+          "책상 옆에서 냥냥 응원을 받았다. 한 컷 더 그릴 힘이 났다."
+        ]
+      },
+      {
+        "when": [
+          "night:keyboard"
+        ],
+        "lines": [
+          "태블릿을 빼앗겼다. 원고에 발바닥 무늬 배경이 생겼다. …의외로 괜찮다."
+        ]
+      },
+      {
+        "when": [
+          "item:flyer_job"
+        ],
+        "lines": [
+          "구인 전단지가 놓여 있었다. 주말 알바라도 해서 물감값을 벌어야겠다."
+        ]
+      },
+      {
+        "when": [
+          "item:poster_contest"
+        ],
+        "weight": 40,
+        "lines": [
+          "공모전 포스터가 놓여 있었다. 다시 그려 보라는 뜻일까."
+        ]
+      },
+      {
+        "when": [
+          "item:sketch"
+        ],
+        "weight": 40,
+        "lines": [
+          "잃어버린 스케치가 돌아왔다. 뒷면의 네 글자를 열 번 읽었다."
+        ]
+      },
+      {
+        "when": [
+          "item:draft_page"
+        ],
+        "weight": 20,
+        "lines": [
+          "젖은 원고를 말렸다. 종이가 쭈글쭈글한데 왠지 더 마음에 든다."
+        ]
+      },
+      {
+        "when": [
+          "item:old_comic"
+        ],
+        "weight": 40,
+        "lines": [
+          "열 살 때 그린 만화를 다시 읽었다. 엉망인데 재밌다. 그거면 됐던 거다."
+        ]
+      }
+    ]
+  },
+  "home": {
+    "butler": {
+      "low": [
+        "…한 줄도 안 그려진다.",
+        "{cat}, 너만 있으면 돼…",
+        "하얀 화면이 제일 무섭다…"
+      ],
+      "mid": [
+        "{cat}, 가만히 있어 봐. 크로키 좀 하게.",
+        "그래도 어제보단 한 컷 더 그렸어.",
+        "방이 좀 예뻐졌나?"
+      ],
+      "high": [
+        "{cat}! 다음 화 아이디어가 막 떠올라!",
+        "나 요즘 좀 작가 같지 않냐?",
+        "우리 집 진짜 아늑하다~"
+      ]
+    },
+    "butlerTap": [
+      "응? 왜, 배고파?",
+      "{cat}를 그리면 손이 안 떨려. 신기하지.",
+      "쓰담쓰담 해 줄까?",
+      "히히, 방금 그 포즈 다시 해 봐."
+    ],
+    "furniture": {
+      "poster_job": {
+        "talks": [
+          [
+            {
+              "who": "cat",
+              "text": "(공모전 포스터를 앞발로 톡톡)"
+            },
+            {
+              "who": "butler",
+              "text": "…알았어, 그릴게. 그린다고."
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "decor": {
+    "items": [
+      {
+        "id": "poster_job",
+        "name": "공모전 포스터"
+      }
+    ]
+  }
+}

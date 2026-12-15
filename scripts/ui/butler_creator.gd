@@ -1,4 +1,4 @@
-## 집사 꾸미기 (§5-4). 1회차 직업은 취준생 고정 (§4-1).
+## 집사 꾸미기 (§5-4). 직업은 엔딩을 볼 때마다 하나씩 열림 (§4-1).
 extends "res://scripts/ui/screen_base.gd"
 
 const Options := preload("res://scripts/core/options.gd")
@@ -12,6 +12,9 @@ var _name_edit: LineEdit
 var _layer_chips := {}
 var _acc_chips := {}
 var _warn: Label
+var _job_chips := {}
+var _job_desc: Label
+var _unlocked: Array = []
 
 
 func _ready() -> void:
@@ -55,9 +58,21 @@ func _build() -> void:
 	_acc_chips = ar.chips
 	list.add_child(ar.row)
 
-	var job: Dictionary = GameState.jobs.get(butler["job"], {})
-	var job_l := UiKit.caption("%s: %s" % [GameState.t("butler_creator.job"), job.get("name", "")])
-	list.add_child(job_l)
+	_unlocked = GameState.unlocked_jobs()
+	if not _unlocked.has(butler["job"]):
+		butler["job"] = ButlerAppearance.default_job(GameState.jobs)
+	var jobs: Array = []
+	for id in GameState.jobs:
+		jobs.append({"id": id, "name": str(GameState.jobs[id]["name"])})
+	var jr := UiKit.option_row(GameState.t("butler_creator.job"), jobs, func(id: Variant) -> void: set_job(str(id)))
+	_job_chips = jr.chips
+	for id in _job_chips:
+		if not _unlocked.has(id):
+			_job_chips[id].icon = UiKit.lock_icon()
+			_job_chips[id].modulate = Color(1, 1, 1, 0.75)
+	list.add_child(jr.row)
+	_job_desc = UiKit.caption("")
+	list.add_child(_job_desc)
 
 	_warn = UiKit.warn_label()
 	root_box.add_child(_warn)
@@ -69,6 +84,8 @@ func _refresh() -> void:
 	for layer in ButlerAppearance.LAYERS:
 		UiKit.sync_chips(_layer_chips[layer], butler[layer])
 	UiKit.sync_chips(_acc_chips, butler["accessories"])
+	UiKit.sync_chips(_job_chips, butler["job"])
+	_job_desc.text = str(GameState.jobs[butler["job"]].get("desc", ""))
 
 
 # ---- 조작 (E2E 테스트에서도 호출) ----
@@ -82,6 +99,18 @@ func set_butler_name(text: String) -> void:
 func set_layer(layer: String, id: Variant) -> void:
 	butler[layer] = Options.pick(Options.layer_options(_opts.get("layers", {}), layer), id)
 	_refresh()
+
+
+## 잠긴 직업이면 왜 잠겼는지만 알려 줌.
+func set_job(id: String) -> bool:
+	var ok := _unlocked.has(id)
+	if ok:
+		butler["job"] = id
+	_refresh()
+	if not ok:
+		var job: Dictionary = GameState.jobs[id]
+		_job_desc.text = GameState.t("butler_creator.job_locked_fmt" if job.get("ready", false) else "butler_creator.job_soon_fmt") % job["name"]
+	return ok
 
 
 func toggle_accessory(id: String, on: bool) -> void:

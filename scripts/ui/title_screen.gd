@@ -29,6 +29,11 @@ func _ready() -> void:
 		if not loaded:
 			_notice_label.text = GameState.t("title.save_corrupt")
 
+	if loaded and GameState.chapter_done():
+		var fresh: Array = GameState.Profile.unplayed(GameState.jobs, GameState.profile)
+		if not fresh.is_empty():
+			_notice_label.text = GameState.t("title.job_ready_fmt") % GameState.jobs[fresh[0]]["name"]
+
 	_continue_button.text = GameState.t("title.continue")
 	_continue_button.visible = loaded
 	# 이어하기가 없으면 시작 버튼이 주요(노랑) 버튼.
@@ -55,9 +60,10 @@ func continue_game() -> void:
 func start_new() -> void:
 	if _has_save and not _confirm_new:
 		_confirm_new = true
-		_notice_label.text = GameState.t("title.new_game_confirm")
+		_notice_label.text = GameState.t("title.new_game_confirm_done" if GameState.chapter_done() else "title.new_game_confirm")
 		return
-	GameState.draft_cat = {}
+	# 이야기를 끝냈으면 같은 고양이로 새 집사를 만나는 걸 기본으로
+	GameState.draft_cat = GameState.save.get("cat", {}).duplicate(true) if GameState.chapter_done() else {}
 	GameState.draft_butler = {}
 	GameState.goto("cat_creator")
 

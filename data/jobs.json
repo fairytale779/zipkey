@@ -1,12 +1,71 @@
 {
-  "jobseeker": { "name": "취준생", "default": true, "unlocked": true,
-    "stats": { "mental": 25, "life": 20, "social": 30, "love": 10, "bond": 30, "work": 0 }, "nightActions": 3 },
-  "webtoonist": { "name": "웹툰 지망생",
-    "stats": { "mental": 35, "life": 20, "social": 20, "love": 10, "bond": 30, "work": 0 }, "nightActions": 3 },
-  "office_worker": { "name": "야근 직장인",
-    "stats": { "mental": 30, "life": 30, "social": 35, "love": 10, "bond": 30, "work": 0 }, "nightActions": 2 },
-  "civil_exam": { "name": "공시생",
-    "stats": { "mental": 30, "life": 45, "social": 10, "love": 5, "bond": 30, "work": 0 }, "nightActions": 4 },
-  "youtuber": { "name": "유튜버 지망생",
-    "stats": { "mental": 40, "life": 15, "social": 35, "love": 15, "bond": 30, "work": 0 }, "nightActions": 3 }
+  "jobseeker": {
+    "name": "취준생",
+    "default": true,
+    "stats": {
+      "mental": 25,
+      "life": 20,
+      "social": 30,
+      "love": 10,
+      "bond": 30,
+      "work": 0
+    },
+    "nightActions": 3,
+    "ready": true,
+    "desc": "취업 대작전: 14일 뒤 면접까지 함께해요"
+  },
+  "webtoonist": {
+    "name": "웹툰 지망생",
+    "stats": {
+      "mental": 35,
+      "life": 20,
+      "social": 20,
+      "love": 10,
+      "bond": 30,
+      "work": 0
+    },
+    "nightActions": 3,
+    "ready": true,
+    "desc": "마감 대작전: 14일 안에 공모전 원고를 완성해요",
+    "story": "jobs/webtoonist/story",
+    "quests": "jobs/webtoonist/quests",
+    "endings": "jobs/webtoonist/endings",
+    "overlay": "jobs/webtoonist/overlay"
+  },
+  "office_worker": {
+    "name": "야근 직장인",
+    "stats": {
+      "mental": 30,
+      "life": 30,
+      "social": 35,
+      "love": 10,
+      "bond": 30,
+      "work": 0
+    },
+    "nightActions": 2
+  },
+  "civil_exam": {
+    "name": "공시생",
+    "stats": {
+      "mental": 30,
+      "life": 45,
+      "social": 10,
+      "love": 5,
+      "bond": 30,
+      "work": 0
+    },
+    "nightActions": 4
+  },
+  "youtuber": {
+    "name": "유튜버 지망생",
+    "stats": {
+      "mental": 40,
+      "life": 15,
+      "social": 35,
+      "love": 15,
+      "bond": 30,
+      "work": 0
+    },
+    "nightActions": 3
+  }
 }

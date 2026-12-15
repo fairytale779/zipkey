@@ -222,5 +222,10 @@
   "morning.found_coins_fmt": "소파 밑에서 동전 %d개를 발견했다!",
   "morning.event_fmt": "오늘 아침 %s",
   "morning.home_hint": "오늘은 탐험 대신 집에서 같이 놀아요",
-  "morning.play": "같이 놀자!"
+  "morning.play": "같이 놀자!",
+  "butler_creator.job_locked_fmt": "%s: 엔딩을 한 번 볼 때마다 새 직업이 열려요",
+  "butler_creator.job_soon_fmt": "%s: 이야기를 준비하고 있어요",
+  "ending.job_unlocked_fmt": "새 직업 '%s'이 열렸어요! 타이틀의 '새로 시작'에서 만날 수 있어요.",
+  "title.job_ready_fmt": "새로 시작하면 '%s' 집사를 만날 수 있어요",
+  "title.new_game_confirm_done": "한 번 더 누르면 새 이야기를 시작해요\n꾸미기·도감은 이어지고 나머지는 처음부터예요"
 }

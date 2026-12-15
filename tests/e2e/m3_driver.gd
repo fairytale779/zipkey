@@ -1,5 +1,5 @@
 ## M3 E2E: 챕터 1을 1일차부터 14일차 엔딩까지 실제 화면으로 진행 (기획서 v1.1 퀘스트 시스템).
-##   <godot> --path . res://tests/e2e/m3_flow.tscn [-- --shots=<폴더>]
+##   <godot> --path . res://tests/e2e/m3_flow.tscn [-- --shots=<폴더> --job=<직업 id>]
 ## 날마다 아침 "오늘의 의뢰" 카드를 보고, 의뢰를 사람처럼 하나씩 해결함:
 ##   물어오기·킁킁 찾기 → 배달(장소·NPC·저녁 슬롯), NPC 말 걸기, 몰래 통과, 밤 케어, 미니게임(사냥 놀이·면접·월요병).
 ## 결산에서 그날 의뢰가 전부 끝났는지 확인. 별도 저장 파일, 난수 시드 고정.
@@ -13,13 +13,16 @@ var _failures: Array[String] = []
 var _shots := ""
 var run: RefCounted
 var _seen_kinds := {}
+var job := "jobseeker"
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			_shots = a.trim_prefix("--shots=")
-	GameState.save_path_override = "user://e2e_m3_save.json"
+		if a.begins_with("--job="):
+			job = a.trim_prefix("--job=")
+	GameState.save_path_override = "user://e2e_m3_%s_save.json" % job
 	GameState.rng_seed = 777
 	await get_tree().process_frame
 	await _run()
@@ -28,9 +31,11 @@ func _ready() -> void:
 
 func _run() -> void:
 	GameState.delete_save()
+	GameState.delete_profile()
+	_check(GameState.unlocked_jobs() == ["jobseeker"], "처음엔 취준생만: %s" % [GameState.unlocked_jobs()])
 	var cat := {"name": "나비", "body": "short_slim", "pattern": "tabby", "color": "cheese", "white": "socks",
 		"eye": "green", "marks": [], "personality": "boss"}
-	var butler := {"name": "민수", "job": "jobseeker", "hair": "bob", "hairColor": "brown", "skin": 1, "outfitColor": "gray", "accessories": []}
+	var butler := {"name": "민수", "job": job, "hair": "bob", "hairColor": "brown", "skin": 1, "outfitColor": "gray", "accessories": []}
 	_check(GameState.start_new_game(cat, butler) == OK, "새 게임 저장 실패")
 
 	var day := 1
@@ -45,7 +50,8 @@ func _run() -> void:
 	await _shot("ending")
 	_check(en.ending.get("id") == "pass", "합격 엔딩 기대: %s" % en.ending.get("id"))
 	_check(GameState.save["flags"].get("ch1_bonus", false), "보너스 장면 (연애운 40↑)")
-	_check(GameState.butler_looks().has("suit"), "엔딩 정장")
+	_check(GameState.butler_looks().has("suit") == (job == "jobseeker"), "엔딩 정장은 취준생만")
+	_check(GameState.new_jobs == ["webtoonist"], "새 직업 열림: %s" % [GameState.new_jobs])
 	for i in en.lines.size():
 		if get_tree().current_scene != en:
 			break
@@ -57,8 +63,8 @@ func _run() -> void:
 	await _hold(3)
 	await _shot("notebook")
 	var saved := SaveData.read(GameState.save_path())
-	_check(saved["flags"].get("usb_delivered", false), "USB 배달 저장")
-	_check(saved["flags"].get("docs_passed", false), "서류 합격 저장")
+	_check(saved["flags"].get(str(GameState.day_data["minigames"]["delivery"]["flag"]), false), "배달 저장")
+	_check(saved["flags"].get("docs_passed" if job == "jobseeker" else "prelim_passed", false), "8일차 합격 저장")
 	for c in ["cheese_boss", "kkamangi", "calico_granny", "kongi", "bori"]:
 		_check(saved["collection"]["cats"].has(c), "도감: %s" % c)
 	_check(int(saved.get("npcRep", {}).get("cheese_boss", 0)) >= 3, "치즈 대장 호감도: %s" % [saved.get("npcRep", {})])
@@ -68,7 +74,46 @@ func _run() -> void:
 	var log: Array = saved["quests"]["log"]
 	print("E2E M3 엔딩: %s, 스탯 %s, 코인 %d, 의뢰 %d개 (완료 %d)" % [saved["flags"]["ch1_ending"], saved["stats"], saved["coins"],
 		log.size(), log.filter(func(e: Dictionary) -> bool: return e["done"]).size()])
+	await _new_story()
 	GameState.delete_save()
+	GameState.delete_profile()
+
+
+## 엔딩 뒤 타이틀 → 새로 시작 → 새 직업으로 1일차 아침까지. 꾸미기·도감은 이어짐.
+func _new_story() -> void:
+	var cats: Array = GameState.save["collection"]["cats"].duplicate()
+	GameState.save["home"] = {"owned": ["tower"], "placed": {"furniture": "tower"}}
+	GameState.save_game()
+	var title: Node = await _goto("title")
+	_check(title._notice_label.text != "", "타이틀에 새 직업 안내")
+	await _shot("title_job")
+	title.start_new()
+	await _hold(2)
+	await _shot("title_confirm")
+	title.start_new()
+	var cc: Node = await _wait_scene("cat_creator")
+	_check(cc.cat["name"] == "나비", "같은 고양이로 시작")
+	_check(cc.submit(), "고양이 제출")
+	var bc: Node = await _wait_scene("butler_creator")
+	await _hold(3)
+	_check(not bc.set_job("civil_exam") and bc.butler["job"] == "jobseeker", "잠긴 직업은 못 고름")
+	await _hold(2)
+	await _shot("job_locked")
+	_check(bc.set_job("webtoonist"), "웹툰 지망생 고르기")
+	await _hold(2)
+	await _shot("job_pick")
+	_check(bc.submit(), "집사 제출")
+	var home: Node = await _wait_scene("home")
+	await _hold(20)
+	await _shot("job_home")
+	var s: Dictionary = GameState.save
+	_check(int(s["progress"]["day"]) == 1 and not GameState.chapter_done() and int(s["coins"]) == 0, "1일차부터 새로")
+	_check(s["home"]["owned"].has("tower") and s["collection"]["cats"] == cats, "꾸미기·도감 이어짐")
+	_check(GameState.day_data["story"]["title"] == "마감 대작전", "웹툰 이야기로 바뀜")
+	home.start_day()
+	await _wait_scene("morning")
+	_check(GameState.day_run.quests[0]["id"] == "wt_d1_main", "웹툰 1일차 의뢰")
+	GameState.day_run = null
 
 
 var forced_quests: Array = []
@@ -544,7 +589,8 @@ func _skip_dialog(ex: Node) -> void:
 func _delivery() -> void:
 	var ex: Node = await _wait_scene("explore")
 	await _hold(3)
-	_check(ex.mode == "delivery" and run.carried == ["usb"], "배달 모드")
+	var parcel := str(GameState.day_data["minigames"]["delivery"]["item"])
+	_check(ex.mode == "delivery" and run.carried == [parcel], "배달 모드")
 	await _shot("d14_town")
 	for i in 3000:
 		if ex.finished:
@@ -554,8 +600,8 @@ func _delivery() -> void:
 			await _shot("d14_dog")
 			ex.hide_from_dog()
 		elif not ex.busy and ex._dialog_lines.is_empty():
-			if not run.carried.has("usb"):
-				ex.debug_pick("usb")
+			if not run.carried.has(parcel):
+				ex.debug_pick(parcel)
 			ex.go_to("company")
 		await get_tree().physics_frame
 	_check(ex.delivery_result == "success", "USB 배달 실패 (남은 시간 %s)" % ex.time_left)

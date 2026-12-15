@@ -11,6 +11,7 @@ const ButlerAppearance := preload("res://scripts/core/butler_appearance.gd")
 const Text := preload("res://scripts/core/text.gd")
 const ButlerLooks := preload("res://scripts/core/butler_looks.gd")
 const Story := preload("res://scripts/core/story.gd")
+const Profile := preload("res://scripts/core/profile.gd")
 const Daily := preload("res://scripts/core/daily.gd")
 
 signal data_reloaded
@@ -30,6 +31,14 @@ var day_run: RefCounted = null
 ## 테스트용. 0이 아니면 하루 판정 난수 시드 고정.
 var rng_seed := 0
 
+## 새로 시작해도 남는 기록 (본 엔딩 → 직업 해금).
+var profile: Dictionary = {}
+## 이번 엔딩으로 새로 열린 직업 id (엔딩 화면에서 알려 줌).
+var new_jobs: Array = []
+## 웹 확인용 주소(?jobs=all): 완성된 직업을 다 열고, 원래 기록과 다른 파일에 저장.
+var preview_jobs := false
+var _data_job := ""
+
 ## 저장 대상 상태 (§14 구조).
 var save: Dictionary = {}
 
@@ -45,6 +54,9 @@ var date_override := ""
 
 func _ready() -> void:
 	reload_data()
+	preview_jobs = OS.has_feature("web") and str(JavaScriptBridge.eval("location.search", true)).contains("jobs=all")
+	if preview_jobs:
+		save_path_override = "user://preview_save.json"
 
 
 func reload_data() -> void:
@@ -55,8 +67,22 @@ func reload_data() -> void:
 	butler_options = JsonData.as_dict(JsonData.load_data("butler_options"))
 	cat_titles = _as_array(JsonData.load_data("cat_titles"))
 	personalities = _as_array(JsonData.load_data("personalities"))
-	day_data = DayData.load_all()
+	_load_job_data(str(save.get("butler", {}).get("job", "")))
 	data_reloaded.emit()
+
+
+## 직업에 맞는 이야기·의뢰·엔딩·문구로 바꿈.
+func _load_job_data(job: String) -> void:
+	_data_job = job
+	day_data = DayData.load_all(job)
+	strings = JsonData.as_dict(JsonData.load_data("strings"))
+	strings.merge(DayData.overlay(job).get("strings", {}), true)
+
+
+func _sync_job_data() -> void:
+	var job := str(save.get("butler", {}).get("job", ""))
+	if job != _data_job:
+		_load_job_data(job)
 
 
 func get_config(path: String, fallback: Variant = null) -> Variant:
@@ -102,7 +128,47 @@ func has_save() -> bool:
 
 func load_game() -> bool:
 	save = SaveData.read(save_path())
+	_sync_job_data()
+	load_profile()
+	if not save.is_empty() and chapter_done() and not save.get("endingCounted", false):
+		# 직업 해금이 생기기 전에 엔딩을 본 기록
+		_count_ending()
+		save_game()
 	return not save.is_empty()
+
+
+# ---- 새로 시작해도 남는 기록 ----
+
+func profile_path() -> String:
+	return save_path().get_basename() + "_profile.json"
+
+
+func load_profile() -> void:
+	profile = Profile.empty()
+	for p in [profile_path(), profile_path() + ".bak"]:
+		if FileAccess.file_exists(p):
+			profile = Profile.from_text(FileAccess.get_file_as_string(p))
+			if not profile["endings"].is_empty():
+				return
+
+
+func unlocked_jobs() -> Array:
+	if profile.is_empty():
+		load_profile()
+	return Profile.ready_jobs(jobs) if preview_jobs else Profile.unlocked(jobs, profile)
+
+
+## 이번 기록의 엔딩을 한 번만 셈.
+func _count_ending() -> void:
+	if save.get("endingCounted", false):
+		return
+	load_profile()
+	new_jobs = Profile.add_ending(profile, jobs, str(save.get("butler", {}).get("job", "")), str(save["flags"].get("ch1_ending", "")))
+	var err := SaveData.write(profile_path(), profile)
+	if err == OK:
+		save["endingCounted"] = true
+	else:
+		push_error("기록 저장 실패: %s" % error_string(err))
 
 
 func save_game() -> Error:
@@ -118,11 +184,24 @@ func delete_save() -> void:
 	save = {}
 
 
+func delete_profile() -> void:
+	SaveData.delete(profile_path())
+	profile = {}
+	new_jobs = []
+
+
 ## 생성 화면에서 만든 고양이·집사로 새 게임 시작 후 즉시 저장.
 func start_new_game(cat: Dictionary, butler: Dictionary) -> Error:
 	var c := cat.duplicate(true)
 	c["title"] = str(CatTitle.title_for(c, cat_titles).get("id", ""))
+	var old := save
+	var finished := chapter_done()
 	save = SaveData.create_new(c, butler, jobs, config, now_iso(), Time.get_date_string_from_system())
+	if finished:
+		SaveData.carry_over(old, save)
+	new_jobs = []
+	day_run = null
+	_sync_job_data()
 	draft_cat = {}
 	draft_butler = {}
 	return save_game()
@@ -157,8 +236,17 @@ func finish_day() -> Error:
 func butler_looks() -> Array:
 	var stats: Dictionary = day_run.stats if day_run != null else save.get("stats", {})
 	var love_event: bool = day_run != null and day_run.day_def.get("loveEvent", false)
-	var suit: bool = str(save.get("flags", {}).get("ch1_ending", "")) == "pass"
+	var suit: bool = ending_def().get("outfit", "") == "suit"
 	return ButlerLooks.looks(stats, config.get("butlerLooks", {}), love_event, suit)
+
+
+## 이 기록에서 본 엔딩 정의. 아직이면 {}.
+func ending_def() -> Dictionary:
+	var id := str(save.get("flags", {}).get("ch1_ending", ""))
+	for e in day_data.get("endings", {}).get("endings", []):
+		if e["id"] == id:
+			return e
+	return {}
 
 
 ## 챕터 1 엔딩 판정 결과를 저장에 남김 (§11).
@@ -170,6 +258,7 @@ func record_ending() -> Dictionary:
 		var st: Dictionary = save["stats"]
 		for k in r["ending"]["effects"]:
 			st[k] = clampi(int(st.get(k, 0)) + int(r["ending"]["effects"][k]), int(get_config("stats.min", 0)), int(get_config("stats.max", 100)))
+	_count_ending()
 	save_game()
 	return r
 

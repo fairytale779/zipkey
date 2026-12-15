@@ -10,6 +10,7 @@ const Stats := preload("res://scripts/core/stats.gd")
 const Options := preload("res://scripts/core/options.gd")
 const Story := preload("res://scripts/core/story.gd")
 const Quests := preload("res://scripts/core/quests.gd")
+const Town := preload("res://scripts/core/town.gd")
 const Daily := preload("res://scripts/core/daily.gd")
 const Events := preload("res://scripts/core/events.gd")
 const Diary := preload("res://scripts/core/diary.gd")
@@ -89,7 +90,9 @@ func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator)
 		qcfg["homeOnly"] = daytime() == "home"
 		qcfg["daily"] = true
 		qcfg["maxActive"] = Daily.quest_count(cfg("daily", {}), rng)
-	quests = Quests.todays(qs.get("active", []), data.get("quests", {}), quest_ctx(), qcfg, qs.get("cooldown", {}),
+	var defs: Dictionary = data.get("quests", {}).duplicate()
+	defs["pool"] = defs.get("pool", []).filter(reachable)
+	quests = Quests.todays(qs.get("active", []), defs, quest_ctx(), qcfg, qs.get("cooldown", {}),
 		Story.last_day(data.get("story", {})), rng, open_places())
 	var eq: Array = event.get("quests", [])
 	if not eq.is_empty():
@@ -205,6 +208,17 @@ func is_anniversary() -> bool:
 	var met := str(save.get("metDate", ""))
 	var today := str(save.get("clock", {}).get("date", ""))
 	return met.length() >= 10 and today.length() >= 10 and met != today and met.substr(5) == today.substr(5)
+
+
+## 물건이 놓이는 자리가 지금 점프력으로 다 닿는지. 아니면 깰 수 없으니 랜덤 의뢰에서 뺌.
+func reachable(def: Dictionary) -> bool:
+	var level := int(save.get("upgrades", {}).get("jump", 1))
+	for s in def.get("goal", {}).get("spawn", []):
+		var key := str(s.get("spot", ""))
+		for sp in Town.place(data.get("map", {}), key.get_slice(".", 0)).get("spots", []):
+			if sp["id"] == key.get_slice(".", 1) and not Town.can_reach(sp, level):
+				return false
+	return true
 
 
 ## 오늘 갈 수 있는 장소 (집·배달 전용·비에 닫힌 곳 빼고). NPC place:any 용.

@@ -19,7 +19,7 @@ static func last_day(story: Dictionary) -> int:
 ## 엔딩 점수 (§11).
 static func ending_score(stats: Dictionary, flags: Dictionary, score_cfg: Dictionary) -> float:
 	var usb: bool = flags.get(str(score_cfg.get("usbFlag", "usb_delivered")), false)
-	return int(stats.get("social", 0)) \
+	return int(stats.get("social", 0)) * float(score_cfg.get("socialWeight", 1.0)) \
 		+ int(stats.get("work", 0)) * float(score_cfg.get("workWeight", 0.5)) \
 		+ int(stats.get("mental", 0)) * float(score_cfg.get("mentalWeight", 0.3)) \
 		+ float(score_cfg.get("usbBonus", 20) if usb else score_cfg.get("usbPenalty", -20))

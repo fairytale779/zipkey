@@ -41,6 +41,18 @@ static func create_new(cat: Dictionary, butler: Dictionary, jobs: Dictionary, co
 	}
 
 
+## 이야기를 끝낸 기록에서 새로 시작할 때 이어지는 것: 집 꾸미기와 도감(냥이·보물·칭호).
+static func carry_over(old: Dictionary, fresh: Dictionary) -> void:
+	if old.has("home"):
+		fresh["home"] = old["home"].duplicate(true)
+	for k in old.get("collection", {}):
+		var list: Array = fresh["collection"].get(k, [])
+		for id in old["collection"][k]:
+			if not list.has(id):
+				list.append(id)
+		fresh["collection"][k] = list
+
+
 static func to_text(save: Dictionary) -> String:
 	return JSON.stringify(save, "  ", false)
 

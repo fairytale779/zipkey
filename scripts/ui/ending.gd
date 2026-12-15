@@ -17,9 +17,7 @@ func _ready() -> void:
 		return
 	var data: Dictionary = GameState.day_data.get("endings", {})
 	var flags: Dictionary = GameState.save.get("flags", {})
-	for e in data.get("endings", []):
-		if e["id"] == flags.get("ch1_ending"):
-			ending = e
+	ending = GameState.ending_def()
 	var score := _score(data)
 	add_header(GameState.t("ending.header"))
 	add_room("day", 220, 3)
@@ -36,6 +34,9 @@ func _ready() -> void:
 		lines.append_array(data.get("bonus", {}).get("lines", []))
 	lines.append({"who": "narrator", "text": str(data.get("nextChapterTitle", ""))})
 	lines.append({"who": "narrator", "text": str(data.get("comingSoon", ""))})
+
+	for id in GameState.new_jobs:
+		lines.append({"who": "narrator", "text": GameState.t("ending.job_unlocked_fmt") % GameState.jobs[id]["name"]})
 
 	var dlg := PanelContainer.new()
 	dlg.theme_type_variation = "DialogPanel"
