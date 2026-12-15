@@ -30,5 +30,5 @@
 - [x] M1 캐릭터 생성 + 저장
 - [x] M2 하루 루프 1회 완주 (E2E 통과. 사람 손 플레이 확인 전)
 - [x] M3 챕터 1 + 엔딩 (14일 E2E 통과. 낮 탐험은 사용자 요청으로 동네 터치 탐색, OPEN_QUESTIONS #28)
-- [ ] M4 일상 모드 + 하루 제한 (M4-1 일상 모드·하루 3판 제한 완료: `scripts/core/daily.gd`, `data/daily.json`, 잠든 화면 `scripts/ui/sleep.gd`. 남은 것: 날씨 4종, 랜덤 의뢰 30개·체인·희귀, 일상 요소)
+- [ ] M4 일상 모드 + 하루 제한 (M4-1 일상 모드·하루 3판 제한 완료: `scripts/core/daily.gd`, `data/daily.json`, 잠든 화면 `scripts/ui/sleep.gd`. M4-2 날씨 4종 완료: 규칙은 `data/maps/ch1_town.json` weather, 효과 `scripts/explore/weather_fx.gd`. 남은 것: 랜덤 의뢰 30개·체인·희귀, 일상 요소)
 - [ ] M5 출시 준비

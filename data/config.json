@@ -71,7 +71,7 @@
     "cooldownDays": 7
   },
   "daily": {
-    "note": "일상 모드 (챕터 1 엔딩 뒤). playsPerDay: 현실 하루에 진행할 수 있는 게임 하루 수 (§3-1). questsMin~Max: 하루 랜덤 의뢰 수 (§12). weather: 날씨 가중치.",
+    "note": "일상 모드 (챕터 1 엔딩 뒤). playsPerDay: 현실 하루에 진행할 수 있는 게임 하루 수 (§3-1). questsMin~Max: 하루 랜덤 의뢰 수 (§12). weather: 날씨 가중치. seasons: 현실 달(month)에 따른 계절별 날씨 가중치 (§11-4 일상 모드는 현실 계절). 없으면 weather.",
     "playsPerDay": 3,
     "questsMin": 1,
     "questsMax": 2,
@@ -79,6 +79,56 @@
       "sunny": 5,
       "cloudy": 3,
       "rain": 2
+    },
+    "seasons": {
+      "spring": {
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "weather": {
+          "sunny": 5,
+          "cloudy": 3,
+          "rain": 2
+        }
+      },
+      "summer": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "weather": {
+          "sunny": 4,
+          "heat": 4,
+          "rain": 2
+        }
+      },
+      "autumn": {
+        "months": [
+          9,
+          10,
+          11
+        ],
+        "weather": {
+          "sunny": 5,
+          "cloudy": 3,
+          "rain": 2
+        }
+      },
+      "winter": {
+        "months": [
+          12,
+          1,
+          2
+        ],
+        "weather": {
+          "sunny": 3,
+          "snow": 5,
+          "cloudy": 2
+        }
+      }
     }
   }
 }

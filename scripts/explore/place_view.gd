@@ -19,6 +19,7 @@ var ground_y := 180.0
 var _tex_cache := {}
 var haze := 0.0  ## 배경 그림 위 흰 안개 (map.placeHaze)
 var glint: Dictionary = {}  ## spot id → true (반짝임)
+var footprints: Array = []  ## 눈 오는 날 발자국이 이어진 자리 id
 var searched: Dictionary = {}  ## spot id → true (이미 뒤짐, 빈 곳)
 var npc_rect := Rect2()  ## 논리 좌표. 비었으면 NPC 없음
 var cat_node: TextureRect
@@ -95,6 +96,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
 		for s in place.get("spots", []):
 			_draw_spot(s)
+	_draw_footprints()
 	for s in place.get("spots", []):
 		var r := spot_rect(s)
 		if glint.get(s["id"], false):
@@ -178,6 +180,27 @@ func _window(r: Rect2) -> void:
 
 
 ## 뒤질 곳 그림.
+## 눈 위 발자국: 화면 아래 가운데에서 자리까지 작은 발바닥 점.
+func _draw_footprints() -> void:
+	if footprints.is_empty():
+		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var start := Vector2(LW * S * 0.5, LH * S - 14)
+	for s in place.get("spots", []):
+		if not footprints.has(s["id"]):
+			continue
+		var target := spot_rect(s).get_center() * S
+		var n := maxi(3, int(start.distance_to(target) / 22.0))
+		var dir := (target - start).normalized()
+		var side := Vector2(-dir.y, dir.x) * 4.0
+		for i in range(1, n):
+			var pt := start.lerp(target, float(i) / n) + (side if i % 2 == 0 else -side)
+			draw_circle(pt, 4.0, Color(0.25, 0.3, 0.48, 0.85))
+			for k in [-1, 0, 1]:
+				draw_circle(pt + dir * 6.0 + Vector2(-dir.y, dir.x) * k * 3.2, 1.7, Color(0.25, 0.3, 0.48, 0.85))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
+
+
 func _draw_spot(s: Dictionary) -> void:
 	var r := spot_rect(s)
 	var x := r.position.x

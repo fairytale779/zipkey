@@ -8,6 +8,7 @@ const ItemArt := preload("res://scripts/art/item_art.gd")
 const Spawns := preload("res://scripts/core/spawns.gd")
 const Town := preload("res://scripts/core/town.gd")
 const TownView := preload("res://scripts/explore/town_view.gd")
+const WeatherFx := preload("res://scripts/explore/weather_fx.gd")
 const PlaceView := preload("res://scripts/explore/place_view.gd")
 const Quests := preload("res://scripts/core/quests.gd")
 const QuestUi := preload("res://scripts/ui/quest_ui.gd")
@@ -19,6 +20,8 @@ var time_max := 1.0
 var finished := false
 var mode := "explore"  ## "explore" | "delivery"
 var rain := false
+var weather := "sunny"
+var _rested := false
 var delivery_result := ""  ## "" | "success" | "fail"
 
 var place_id := ""  ## 지금 있는 장소
@@ -38,6 +41,7 @@ var _town: Control
 var _place: Control
 var _cat: TextureRect
 var _npc: TextureRect
+var _fx: Control
 var _hud := {}
 
 
@@ -49,7 +53,8 @@ func _ready() -> void:
 		return
 	map = GameState.day_data["map"]
 	mode = "delivery" if run.daytime() == "delivery" else "explore"
-	rain = run.weather() == "rain"
+	weather = run.weather()
+	rain = weather == "rain"
 	closed = Town.closed_places(map, rain, mode == "delivery")
 	time_left = run.explore_time()
 	if mode == "delivery":
@@ -65,8 +70,8 @@ func _ready() -> void:
 	if mode == "delivery":
 		show_town()
 		toast(GameState.t("explore.delivery_goal"), 2.5)
-	elif rain:
-		toast(GameState.t("explore.rain"), 2.5)
+	elif weather in ["rain", "snow", "heat"]:
+		toast(GameState.t("explore." + weather), 3.0)
 	_update_hud()
 
 
@@ -192,7 +197,7 @@ func _build_ui() -> void:
 	var cat_img := CatArt.render(GameState.save["cat"], GameState.cat_options)
 
 	_town = TownView.new()
-	_town.weather = "rain" if rain else "sunny"
+	_town.weather = weather if weather in ["rain", "snow", "heat"] else "sunny"
 	_town.hidden_places = [] if mode == "delivery" else Town.closed_places(map, false, false)
 	_town.closed = closed.filter(func(p: String) -> bool: return not _town.hidden_places.has(p))
 	_town.setup(map, cat_img)
@@ -205,6 +210,12 @@ func _build_ui() -> void:
 	_place.spot_tapped.connect(search)
 	_place.npc_tapped.connect(talk_npc)
 	stack.add_child(_place)
+	# 날씨 효과: 장소 그림 위, 고양이·NPC 아래
+	_fx = WeatherFx.new()
+	_fx.custom_minimum_size = Vector2(340, 460)
+	_fx.size = Vector2(340, 460)
+	_place.add_child(_fx)
+	_fx.weather = weather
 	_npc = UiKit.image_rect(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 2)
 	_npc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_npc.visible = false
@@ -342,7 +353,7 @@ func _process(delta: float) -> void:
 		if _dog_t < 0.0:
 			_dog_caught()
 		return
-	time_left -= delta
+	time_left -= delta * sun_drain()
 	if time_left <= 0.0:
 		time_left = 0.0
 		if mode == "delivery":
@@ -420,6 +431,7 @@ func show_place() -> void:
 	view = "place"
 	_town.visible = false
 	_place.visible = true
+	_fx.weather = weather
 	_update_hud()
 
 
@@ -449,7 +461,7 @@ func go_to(id: String) -> void:
 	var prev := place_id
 	var spent := 0.0
 	for step in r["path"]:
-		spent += run.travel_sec(Town.link_sec(map, prev, step))
+		spent += run.travel_sec(Town.link_sec(map, prev, step)) * float(wrule("travelMul", 1.0))
 		prev = step
 	time_left = maxf(0.0, time_left - spent)
 	_town.cat_icon.position = _town.cat_pos_for(_town.node_pos(id))
@@ -469,6 +481,7 @@ func enter_place(id: String, dog_roll := true) -> void:
 	_show_npc()
 	_refresh_glints()
 	show_place()
+	_weather_arrive(p)
 	if mode == "delivery" and id == "company":
 		if run.carried.has(str(GameState.day_data["minigames"]["delivery"].get("item", "usb"))):
 			end_delivery(true)
@@ -483,12 +496,53 @@ func enter_place(id: String, dog_roll := true) -> void:
 	_arrive(true)
 
 
+## 오늘 날씨 규칙 값 (map.weather.<날씨>.<key>).
+func wrule(key: String, fallback: Variant) -> Variant:
+	return map.get("weather", {}).get(weather, {}).get(key, fallback)
+
+
+## 폭염: 그늘 아닌 곳에서는 시간이 더 빨리 줄어듦.
+func sun_drain() -> float:
+	if weather != "heat" or view == "town" or Town.place(map, place_id).get("shade", false):
+		return 1.0
+	return float(wrule("sunDrainMul", 1.0))
+
+
+## 장소 도착 시 날씨 안내: 폭염 쉼터·땡볕, 눈 발자국.
+func _weather_arrive(p: Dictionary) -> void:
+	if mode != "explore":
+		return
+	if weather == "heat":
+		if str(p["id"]) == str(wrule("restPlace", "")) and not _rested:
+			_rested = true
+			var sec := float(wrule("restSec", 0))
+			time_left = minf(time_max, time_left + sec)
+			toast(GameState.t("explore.rest_fmt") % int(sec), 2.0)
+		elif not p.get("shade", false):
+			toast(GameState.t("explore.sunny_place"), 1.6)
+	_place.footprints = footprint_spots() if wrule("footprints", false) else []
+	if not _place.footprints.is_empty():
+		toast(GameState.t("explore.footprints"), 1.6)
+	_place.queue_redraw()
+
+
+## 눈: 이 장소에서 숨은(킁킁 필요) 물건이 있는 자리들.
+func footprint_spots() -> Array:
+	var out := []
+	for s in Town.place(map, place_id).get("spots", []):
+		for it in spots.get("%s.%s" % [place_id, s["id"]], []):
+			if it.get("hidden", false) or it.get("sniff", false):
+				out.append(str(s["id"]))
+				break
+	return out
+
+
 ## 큰 개 확률: 장소 기본값 → 비 오면 + → 배달 날 최소값 → 골목 안전 플래그면 0 → 몰래 통과 의뢰면 그 값.
 func _dog_chance(p: Dictionary) -> float:
 	var id := str(p["id"])
 	var chance := float(p.get("dog", 0.0))
-	if rain and id != str(map.get("home", "home")) and chance > 0.0:
-		chance += float(map.get("rainDogBonus", 0.0))
+	if id != str(map.get("home", "home")) and chance > 0.0:
+		chance += float(wrule("dogBonus", 0.0))
 	if mode == "delivery" and id != str(map.get("home", "home")):
 		chance = maxf(chance, float(map.get("deliveryDogChance", 0.4)))
 	if p.has("safeFlag") and run.flags.get(str(p["safeFlag"]), false):

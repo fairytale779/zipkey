@@ -71,11 +71,13 @@ func _run() -> void:
 	GameState.delete_save()
 
 
-func _play_day(day: int) -> void:
+func _play_day(day: int, force_weather := "") -> void:
 	await _before_day(day)
 	var home: Node = await _goto("home")
 	home.start_day()
 	run = GameState.day_run
+	if force_weather != "":
+		run.day_def["weather"] = force_weather
 	for q in run.quests:
 		_seen_kinds[str(q["goal"]["kind"])] = true
 	await _morning(day)
@@ -93,9 +95,10 @@ func _play_day(day: int) -> void:
 func _daily_mode() -> void:
 	GameState.date_override = "2026-12-15"
 	var limit := int(GameState.get_config("daily.playsPerDay", 3))
+	var forced := ["snow", "heat", "rain"]
 	for i in limit:
 		var day := int(GameState.save["progress"]["day"])
-		await _play_day(day)
+		await _play_day(day, forced[i % forced.size()])
 		_check(run.daily, "%d일차는 일상 모드" % day)
 	_check(GameState.plays_left_today() == 0, "오늘 판 다 씀: %d" % GameState.plays_left_today())
 	var home: Node = await _goto("home")
@@ -233,6 +236,8 @@ func _explore(day: int) -> void:
 		ex.go_to("rooftop")
 		await _hold(2)
 		_check(ex.place_id == "home", "비 오는데 옥상으로 감")
+	if day > 14:
+		await _weather_check(ex, day)
 	if day == 6:
 		ex.dog_appears()
 		await _hold(4)
@@ -267,6 +272,39 @@ func _drop_test(ex: Node) -> void:
 	_check(run.carried.size() == n - 1, "입 칸 눌러 내려놓기: %d → %d" % [n, run.carried.size()])
 	var found: bool = ex.where_is(first) != ""
 	_check(found, "내려놓은 물건이 이 장소에 있음 (%s)" % ex.place_id)
+
+
+## 일상 모드 날씨 확인: 눈 발자국, 폭염 땡볕·쉼터, 비 옥상 닫힘.
+func _weather_check(ex: Node, day: int) -> void:
+	var w: String = ex.weather
+	_check(ex._fx.weather == w and ex._town.weather == w, "%d일차 날씨 그림: %s" % [day, w])
+	await _shot("d%02d_%s" % [day, w])
+	match w:
+		"snow":
+			# 숨은 물건 하나를 지금 장소에 두고 발자국 확인
+			var key := "%s.%s" % [ex.place_id, Town.place(ex.map, ex.place_id)["spots"][0]["id"]]
+			if not ex.spots.has(key):
+				ex.spots[key] = []
+			ex.spots[key].append({"id": "bottlecap", "hidden": true})
+			ex.enter_place(ex.place_id, false)
+			await _hold(3)
+			_check(not ex._place.footprints.is_empty(), "눈: 숨은 물건 쪽 발자국")
+			await _shot("d%02d_snow_prints" % day)
+			ex.spots[key].pop_back()
+			ex.enter_place(ex.place_id, false)
+		"heat":
+			_check(ex.sun_drain() > 1.0, "폭염: 집 앞 땡볕")
+			var before: float = ex.time_left
+			ex.go_to("store")
+			await _until(func() -> bool: return ex.place_id == "store" and not ex.busy, 600)
+			if ex._dog_t >= 0.0:
+				ex.hide_from_dog()
+			await _skip_dialog(ex)
+			_check(ex._rested and ex.sun_drain() == 1.0, "폭염: 편의점은 그늘 쉼터")
+			_check(ex.time_left > before - 4.0, "쉼터에서 시간 회복: %.1f → %.1f" % [before, ex.time_left])
+			await _shot("d%02d_heat_store" % day)
+		"rain":
+			_check(ex.closed.has("rooftop"), "비: 옥상 닫힘")
 
 
 ## 의뢰 하나를 사람처럼 해결.

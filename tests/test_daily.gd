@@ -61,3 +61,34 @@ func test_daily_commit_moves_on() -> void:
 	run.begin_morning()
 	var out: Dictionary = run.commit()
 	assert_eq(int(out["progress"]["day"]), 16)
+
+
+func test_season_weather() -> void:
+	var cfg: Dictionary = data["config"]["daily"]
+	assert_eq(Daily.season_of(cfg, 12), "winter")
+	assert_eq(Daily.season_of(cfg, 7), "summer")
+	var seen := {}
+	for seed_v in range(1, 40):
+		var s := _save(16)
+		s["clock"] = {"month": 1}
+		seen[_run(s, seed_v).weather()] = true
+	assert_true(seen.has("snow"), "겨울엔 눈: %s" % [seen])
+	assert_true(not seen.has("heat") and not seen.has("rain"), "겨울엔 폭염·비 없음: %s" % [seen])
+	seen = {}
+	for seed_v in range(1, 40):
+		var s := _save(16)
+		s["clock"] = {"month": 8}
+		seen[_run(s, seed_v).weather()] = true
+	assert_true(seen.has("heat") and not seen.has("snow"), "여름엔 폭염: %s" % [seen])
+
+
+func test_weather_map_rules() -> void:
+	var m: Dictionary = data["map"]
+	assert_true(m["weather"]["snow"]["footprints"])
+	var shade := 0
+	for p in m["places"]:
+		if p.get("shade", false):
+			shade += 1
+	assert_true(shade >= 2, "그늘 장소")
+	var rest: String = m["weather"]["heat"]["restPlace"]
+	assert_true(m["places"].any(func(p: Dictionary) -> bool: return p["id"] == rest and p.get("shade", false)), "쉼터는 그늘")

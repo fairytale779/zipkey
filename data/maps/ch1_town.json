@@ -154,7 +154,8 @@
           "reach": 3
         }
       ],
-      "safeFlag": "alley_safe"
+      "safeFlag": "alley_safe",
+      "shade": true
     },
     {
       "id": "board",
@@ -319,7 +320,8 @@
           ],
           "reach": 2
         }
-      ]
+      ],
+      "shade": true
     },
     {
       "id": "fishshop",
@@ -417,7 +419,8 @@
           ],
           "reach": 3
         }
-      ]
+      ],
+      "shade": true
     },
     {
       "id": "rooftop",
@@ -530,7 +533,8 @@
       "dog": 0,
       "deliveryOnly": true,
       "decorY": 80,
-      "spots": []
+      "spots": [],
+      "shade": true
     }
   ],
   "links": [
@@ -571,5 +575,20 @@
     ]
   ],
   "placeHaze": 0.12,
-  "rainDogBonus": 0.15
+  "weather": {
+    "note": "날씨 규칙 (§11-4). dogBonus: 개 나올 확률 +. travelMul: 길 시간 배율. 폭염: 그늘 아닌 곳(shade 없음)에선 시간이 sunDrainMul 배로 줄고, restPlace 에 처음 가면 restSec 초 회복. 눈: 숨은 물건 쪽으로 발자국.",
+    "rain": {
+      "dogBonus": 0.15
+    },
+    "snow": {
+      "dogBonus": 0.12,
+      "travelMul": 1.25,
+      "footprints": true
+    },
+    "heat": {
+      "sunDrainMul": 1.6,
+      "restPlace": "store",
+      "restSec": 8
+    }
+  }
 }

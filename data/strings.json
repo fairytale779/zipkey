@@ -82,7 +82,7 @@
   "explore.talk": "말 걸기",
   "explore.request_fmt": "의뢰: %s 물어 오기",
   "explore.request_done": "의뢰 완료! 코인 +%d",
-  "explore.rain": "비 오는 날: 옥상엔 못 가요",
+  "explore.rain": "비 오는 날\n옥상엔 못 가요",
   "explore.delivery_goal": "회사 깃발까지!",
   "explore.delivered": "배달 성공!",
   "explore.delivery_fail": "시간 초과…",
@@ -196,5 +196,10 @@
   "sleep.title": "집사가 잠들었어요.\n내일 다시 와요",
   "sleep.left_fmt": "다음 하루까지 %02d:%02d:%02d",
   "sleep.back": "집으로",
-  "sleep.cat": "(집사 옆에서 같이 잔다)"
+  "sleep.cat": "(집사 옆에서 같이 잔다)",
+  "explore.snow": "눈 오는 날!\n발자국이 숨은 물건 쪽으로 나 있어요",
+  "explore.heat": "폭염! 땡볕에선 시간이 빨리 줄어요\n그늘: 편의점·생선가게·골목",
+  "explore.sunny_place": "땡볕이다! 여기선 시간이 빨리 줄어요",
+  "explore.rest_fmt": "아이스박스 앞에서 시원하게 쉬었다 (+%d초)",
+  "explore.footprints": "발자국이 어딘가로 이어져 있다…"
 }

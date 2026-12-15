@@ -9,8 +9,8 @@ static func is_daily_day(day: int, last_day: int) -> bool:
 
 
 ## 일상 하루 정의: 날씨(가중치) + 멘탈 구간별 아침 대사 한 세트 (+ 날씨 대사).
-static func day_def(daily: Dictionary, cfg: Dictionary, band: String, rng: RandomNumberGenerator) -> Dictionary:
-	var weights: Dictionary = cfg.get("weather", {"sunny": 1})
+static func day_def(daily: Dictionary, cfg: Dictionary, band: String, rng: RandomNumberGenerator, month: int = 0) -> Dictionary:
+	var weights: Dictionary = season_weather(cfg, month)
 	var total := 0.0
 	for k in weights:
 		total += float(weights[k])
@@ -29,6 +29,22 @@ static func day_def(daily: Dictionary, cfg: Dictionary, band: String, rng: Rando
 	if wl is Dictionary:
 		lines.append(wl)
 	return {"weather": weather, "morning": lines, "daily": true}
+
+
+## 현실 달 → 계절 날씨 가중치 (§11-4). month 0 이면 기본 가중치.
+static func season_weather(cfg: Dictionary, month: int) -> Dictionary:
+	for k in cfg.get("seasons", {}):
+		var s: Dictionary = cfg["seasons"][k]
+		if s.get("months", []).has(month):
+			return s.get("weather", {})
+	return cfg.get("weather", {"sunny": 1})
+
+
+static func season_of(cfg: Dictionary, month: int) -> String:
+	for k in cfg.get("seasons", {}):
+		if cfg["seasons"][k].get("months", []).has(month):
+			return str(k)
+	return ""
 
 
 ## 하루 랜덤 의뢰 수.

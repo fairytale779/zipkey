@@ -64,7 +64,8 @@ func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator)
 	day_def = Story.day_def(data.get("story", {}), day)
 	daily = Daily.is_daily_day(day, Story.last_day(data.get("story", {})))
 	if daily:
-		day_def = Daily.day_def(data.get("daily", {}), cfg("daily", {}), Stats.mental_band(int(stats.get("mental", 0)), cfg("night.mentalBands", {})), rng)
+		day_def = Daily.day_def(data.get("daily", {}), cfg("daily", {}), Stats.mental_band(int(stats.get("mental", 0)), cfg("night.mentalBands", {})), rng,
+			int(save.get("clock", {}).get("month", 0)))
 	flags = save.get("flags", {}).duplicate(true)
 	collected_cats = save.get("collection", {}).get("cats", []).duplicate()
 	rep = save.get("npcRep", {}).duplicate(true)
