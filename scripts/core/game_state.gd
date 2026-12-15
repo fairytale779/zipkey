@@ -11,6 +11,7 @@ const ButlerAppearance := preload("res://scripts/core/butler_appearance.gd")
 const Text := preload("res://scripts/core/text.gd")
 const ButlerLooks := preload("res://scripts/core/butler_looks.gd")
 const Story := preload("res://scripts/core/story.gd")
+const Daily := preload("res://scripts/core/daily.gd")
 
 signal data_reloaded
 
@@ -38,6 +39,8 @@ var draft_butler: Dictionary = {}
 
 ## 테스트용. 비어 있지 않으면 config 의 저장 경로 대신 사용.
 var save_path_override := ""
+## 테스트용 현실 날짜 ("YYYY-MM-DD"). 비우면 시스템 날짜.
+var date_override := ""
 
 
 func _ready() -> void:
@@ -137,9 +140,12 @@ func start_day() -> void:
 	day_run.begin_morning()
 
 
-## 결산 확인: 다음 날로 넘기고 저장.
+## 결산 확인: 다음 날로 넘기고 저장. 일상 모드면 오늘 판 수 +1.
 func finish_day() -> Error:
+	var was_daily: bool = day_run.daily
 	save = day_run.commit()
+	if was_daily:
+		Daily.record_play(save, today())
 	day_run = null
 	return save_game()
 
@@ -163,6 +169,20 @@ func record_ending() -> Dictionary:
 			st[k] = clampi(int(st.get(k, 0)) + int(r["ending"]["effects"][k]), int(get_config("stats.min", 0)), int(get_config("stats.max", 100)))
 	save_game()
 	return r
+
+
+## 현실 날짜 (테스트에서 date_override 로 바꿈).
+func today() -> String:
+	return date_override if date_override != "" else Time.get_date_string_from_system()
+
+
+## 일상 모드에서 오늘 더 할 수 있는지 (§3-1 하루 3판).
+func can_play_today() -> bool:
+	return not chapter_done() or Daily.can_play(save, today(), get_config("daily", {}))
+
+
+func plays_left_today() -> int:
+	return maxi(0, int(get_config("daily.playsPerDay", 3)) - Daily.plays_today(save, today()))
 
 
 func chapter_done() -> bool:

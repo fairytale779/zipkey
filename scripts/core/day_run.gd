@@ -10,6 +10,7 @@ const Stats := preload("res://scripts/core/stats.gd")
 const Options := preload("res://scripts/core/options.gd")
 const Story := preload("res://scripts/core/story.gd")
 const Quests := preload("res://scripts/core/quests.gd")
+const Daily := preload("res://scripts/core/daily.gd")
 
 var data: Dictionary
 var rng: RandomNumberGenerator
@@ -19,6 +20,7 @@ var day: int
 var stats: Dictionary
 var start_stats: Dictionary
 var coins_earned := 0
+var daily := false  ## 일상 모드 하루 (챕터 끝난 뒤)
 var carried: Array = []  ## 입에 문 아이템 id
 var placed := {}  ## slot id → item id
 var inventory: Array = []  ## 보물 상자
@@ -60,11 +62,18 @@ func _init(p_save: Dictionary, p_data: Dictionary, p_rng: RandomNumberGenerator)
 	treasures = save.get("collection", {}).get("treasures", []).duplicate()
 	sniff_left = int(save.get("upgrades", {}).get("sniff", data["config"]["explore"]["sniffPerDay"]))
 	day_def = Story.day_def(data.get("story", {}), day)
+	daily = Daily.is_daily_day(day, Story.last_day(data.get("story", {})))
+	if daily:
+		day_def = Daily.day_def(data.get("daily", {}), cfg("daily", {}), Stats.mental_band(int(stats.get("mental", 0)), cfg("night.mentalBands", {})), rng)
 	flags = save.get("flags", {}).duplicate(true)
 	collected_cats = save.get("collection", {}).get("cats", []).duplicate()
 	rep = save.get("npcRep", {}).duplicate(true)
 	var qs: Dictionary = save.get("quests", {})
-	quests = Quests.todays(qs.get("active", []), data.get("quests", {}), quest_ctx(), cfg("quests", {}), qs.get("cooldown", {}),
+	var qcfg: Dictionary = cfg("quests", {}).duplicate()
+	if daily:
+		qcfg["daily"] = true
+		qcfg["maxActive"] = Daily.quest_count(cfg("daily", {}), rng)
+	quests = Quests.todays(qs.get("active", []), data.get("quests", {}), quest_ctx(), qcfg, qs.get("cooldown", {}),
 		Story.last_day(data.get("story", {})), rng, open_places())
 
 
@@ -547,7 +556,7 @@ func apply_delivery(success: bool, cfg: Dictionary) -> Dictionary:
 
 ## 챕터 마지막 날이고 재도전이 아니면 결산 뒤 엔딩.
 func is_chapter_end() -> bool:
-	return not repeat_day and day >= Story.last_day(data.get("story", {}))
+	return not repeat_day and day == Story.last_day(data.get("story", {}))
 
 
 # ---- 결산 (§10) ----

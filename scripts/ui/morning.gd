@@ -70,8 +70,7 @@ func _ready() -> void:
 
 func _build_lines() -> Array:
 	var story: Dictionary = GameState.day_data.get("story", {})
-	var day := str(GameState.save["progress"]["day"])
-	var day_def: Dictionary = story.get("days", {}).get(day, {})
+	var day_def: Dictionary = GameState.day_run.day_def
 	var out: Array = []
 	var md: Dictionary = GameState.day_run.morning_deltas
 	if not md.is_empty():

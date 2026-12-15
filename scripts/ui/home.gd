@@ -29,7 +29,8 @@ func _ready() -> void:
 	# 맨 위: 날짜 · 코인 · 타이틀
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 4)
-	top.add_child(UiKit.tag(GameState.t("home.chapter_done") if GameState.chapter_done() else GameState.t("home.day_fmt") % [progress["chapter"], progress["day"]], 12))
+	var last: int = int(GameState.day_data.get("story", {}).get("lastDay", 14))
+	top.add_child(UiKit.tag(GameState.t("home.daily_tag_fmt") % maxi(1, int(progress["day"]) - last) if GameState.chapter_done() else GameState.t("home.day_fmt") % [progress["chapter"], progress["day"]], 12))
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(gap)
@@ -97,19 +98,14 @@ func _ready() -> void:
 	btns.add_child(_small_button(GameState.t("home.decorate"), func() -> void: GameState.goto("decorate")))
 	root_box.add_child(btns)
 	if GameState.chapter_done():
-		var ending: Dictionary = {}
-		for e in GameState.day_data.get("endings", {}).get("endings", []):
-			if e["id"] == s["flags"]["ch1_ending"]:
-				ending = e
-		var see := UiKit.primary_button(GameState.t("home.ending_fmt") % ending.get("name", ""), 14)
-		see.custom_minimum_size = Vector2(0, 40)
-		see.pressed.connect(func() -> void: GameState.goto("ending"))
-		root_box.add_child(see)
-	else:
-		var start := UiKit.primary_button(GameState.t("home.start_big"), 14)
-		start.custom_minimum_size = Vector2(0, 40)
-		start.pressed.connect(start_day)
-		root_box.add_child(start)
+		# 일상 모드: 엔딩 다시 보기 + 오늘 남은 하루
+		btns.add_child(_small_button(GameState.t("home.see_ending"), func() -> void: GameState.goto("ending")))
+		var left := UiKit.caption(GameState.t("home.daily_left_fmt") % [GameState.plays_left_today(), int(GameState.get_config("daily.playsPerDay", 3))])
+		root_box.add_child(left)
+	var start := UiKit.primary_button(GameState.t("home.start_big"), 14)
+	start.custom_minimum_size = Vector2(0, 40)
+	start.pressed.connect(start_day)
+	root_box.add_child(start)
 
 
 func _mode() -> String:
@@ -195,6 +191,10 @@ func _hop(c: Control) -> void:
 	tw.tween_property(c, "scale", Vector2.ONE, 0.1)
 
 
+## 일상 모드에서 오늘 판을 다 썼으면 잠든 화면으로.
 func start_day() -> void:
+	if not GameState.can_play_today():
+		GameState.goto("sleep")
+		return
 	GameState.start_day()
 	GameState.goto("morning")

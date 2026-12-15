@@ -69,5 +69,16 @@
     "repMax": 5,
     "weekStart": "mon",
     "cooldownDays": 7
+  },
+  "daily": {
+    "note": "일상 모드 (챕터 1 엔딩 뒤). playsPerDay: 현실 하루에 진행할 수 있는 게임 하루 수 (§3-1). questsMin~Max: 하루 랜덤 의뢰 수 (§12). weather: 날씨 가중치.",
+    "playsPerDay": 3,
+    "questsMin": 1,
+    "questsMax": 2,
+    "weather": {
+      "sunny": 5,
+      "cloudy": 3,
+      "rain": 2
+    }
   }
 }

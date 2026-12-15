@@ -1,0 +1,24 @@
+{
+  "note": "일상 모드 (챕터 1 엔딩 뒤, §3-1·§12). 날마다 아침 대사는 집사 멘탈 구간별로 한 세트를 뽑음. 날씨는 config daily.weather 가중치. {cat} {butler} {day} 치환.",
+  "morning": {
+    "low": [
+      [{"who": "butler", "text": "…출근하기 싫다. {cat}, 대신 가 줄래?"}, {"who": "cat", "text": "(이불 위에서 꾹꾹이를 해 주자)"}],
+      [{"who": "narrator", "text": "{butler}가 알람을 세 번째 끄고 있다."}, {"who": "cat", "text": "(오늘은 기운 나는 걸 물어 와야겠다)"}],
+      [{"who": "butler", "text": "어제 회사에서 혼났어… 나 진짜 잘하고 있는 걸까."}, {"who": "cat", "text": "(골골송을 불러 주자)"}]
+    ],
+    "mid": [
+      [{"who": "butler", "text": "좋은 아침, {cat}! 오늘도 동네 순찰이야?"}, {"who": "cat", "text": "(당연하다냥)"}],
+      [{"who": "narrator", "text": "{butler}가 토스트를 굽는다. 고소한 냄새가 방을 채운다."}, {"who": "cat", "text": "(빵 부스러기는 내 거다)"}],
+      [{"who": "butler", "text": "다녀올게! 오늘은 일찍 올 수 있을 것 같아."}, {"who": "cat", "text": "(동네 소식부터 모으러 가자)"}]
+    ],
+    "high": [
+      [{"who": "butler", "text": "{cat}! 나 요즘 회사에서 칭찬받아. 다 네 덕분이야."}, {"who": "cat", "text": "(알면 됐다냥)"}],
+      [{"who": "narrator", "text": "{butler}가 콧노래를 부르며 넥타이를 맨다."}, {"who": "cat", "text": "(오늘은 놀아 줄 게 분명하다)"}],
+      [{"who": "butler", "text": "주말엔 너 캣닢 사 줄게! 약속!"}, {"who": "cat", "text": "(약속했다냥)"}]
+    ]
+  },
+  "weatherLines": {
+    "rain": {"who": "narrator", "text": "창밖에 비가 내린다. 옥상은 미끄러워서 못 가겠다."},
+    "cloudy": {"who": "narrator", "text": "하늘이 흐리다. 바람에 뭔가 날아다닐지도."}
+  }
+}

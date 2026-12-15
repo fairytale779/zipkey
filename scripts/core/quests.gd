@@ -108,7 +108,8 @@ static func todays(carry: Array, defs: Dictionary, ctx: Dictionary, cfg: Diction
 			out.append(instance(d, ctx, rng, open_places))
 	var day := int(ctx.get("day", 0))
 	var max_active := int(cfg.get("maxActive", 3))
-	if day < int(cfg.get("poolFromDay", 3)) or day >= last_day or out.size() >= max_active:
+	var daily: bool = cfg.get("daily", false)
+	if (not daily and (day < int(cfg.get("poolFromDay", 3)) or day >= last_day)) or out.size() >= max_active:
 		return out
 	# 랜덤 풀: 종류별로 최대 1개, 남은 칸만큼. 같은 물건을 쓰는 의뢰와 겹치지 않게.
 	var used_items := {}

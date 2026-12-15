@@ -38,21 +38,7 @@ func _run() -> void:
 	while not GameState.chapter_done() and guard < 20:
 		guard += 1
 		day = int(GameState.save["progress"]["day"])
-		await _before_day(day)
-		var home: Node = await _goto("home")
-		home.start_day()
-		run = GameState.day_run
-		for q in run.quests:
-			_seen_kinds[str(q["goal"]["kind"])] = true
-		await _morning(day)
-		await _minigames(day)
-		if run.daytime() == "delivery":
-			await _delivery()
-			continue
-		await _explore(day)
-		await _evening(day)
-		await _night(day)
-		await _settle(day)
+		await _play_day(day)
 
 	_check(GameState.chapter_done(), "엔딩까지 못 감 (마지막 %d일차)" % day)
 	var en: Node = await _wait_scene("ending")
@@ -78,10 +64,50 @@ func _run() -> void:
 	_check(int(saved.get("npcRep", {}).get("cheese_boss", 0)) >= 3, "치즈 대장 호감도: %s" % [saved.get("npcRep", {})])
 	for k in ["fetch", "find", "deliver", "visit", "sneak", "talk", "care", "stay", "minigame", "timed", "choice"]:
 		_check(_seen_kinds.has(k), "목표 유형 %s 가 안 나옴" % k)
+	await _daily_mode()
 	var log: Array = saved["quests"]["log"]
 	print("E2E M3 엔딩: %s, 스탯 %s, 코인 %d, 의뢰 %d개 (완료 %d)" % [saved["flags"]["ch1_ending"], saved["stats"], saved["coins"],
 		log.size(), log.filter(func(e: Dictionary) -> bool: return e["done"]).size()])
 	GameState.delete_save()
+
+
+func _play_day(day: int) -> void:
+	await _before_day(day)
+	var home: Node = await _goto("home")
+	home.start_day()
+	run = GameState.day_run
+	for q in run.quests:
+		_seen_kinds[str(q["goal"]["kind"])] = true
+	await _morning(day)
+	await _minigames(day)
+	if run.daytime() == "delivery":
+		await _delivery()
+		return
+	await _explore(day)
+	await _evening(day)
+	await _night(day)
+	await _settle(day)
+
+
+## 엔딩 뒤 일상 모드: 오늘 3판까지 하고, 4판째는 잠든 화면. 날짜가 바뀌면 다시 됨.
+func _daily_mode() -> void:
+	GameState.date_override = "2026-12-15"
+	var limit := int(GameState.get_config("daily.playsPerDay", 3))
+	for i in limit:
+		var day := int(GameState.save["progress"]["day"])
+		await _play_day(day)
+		_check(run.daily, "%d일차는 일상 모드" % day)
+	_check(GameState.plays_left_today() == 0, "오늘 판 다 씀: %d" % GameState.plays_left_today())
+	var home: Node = await _goto("home")
+	await _shot("daily_home")
+	home.start_day()
+	var sl: Node = await _wait_scene("sleep")
+	await _hold(3)
+	await _shot("daily_sleep")
+	_check(sl.left_seconds() > 0, "남은 시간 표시")
+	GameState.date_override = "2026-12-16"
+	_check(GameState.can_play_today(), "다음 날은 다시 할 수 있음")
+	GameState.date_override = ""
 
 
 ## 날마다 시작 전 조정.
@@ -117,14 +143,14 @@ func _find_text(n: Node, text: String) -> bool:
 
 func _morning(day: int) -> void:
 	var m: Node = await _wait_scene("morning")
-	if day in [1, 8, 11]:
+	if day in [1, 8, 11, 15]:
 		await _shot("d%02d_morning" % day)
 	if day == 11:
 		_check(int(run.morning_deltas.get("mental", 0)) <= -10, "11일차 멘탈 하락: %s" % [run.morning_deltas])
 	if day == 8:
 		_check(run.check_result == "pass", "8일차 서류 합격: %s" % run.check_result)
 	for i in 40:
-		if get_tree().current_scene != m or m.cards_shown:
+		if not is_instance_valid(m) or get_tree().current_scene != m or m.cards_shown:
 			break
 		if m.choice_pending:
 			await _shot("d09_choice")
@@ -132,7 +158,9 @@ func _morning(day: int) -> void:
 		else:
 			m.advance()
 		await _hold(1)
-	_check(m.cards_shown, "%d일차 오늘의 의뢰 카드" % day)
+	_check(run.quests.is_empty() or (is_instance_valid(m) and m.cards_shown), "%d일차 오늘의 의뢰 카드 (지금 %s)" % [day, get_tree().current_scene.scene_file_path])
+	if not is_instance_valid(m):
+		return
 	await _hold(3)
 	if day in [1, 2, 4, 8]:
 		await _shot("d%02d_quests" % day)

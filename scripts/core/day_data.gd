@@ -17,6 +17,7 @@ static func load_all() -> Dictionary:
 		"settlement": JsonData.as_dict(JsonData.load_data("settlement")),
 		"reactions": JsonData.as_dict(JsonData.load_data("dialogues/reactions")),
 		"story": JsonData.as_dict(JsonData.load_data("story/ch1")),
+		"daily": JsonData.as_dict(JsonData.load_data("daily")),
 		"shop": JsonData.as_dict(JsonData.load_data("shop")),
 		"endings": JsonData.as_dict(JsonData.load_data("endings")),
 		"minigames": JsonData.as_dict(JsonData.load_data("minigames")),
