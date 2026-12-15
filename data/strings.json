@@ -166,5 +166,19 @@
   "hunt.round_fmt": "%d / %d번째 · 잡음 %d",
   "hunt.next": "동네로 나가기",
   "hunt.result_fmt": "%d번 잡았다!",
-  "notebook.town": "동네 사람들"
+  "notebook.town": "동네 사람들",
+  "home.house_fmt": "%s네 집",
+  "home.decorate": "꾸미기",
+  "home.start_big": "하루 시작!",
+  "home.tap_hint": "고양이·집사를 눌러 봐요",
+  "decor.header": "집 꾸미기",
+  "decor.coins_fmt": "코인 %d",
+  "decor.placed": "놓는 중",
+  "decor.place": "놓기",
+  "decor.buy_fmt": "%d코인",
+  "decor.free": "기본",
+  "decor.bought_fmt": "%s 들여놨다!",
+  "decor.poor": "코인이 모자라요",
+  "decor.back": "다 꾸몄어",
+  "decor.hint": "코인은 의뢰를 해결하면 모여요"
 }

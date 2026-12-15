@@ -137,6 +137,26 @@ static func sprite(img_size: Vector2i, scale: int) -> TextureRect:
 	return t
 
 
+## 픽셀 그림 둘레에 흰 테두리를 1px 둘러서 배경에서 도드라지게 함 (그림이 1px씩 커짐).
+static func outlined(img: Image, color: Color = Color("#fffdf6")) -> Image:
+	var w := img.get_width()
+	var h := img.get_height()
+	var out := Image.create(w + 2, h + 2, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0, 0, 0, 0))
+	out.blit_rect(img, Rect2i(0, 0, w, h), Vector2i(1, 1))
+	var src := out.duplicate()
+	for y in h + 2:
+		for x in w + 2:
+			if src.get_pixel(x, y).a > 0.1:
+				continue
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var px: Vector2i = Vector2i(x, y) + d
+				if px.x >= 0 and px.y >= 0 and px.x < w + 2 and px.y < h + 2 and src.get_pixelv(px).a > 0.5:
+					out.set_pixel(x, y, color)
+					break
+	return out
+
+
 static func image_rect(img: Image, scale: int) -> TextureRect:
 	var t := sprite(Vector2i(img.get_width(), img.get_height()), scale)
 	t.texture = ImageTexture.create_from_image(img)

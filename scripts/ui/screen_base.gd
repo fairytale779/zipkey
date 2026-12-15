@@ -6,6 +6,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const RoomView := preload("res://scripts/ui/room_view.gd")
 const CatArt := preload("res://scripts/art/cat_art.gd")
 const ButlerArt := preload("res://scripts/art/butler_art.gd")
+const Decor := preload("res://scripts/core/decor.gd")
 
 var root_box: VBoxContainer
 
@@ -82,8 +83,12 @@ func add_room(mode: String, min_height: int, scale: int = 2, expand := true) -> 
 		holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var room: Control = RoomView.new()
 	room.mode = mode
+	room.decor = Decor.resolved(GameState.save, GameState.day_data.get("decor", {}))
 	holder.add_child(room)
 	room.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shadows := FeetShadows.new()
+	holder.add_child(shadows)
+	shadows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var feet := MarginContainer.new()
 	holder.add_child(feet)
 	feet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -94,8 +99,8 @@ func add_room(mode: String, min_height: int, scale: int = 2, expand := true) -> 
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	feet.add_child(row)
 	var s := GameState.save
-	var butler := UiKit.image_rect(ButlerArt.render(s.get("butler", {}), GameState.butler_options, GameState.butler_looks()), scale)
-	var cat := UiKit.image_rect(CatArt.render(s.get("cat", {}), GameState.cat_options), scale)
+	var butler := UiKit.image_rect(UiKit.outlined(ButlerArt.render(s.get("butler", {}), GameState.butler_options, GameState.butler_looks())), scale)
+	var cat := UiKit.image_rect(UiKit.outlined(CatArt.render(s.get("cat", {}), GameState.cat_options)), scale)
 	for c in [butler, cat]:
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
 		row.add_child(c)
@@ -105,5 +110,48 @@ func add_room(mode: String, min_height: int, scale: int = 2, expand := true) -> 
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	holder.resized.connect(func() -> void:
 		feet.add_theme_constant_override("margin_bottom", int(holder.size.y - room.floor_y() - 14)))
+	shadows.targets = [butler, cat]
 	root_box.add_child(holder)
 	return {"holder": holder, "room": room, "butler": butler, "cat": cat, "overlay": overlay}
+
+
+## 캣타워가 놓여 있으면 고양이를 꼭대기에 앉힘 (홈·꾸미기 화면). room_parts = add_room 반환값.
+func sync_perch(room_parts: Dictionary) -> void:
+	var room: Control = room_parts["room"]
+	var cat: TextureRect = room_parts["cat"]
+	var row: Control = room_parts["butler"].get_parent()
+	var perch: Vector2 = room.perch_pos()
+	if perch.x < 0:
+		if cat.get_parent() != row:
+			cat.reparent(row, false)
+		return
+	if cat.get_parent() != room_parts["overlay"]:
+		cat.reparent(room_parts["overlay"], false)
+	cat.size = cat.custom_minimum_size
+	var pos := (perch - Vector2(cat.size.x * 0.5, cat.size.y - 4)).floor()
+	pos.x = clampf(pos.x, 2.0, room.size.x - cat.size.x - 2.0)
+	cat.position = pos
+
+
+## 캐릭터 발밑 그림자 (방 그림 위, 캐릭터 아래).
+class FeetShadows extends Control:
+	var targets: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		for t in targets:
+			var c: Control = t
+			if not is_instance_valid(c) or not c.is_visible_in_tree():
+				continue
+			var r := Rect2(c.global_position - global_position, c.size)
+			var cx := r.position.x + r.size.x * 0.5
+			var pts := PackedVector2Array()
+			for i in 20:
+				var a := TAU * i / 20.0
+				pts.append(Vector2(cx + cos(a) * r.size.x * 0.36, r.end.y - 5 + sin(a) * 5))
+			draw_colored_polygon(pts, Color(0.18, 0.12, 0.1, 0.22))

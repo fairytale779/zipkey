@@ -24,6 +24,8 @@ static func load_all() -> Dictionary:
 			"main": JsonData.as_dict(JsonData.load_data("quests/ch1_main")).get("quests", []),
 			"pool": JsonData.as_dict(JsonData.load_data("quests/pool")).get("quests", []),
 		},
+		"decor": JsonData.as_dict(JsonData.load_data("decor")),
+		"home": JsonData.as_dict(JsonData.load_data("home")),
 		"npcs": JsonData.as_dict(JsonData.load_data("npcs")).get("npcs", []),
 		"map": JsonData.as_dict(JsonData.load_data(str(explore.get("map", "maps/ch1_alley")))),
 		"spawns": JsonData.as_dict(JsonData.load_data(str(explore.get("spawns", "spawns_ch1")))),
