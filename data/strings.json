@@ -127,5 +127,6 @@
   "explore.nothing_fmt": "%s: 아무것도 없다",
   "explore.no_usb": "USB가 없다! 떨어뜨린 곳으로 돌아가자",
   "explore.dog_hidden": "휴, 숨었다!",
-  "explore.dog_bark": "멍멍! 깜짝이야"
+  "explore.dog_bark": "멍멍! 깜짝이야",
+  "explore.travel_fmt": "%s 도착 (-%d초)"
 }

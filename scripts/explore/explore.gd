@@ -376,7 +376,7 @@ func toggle_map() -> void:
 		show_town()
 
 
-## 지도에서 장소를 고름 → 길 따라 걸어감 (구간마다 시간이 흐름).
+## 지도에서 장소를 고름 → 바로 도착. 길에 걸리는 시간만큼 남은 시간이 줄어듦.
 func go_to(id: String) -> void:
 	if busy or finished or _dog_t >= 0.0:
 		return
@@ -390,19 +390,14 @@ func go_to(id: String) -> void:
 	if r.is_empty():
 		toast(GameState.t("explore.closed"))
 		return
-	busy = true
 	var prev := place_id
+	var spent := 0.0
 	for step in r["path"]:
-		var sec: float = run.travel_sec(Town.link_sec(map, prev, step))
-		var tw := create_tween()
-		tw.tween_property(_town.cat_icon, "position", _town.cat_pos_for(_town.node_pos(step)), sec)
-		await tw.finished
-		if finished:
-			return
+		spent += run.travel_sec(Town.link_sec(map, prev, step))
 		prev = step
-		_town.current = step
-		_town.queue_redraw()
-	busy = false
+	time_left = maxf(0.0, time_left - spent)
+	_town.cat_icon.position = _town.cat_pos_for(_town.node_pos(id))
+	toast(GameState.t("explore.travel_fmt") % [str(Town.place(map, id).get("name", id)), ceili(spent)], 1.0)
 	enter_place(id)
 
 
@@ -411,6 +406,7 @@ func enter_place(id: String, dog_roll := true) -> void:
 	place_id = id
 	_town.current = id
 	var p := Town.place(map, id)
+	_place.haze = float(map.get("placeHaze", 0.0))
 	_place.show_place(p, float(map.get("groundY", 180)))
 	_cat.position = _place.stand_pos("") - Vector2(_cat.custom_minimum_size.x / 2.0, _cat.custom_minimum_size.y)
 	_cat.flip_h = true
@@ -463,12 +459,12 @@ func search(spot_id: String) -> String:
 	busy = true
 	var target: Vector2 = _place.stand_pos(spot_id) - Vector2(_cat.custom_minimum_size.x / 2.0, _cat.custom_minimum_size.y)
 	_cat.flip_h = target.x > _cat.position.x
+	_cat.position = target
+	time_left = maxf(0.0, time_left - float(map.get("searchSec", 0.8)))
 	var tw := create_tween()
-	tw.tween_property(_cat, "position", target, float(map.get("walkSec", 0.35)))
-	tw.tween_property(_cat, "rotation_degrees", 8.0, 0.1)
-	tw.tween_property(_cat, "rotation_degrees", -8.0, 0.2)
-	tw.tween_property(_cat, "rotation_degrees", 0.0, 0.1)
-	tw.tween_interval(maxf(0.0, float(map.get("searchSec", 0.8)) - 0.4))
+	tw.tween_property(_cat, "rotation_degrees", 8.0, 0.06)
+	tw.tween_property(_cat, "rotation_degrees", -8.0, 0.1)
+	tw.tween_property(_cat, "rotation_degrees", 0.0, 0.06)
 	await tw.finished
 	busy = false
 	if finished:

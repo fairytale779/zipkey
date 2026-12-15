@@ -87,6 +87,7 @@ func _draw() -> void:
 	if _bg != null:
 		var crop := float(map.get("town", {}).get("cropY", 0))
 		draw_texture_rect_region(_bg, Rect2(0, 0, w, h), Rect2(0, crop, w, h))
+		draw_rect(Rect2(0, 0, w, h), Color(1, 1, 1, float(map.get("town", {}).get("haze", 0.0))))
 		_draw_art_overlay()
 		draw_rect(Rect2(0, 0, w, h), UiTheme.INK, false, 2.0)
 		return
@@ -136,33 +137,44 @@ func _draw() -> void:
 
 ## 배경 그림 위: 발자국 점선 길 + 장소 핀.
 func _draw_art_overlay() -> void:
-	var font := get_theme_default_font()
+	var st := UiTheme.text_style(11)
+	var font: Font = st["font"] if st["font"] != null else get_theme_default_font()
+	var fs: int = st["size"]
+	var links: Array = []
 	for l in map.get("links", []):
-		if hidden_places.has(l[0]) or hidden_places.has(l[1]):
-			continue
+		if not (hidden_places.has(l[0]) or hidden_places.has(l[1])):
+			links.append(l)
+	# 굵은 길: 잉크 테두리 → 노란 길 → 발자국 점
+	for l in links:
+		draw_line(node_pos(l[0]), node_pos(l[1]), UiTheme.INK, 10.0)
+	for l in links:
+		var blocked: bool = closed.has(l[0]) or closed.has(l[1])
+		draw_line(node_pos(l[0]), node_pos(l[1]), Color("#b8bcc4") if blocked else UiTheme.YELLOW, 6.0)
+	for l in links:
 		var a := node_pos(l[0])
 		var b := node_pos(l[1])
-		var blocked: bool = closed.has(l[0]) or closed.has(l[1])
-		var n := maxi(2, int(a.distance_to(b) / 9.0))
+		var n := maxi(2, int(a.distance_to(b) / 12.0))
 		for i in range(1, n):
-			var p := a.lerp(b, float(i) / n)
-			draw_circle(p, 3.0, UiTheme.INK)
-			draw_circle(p, 2.0, Color("#9aa0aa") if blocked else Color("#fff6dc"))
-		var mid := (a + b) / 2.0
+			draw_circle(a.lerp(b, float(i) / n), 1.5, UiTheme.INK)
+	for l in links:
+		var mid := (node_pos(l[0]) + node_pos(l[1])) / 2.0
 		var tl := "%d초" % int(l[2])
-		draw_rect(Rect2(mid + Vector2(-9, -7), Vector2(18, 10)), Color(UiTheme.INK, 0.75))
-		draw_string(font, mid + Vector2(-7, 1), tl, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
+		var tw := font.get_string_size(tl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var box := Rect2(mid - Vector2(tw / 2.0 + 3, fs / 2.0 + 2), Vector2(tw + 6, fs + 4))
+		draw_rect(box, UiTheme.INK)
+		draw_string(font, Vector2(box.position.x + 3, box.position.y + fs), tl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	for p in map.get("places", []):
 		if hidden_places.has(p["id"]):
 			continue
 		var c := node_pos(p["id"])
 		var shut: bool = closed.has(p["id"])
 		var fill := Color("#9aa0aa") if shut else (UiTheme.YELLOW if p["id"] == current else Color("#ff8a65"))
-		draw_circle(c, 9.0, UiTheme.INK)
-		draw_circle(c, 7.0, fill)
-		draw_circle(c, 2.5, UiTheme.INK)
+		draw_circle(c, 12.0, UiTheme.INK)
+		draw_circle(c, 9.5, fill)
+		draw_circle(c, 3.0, UiTheme.INK)
 		if p["id"] == current:
-			draw_arc(c, 13, 0, TAU, 24, UiTheme.YELLOW, 2.0)
+			draw_arc(c, 16, 0, TAU, 24, UiTheme.INK, 4.0)
+			draw_arc(c, 16, 0, TAU, 24, UiTheme.YELLOW, 2.0)
 		if sparkle.get(p["id"], false):
 			_star(c + Vector2(10, -12))
 

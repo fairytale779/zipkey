@@ -1,5 +1,5 @@
 {
- "note": "챕터 1 동네 (낮 탐색, OPEN_QUESTIONS #28·#39). 좌표는 170x230 논리 픽셀(화면에 2배 = 340x460). places[].map: 동네 지도 위치. spots: 눌러서 뒤지는 곳 [x,y,w,h], reach: 필요한 점프력 단계. art: 배경 그림(340x604 PNG, cropY 만큼 위를 잘라서 씀)이 있으면 뒤질 곳은 그림 위의 투명한 터치 영역. 없으면 kind 로 코드가 그림. floorY: 고양이가 서는 높이. dog: 들어갈 때 큰 개 확률. outdoor: 비 오는 날 못 감. deliveryOnly: 14일차에만.",
+ "note": "챕터 1 동네 (낮 탐색, OPEN_QUESTIONS #28·#39). 좌표는 170x230 논리 픽셀(화면에 2배 = 340x460). places[].map: 동네 지도 위치. spots: 눌러서 뒤지는 곳 [x,y,w,h], reach: 필요한 점프력 단계. art: 배경 그림(340x604 PNG, cropY 만큼 위를 잘라서 씀)이 있으면 뒤질 곳은 그림 위의 투명한 터치 영역. 없으면 kind 로 코드가 그림. floorY: 고양이가 서는 높이. dog: 들어갈 때 큰 개 확률. outdoor: 비 오는 날 못 감. deliveryOnly: 14일차에만. town.haze/placeHaze: 배경 그림 위에 덮는 흰 안개 (길·핀·고양이가 잘 보이게). 이동은 누르면 바로, 걸린 시간만큼 남은 시간이 줄어듦.",
  "size": [
   170,
   230
@@ -18,7 +18,8 @@
    "snow": "res://art/bg/town_snow.png",
    "heat": "res://art/bg/town_heat.png"
   },
-  "cropY": 100
+  "cropY": 100,
+  "haze": 0.38
  },
  "places": [
   {
@@ -140,66 +141,6 @@
       8
      ],
      "reach": 3
-    }
-   ]
-  },
-  {
-   "id": "pcbang",
-   "name": "피시방",
-   "map": [
-    144,
-    75
-   ],
-   "wall": "#3b3f58",
-   "ground": "#5b5f78",
-   "dog": 0,
-   "indoor": true,
-   "decorY": 80,
-   "spots": [
-    {
-     "id": "desk",
-     "name": "컴퓨터 책상",
-     "kind": "desk",
-     "rect": [
-      12,
-      142,
-      52,
-      38
-     ]
-    },
-    {
-     "id": "chair",
-     "name": "의자 밑",
-     "kind": "chair",
-     "rect": [
-      70,
-      156,
-      22,
-      24
-     ]
-    },
-    {
-     "id": "sofa",
-     "name": "소파 틈",
-     "kind": "sofa",
-     "rect": [
-      104,
-      156,
-      54,
-      24
-     ]
-    },
-    {
-     "id": "shelf",
-     "name": "선반 위",
-     "kind": "ledge",
-     "rect": [
-      100,
-      110,
-      54,
-      6
-     ],
-     "reach": 2
     }
    ]
   },
@@ -603,16 +544,6 @@
   ],
   [
    "alley",
-   "pcbang",
-   3
-  ],
-  [
-   "alley",
-   "rooftop",
-   3
-  ],
-  [
-   "pcbang",
    "rooftop",
    3
   ],
@@ -626,5 +557,6 @@
    "company",
    12
   ]
- ]
+ ],
+ "placeHaze": 0.12
 }

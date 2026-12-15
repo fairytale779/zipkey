@@ -17,6 +17,7 @@ const LH := 230.0
 
 var ground_y := 180.0
 var _tex_cache := {}
+var haze := 0.0  ## 배경 그림 위 흰 안개 (map.placeHaze)
 var glint: Dictionary = {}  ## spot id → true (반짝임)
 var searched: Dictionary = {}  ## spot id → true (이미 뒤짐, 빈 곳)
 var npc_pos := Vector2(-1, -1)  ## 논리 좌표. 음수면 없음
@@ -81,6 +82,7 @@ func _draw() -> void:
 	if tex != null:
 		var crop := float(art.get("cropY", 0))
 		draw_texture_rect_region(tex, Rect2(0, 0, LW * S, LH * S), Rect2(0, crop, LW * S, LH * S))
+		draw_rect(Rect2(0, 0, LW * S, LH * S), Color(1, 1, 1, haze))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
 	if tex == null:
 		var wall := Color(str(place.get("wall", "#f6e3c8")))
@@ -98,9 +100,9 @@ func _draw() -> void:
 		if glint.get(s["id"], false):
 			_star(Vector2(r.end.x - 2, r.position.y + 2))
 		elif searched.get(s["id"], false):
-			draw_string(get_theme_default_font(), Vector2(r.get_center().x - 3, maxf(r.position.y - 1, 7.0)), "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, INK.lerp(Color.WHITE, 0.4))
+			draw_string(get_theme_default_font(), Vector2(r.get_center().x - 3, maxf(r.position.y - 1, 7.0)), "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, INK.lerp(Color.WHITE, 0.4))
 		if int(s.get("reach", 1)) > 1:
-			draw_string(get_theme_default_font(), Vector2(maxf(r.position.x, 1.0), maxf(r.position.y - 1, 7.0)), "↑".repeat(int(s["reach"]) - 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#5b8ccf"))
+			draw_string(get_theme_default_font(), Vector2(maxf(r.position.x, 1.0), maxf(r.position.y - 1, 7.0)), "↑".repeat(int(s["reach"]) - 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#5b8ccf"))
 	draw_rect(Rect2(0, 0, LW, LH), INK, false, 1.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
