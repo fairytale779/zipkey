@@ -591,6 +591,7 @@ func _delivery() -> void:
 	await _hold(3)
 	var parcel := str(GameState.day_data["minigames"]["delivery"]["item"])
 	_check(ex.mode == "delivery" and run.carried == [parcel], "배달 모드")
+	_check(Sound.current_music == "delivery", "배달 음악: %s" % Sound.current_music)
 	await _shot("d14_town")
 	for i in 3000:
 		if ex.finished:

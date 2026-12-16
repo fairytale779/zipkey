@@ -24,7 +24,9 @@ func _ready() -> void:
 	await _shot("home_first")
 	_check(home._bubbles["butler"].size.y < 70, "첫 말풍선 높이: %s" % home._bubbles["butler"].size)
 	_check(home._bubbles["butler"].visible and home._bubbles["butler"].text.text != "", "집사 혼잣말")
+	_check(Sound.current_music == "home" and Sound._music.stream != null, "홈 음악: %s" % Sound.current_music)
 	home.tap_cat()
+	_check(Sound.played.has("meow"), "야옹 소리")
 	await _hold(20)
 	await _shot("home_tap_cat")
 	_check(home._bubbles["cat"].visible and not home._bubbles["butler"].visible, "고양이가 말하면 고양이 말풍선만")
@@ -77,8 +79,37 @@ func _ready() -> void:
 		home._room["room"].mode = m
 		await _hold(2)
 		await _shot("home_" + m)
+	await _settings()
 	GameState.delete_save()
 	_finish()
+
+
+## 설정: 소리 크기가 바로 바뀌고, 다시 읽어도 남아 있는지. 진짜 설정 파일은 안 건드림.
+func _settings() -> void:
+	Sound.path_override = "user://e2e_settings.json"
+	DirAccess.remove_absolute(Sound.settings_path())
+	Sound.load_settings()
+	preload("res://scripts/ui/settings.gd").back_to = "home"
+	var st: Node = await _goto("settings")
+	await _hold(3)
+	_check(Sound.current_music == "home", "설정에서도 음악이 이어짐")
+	var bus := AudioServer.get_bus_index("Music")
+	_check(not AudioServer.is_bus_mute(bus), "처음엔 소리 켜짐")
+	st._chips["music"]["off"].pressed.emit()
+	await _hold(3)
+	await _shot("settings")
+	_check(AudioServer.is_bus_mute(bus) and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Sfx")), "음악만 끔")
+	_check(Sound.played.back() == "tap", "칩 누르는 소리")
+	Sound.settings = {}
+	Sound.load_settings()
+	_check(Sound.settings["music"] == "off" and Sound.settings["sfx"] == "mid", "설정 저장: %s" % Sound.settings)
+	var title: Node = await _goto("title")
+	await _hold(3)
+	await _shot("title_settings")
+	_check(title._settings_button.visible, "타이틀 설정 버튼")
+	DirAccess.remove_absolute(Sound.settings_path())
+	Sound.path_override = ""
+	Sound.load_settings()
 
 
 ## 가구마다 눌러 보고, 말풍선 둘이 안 겹치고 화면 안에 있는지 확인.

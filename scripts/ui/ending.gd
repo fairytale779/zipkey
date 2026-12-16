@@ -18,6 +18,7 @@ func _ready() -> void:
 	var data: Dictionary = GameState.day_data.get("endings", {})
 	var flags: Dictionary = GameState.save.get("flags", {})
 	ending = GameState.ending_def()
+	Sound.play("fanfare" if ending.get("id", "") == "pass" else "settle")
 	var score := _score(data)
 	add_header(GameState.t("ending.header"))
 	add_room("day", 220, 3)

@@ -18,6 +18,7 @@
 - 하루 루프 계산은 `scripts/core/day_run.gd` (난수는 rng 하나, 테스트에서 시드 고정). 화면: morning(대사 → 오늘의 의뢰 카드) → 미니게임 의뢰가 있으면 hunt/interview → explore(14일차 배달은 explore 안에서 → 바로 settlement) → evening → night → settlement → home. 14일차 결산 뒤 ending.
 - 퀘스트(기획서 §11): 정의 `data/quests/ch1_main.json`(14일 의뢰표)·`pool.json`(랜덤 30개), NPC `data/npcs.json`, 로직 `scripts/core/quests.gd`(순수). DayRun 이 줍기·도착·말 걸기·저녁 슬롯·밤 케어·미니게임·선택을 이벤트로 넘김. 수첩 화면 `scripts/ui/notebook.gd`.
 - 직업별 이야기: `data/jobs.json`(ready·story·quests·endings·overlay) → `DayData.load_all(job)` 이 파일을 바꿔 읽고 overlay 로 일부만 덮어씀(id 가 같은 것끼리). 취준생은 기본 파일, 웹툰 지망생은 `data/jobs/webtoonist/`. 새 직업은 폴더를 만들고 ready 를 켜면 `tests/test_jobs.gd` 가 빠진 것을 검사함. 해금은 `scripts/core/profile.gd`. 완주 확인: M3 E2E 에 `--job=webtoonist`. 웹 미리보기 주소 `?jobs=all`(직업 전부 열림, 저장 따로)
+- 소리: 오토로드 `scripts/audio/sound.gd` (`Sound.play("id")`), 정의 `data/audio.json`(효과음·화면별 음악·날씨 소리·크기 단계), 파일 `audio/` ← `node tools/make_audio.mjs`. 버튼 소리는 모든 버튼에 자동, 다른 소리를 내는 버튼은 `Sound.mute_button(b)`. 새 화면은 scenes 에 음악을 적을 것. 설정 화면 `scripts/ui/settings.gd`, 로직 `scripts/core/settings.gd`. 소리 녹음 확인: `--write-movie x.png` 를 쓰면 옆에 wav 가 생김
 - 집 꾸미기: 정의 `data/decor.json`(칸별 배치 좌표 포함), 로직 `scripts/core/decor.gd`(save["home"]), 방 = 빈 방 그림 `art/room/` + 아이템 그림 `art/decor/` 겹치기(`scripts/ui/room_view.gd`). 원본 `art/bg/src/room_*.webp`·`decor_<칸>.webp`(마젠타 배경 시트) → import_art.gd 가 잘라 줌. 프롬프트 `docs/ART_PROMPTS_HOME.md`. 화면 `scripts/ui/decorate.gd`. 홈 대사·가구 누르기 반응 `data/home.json`(furniture). E2E: `<godot> --path . res://tests/e2e/home_flow.tscn -- --shots=<폴더>`
 - 아트는 `scripts/art/`의 코드 생성 플레이스홀더. 실제 아트로 바꿀 때 `render()` 시그니처만 유지.
 - 동네 배경 그림(기획서 부록 A): 원본 `art/bg/src/*.webp` → `<godot> --headless --path . -s res://tools/import_art.gd` 로 `art/bg/*.png`(340x604) 생성. 장소의 `art`·`spots` 좌표는 `data/maps/ch1_town.json` (170x230 논리 좌표, 화면 2배).
@@ -32,4 +33,4 @@
 - [x] M2 하루 루프 1회 완주 (E2E 통과. 사람 손 플레이 확인 전)
 - [x] M3 챕터 1 + 엔딩 (14일 E2E 통과. 낮 탐험은 사용자 요청으로 동네 터치 탐색, OPEN_QUESTIONS #28)
 - [x] M4 일상 모드 + 하루 제한 (M4-1 일상 모드·하루 3판 제한 완료: `scripts/core/daily.gd`, `data/daily.json`, 잠든 화면 `scripts/ui/sleep.gd`. M4-2 날씨 4종 완료: 규칙은 `data/maps/ch1_town.json` weather, 효과 `scripts/explore/weather_fx.gd`. M4-3 랜덤 의뢰 30개·체인·희귀 완료: 조건·보상 종류는 `data/quests/pool.json` note, 확률은 config quests.rareChance, 검사 `tests/test_pool.gd`. M4-4 일상 요소 완료: 이벤트(주말·감기·대청소) `data/events.json`·`scripts/core/events.gd`, 집사 일기 `data/diary.json`·`scripts/core/diary.gd`, 보물 완성도는 수첩 보물 탭, 테스트 `tests/test_events.gd`. 사람 손 플레이 확인 전)
-- [ ] M5 출시 준비
+- [ ] M5 출시 준비 (소리·설정 화면 완료. 남은 것: 구글 로그인·클라우드 저장, 광고, 내부 테스트)

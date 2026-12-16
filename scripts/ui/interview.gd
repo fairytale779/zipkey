@@ -51,6 +51,7 @@ func _ready() -> void:
 	_meow = UiKit.primary_button(GameState.t("interview.meow"), 24)
 	_meow.custom_minimum_size = Vector2(0, 56)
 	_meow.pressed.connect(meow)
+	Sound.mute_button(_meow)
 	root_box.add_child(_meow)
 	_show_question()
 
@@ -96,6 +97,7 @@ func next_answer() -> void:
 	shown_count += 1
 	if shown_count >= answers.size() * int(cfg.get("rounds", 2)):
 		wrong += 1
+		Sound.play("bad")
 		_flash(GameState.t("interview.miss"), UiTheme.BAD)
 		q_index += 1
 		_show_question()
@@ -109,6 +111,8 @@ func meow() -> bool:
 	if done:
 		return false
 	var good: bool = _questions()[q_index]["answers"][a_index].get("good", false)
+	Sound.play("meow")
+	Sound.play("good" if good else "bad")
 	if good:
 		correct += 1
 		_flash(GameState.t("interview.good"), UiTheme.GOOD)

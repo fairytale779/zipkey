@@ -83,6 +83,15 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 12
 text = "시작하기"
 
+[node name="SettingsButton" type="Button" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+text = "설정"
+
 [node name="NoticeLabel" type="Label" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2

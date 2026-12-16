@@ -1,0 +1,277 @@
+{
+  "note": "소리 설정. 파일은 audio/ (tools/make_audio.mjs 로 만듦, 같은 이름으로 덮어쓰면 교체). db=크기, vary=높이를 무작위로 흔드는 폭. scenes: 화면→음악(화면@낮종류가 우선, 없는 화면은 나오던 음악 유지). ambience: 날씨→화면별 크기(db). actions: 밤 케어 행동→효과음.",
+  "settingsPath": "user://settings.json",
+  "levels": [
+    {
+      "id": "off",
+      "name": "끔",
+      "gain": 0
+    },
+    {
+      "id": "low",
+      "name": "작게",
+      "gain": 0.35
+    },
+    {
+      "id": "mid",
+      "name": "보통",
+      "gain": 0.7
+    },
+    {
+      "id": "high",
+      "name": "크게",
+      "gain": 1
+    }
+  ],
+  "defaultLevel": "mid",
+  "voices": 8,
+  "fadeSec": 0.4,
+  "sfx": {
+    "tap": {
+      "files": [
+        "tap.wav"
+      ],
+      "db": -10,
+      "vary": 0.04
+    },
+    "confirm": {
+      "files": [
+        "confirm.wav"
+      ],
+      "db": -9
+    },
+    "page": {
+      "files": [
+        "page.wav"
+      ],
+      "db": -13,
+      "vary": 0.06
+    },
+    "meow": {
+      "files": [
+        "meow1.wav",
+        "meow2.wav",
+        "meow3.wav"
+      ],
+      "db": -6,
+      "vary": 0.07
+    },
+    "purr": {
+      "files": [
+        "purr.wav"
+      ],
+      "db": -3
+    },
+    "coin": {
+      "files": [
+        "coin.wav"
+      ],
+      "db": -8
+    },
+    "pickup": {
+      "files": [
+        "pickup.wav"
+      ],
+      "db": -8,
+      "vary": 0.05
+    },
+    "drop": {
+      "files": [
+        "drop.wav"
+      ],
+      "db": -8,
+      "vary": 0.05
+    },
+    "rustle": {
+      "files": [
+        "rustle.wav"
+      ],
+      "db": -10,
+      "vary": 0.08
+    },
+    "empty": {
+      "files": [
+        "empty.wav"
+      ],
+      "db": -7
+    },
+    "sniff": {
+      "files": [
+        "sniff.wav"
+      ],
+      "db": -9,
+      "vary": 0.04
+    },
+    "bark": {
+      "files": [
+        "bark.wav"
+      ],
+      "db": -4,
+      "vary": 0.05
+    },
+    "hide": {
+      "files": [
+        "hide.wav"
+      ],
+      "db": -10
+    },
+    "step": {
+      "files": [
+        "step.wav"
+      ],
+      "db": -8,
+      "vary": 0.05
+    },
+    "hop": {
+      "files": [
+        "hop.wav"
+      ],
+      "db": -10,
+      "vary": 0.08
+    },
+    "scratch": {
+      "files": [
+        "scratch.wav"
+      ],
+      "db": -11,
+      "vary": 0.06
+    },
+    "switch": {
+      "files": [
+        "switch.wav"
+      ],
+      "db": -10
+    },
+    "place": {
+      "files": [
+        "place.wav"
+      ],
+      "db": -7
+    },
+    "door": {
+      "files": [
+        "door.wav"
+      ],
+      "db": -6
+    },
+    "good": {
+      "files": [
+        "good.wav"
+      ],
+      "db": -8
+    },
+    "bad": {
+      "files": [
+        "bad.wav"
+      ],
+      "db": -9
+    },
+    "buy": {
+      "files": [
+        "buy.wav"
+      ],
+      "db": -8
+    },
+    "quest": {
+      "files": [
+        "quest.wav"
+      ],
+      "db": -7
+    },
+    "fail": {
+      "files": [
+        "fail.wav"
+      ],
+      "db": -8
+    },
+    "morning": {
+      "files": [
+        "morning.wav"
+      ],
+      "db": -13
+    },
+    "settle": {
+      "files": [
+        "settle.wav"
+      ],
+      "db": -8
+    },
+    "sleep": {
+      "files": [
+        "sleep.wav"
+      ],
+      "db": -8
+    },
+    "fanfare": {
+      "files": [
+        "fanfare.wav"
+      ],
+      "db": -6
+    }
+  },
+  "actions": {
+    "kneading": "purr",
+    "purring": "purr",
+    "greet": "meow",
+    "lap": "purr",
+    "keyboard": "step",
+    "cheer": "meow",
+    "knock": "drop",
+    "zoomies": "step",
+    "stay_by": "purr",
+    "gift": "pickup"
+  },
+  "music": {
+    "home": {
+      "file": "home.wav",
+      "db": -9
+    },
+    "town": {
+      "file": "town.wav",
+      "db": -11
+    },
+    "night": {
+      "file": "night.wav",
+      "db": -9
+    },
+    "play": {
+      "file": "play.wav",
+      "db": -12
+    },
+    "delivery": {
+      "file": "delivery.wav",
+      "db": -11
+    },
+    "rain": {
+      "file": "rain.wav",
+      "db": 0
+    }
+  },
+  "scenes": {
+    "title": "home",
+    "home": "home",
+    "morning": "home",
+    "ending": "home",
+    "explore": "town",
+    "explore@delivery": "delivery",
+    "hunt": "play",
+    "interview": "play",
+    "evening": "night",
+    "night": "night",
+    "settlement": "night",
+    "sleep": "night"
+  },
+  "ambience": {
+    "rain": {
+      "track": "rain",
+      "scenes": {
+        "explore": -14,
+        "hunt": -26,
+        "interview": -26,
+        "morning": -24,
+        "evening": -24,
+        "night": -24
+      }
+    }
+  }
+}

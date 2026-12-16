@@ -1,12 +1,14 @@
 extends Control
 
 const CatArt := preload("res://scripts/art/cat_art.gd")
+const SettingsScreen := preload("res://scripts/ui/settings.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 @onready var _title_label: Label = %TitleLabel
 @onready var _cat_sprite: TextureRect = %CatSprite
 @onready var _continue_button: Button = %ContinueButton
 @onready var _start_button: Button = %StartButton
+@onready var _settings_button: Button = %SettingsButton
 @onready var _notice_label: Label = %NoticeLabel
 @onready var _version_label: Label = %VersionLabel
 
@@ -16,7 +18,7 @@ var _confirm_new := false
 
 func _ready() -> void:
 	theme = UiTheme.get_theme()
-	for c in [_title_label, _continue_button, _start_button, _notice_label, _version_label]:
+	for c in [_title_label, _continue_button, _start_button, _settings_button, _notice_label, _version_label]:
 		UiTheme.apply_text(c, c.get_theme_font_size("font_size"))
 	_title_label.text = GameState.t("game_title")
 	_version_label.text = "v%s" % GameState.get_config("gameVersion", "?")
@@ -41,6 +43,8 @@ func _ready() -> void:
 	_start_button.text = GameState.t("title.new_game") if _has_save else GameState.t("title.start")
 	_continue_button.pressed.connect(continue_game)
 	_start_button.pressed.connect(start_new)
+	_settings_button.text = GameState.t("title.settings")
+	_settings_button.pressed.connect(open_settings)
 
 	# 저장된 고양이가 있으면 그 고양이를, 없으면 첫 프리셋을 보여줌.
 	var cat: Dictionary = GameState.save.get("cat", {}) if loaded else _first_preset()
@@ -50,6 +54,11 @@ func _ready() -> void:
 
 func continue_visible() -> bool:
 	return _continue_button.visible
+
+
+func open_settings() -> void:
+	SettingsScreen.back_to = "title"
+	GameState.goto("settings")
 
 
 func continue_game() -> void:

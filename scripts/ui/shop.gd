@@ -73,6 +73,7 @@ func _refresh() -> void:
 			b = UiKit.primary_button("%s · %s" % [nx.get("label", ""), GameState.t("shop.buy_fmt") % Shop.price(GameState.save, item, data)], 10)
 			b.disabled = not Shop.can_buy(GameState.save, item, data)
 			b.pressed.connect(buy.bind(str(item["id"])))
+			Sound.mute_button(b)
 		b.custom_minimum_size = Vector2(96, 26)
 		row.add_child(b)
 		_list.add_child(row)
@@ -82,6 +83,7 @@ func _refresh() -> void:
 func buy(id: String) -> bool:
 	for item in _items():
 		if item["id"] == id and Shop.buy(GameState.save, item, GameState.day_data.get("shop", {})):
+			Sound.play("buy")
 			if GameState.save_game() != OK:
 				_warn.text = GameState.t("common.save_failed")
 			else:

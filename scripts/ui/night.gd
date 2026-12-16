@@ -67,6 +67,8 @@ func _ready() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 24)
 		b.pressed.connect(func() -> void: _on_action(id))
+		if a.get("judge") != "item":
+			Sound.mute_button(b)
 		grid.add_child(b)
 		_buttons[id] = b
 	sb.add_child(grid)
@@ -79,6 +81,7 @@ func _ready() -> void:
 	_sleep = UiKit.primary_button(GameState.t("night.sleep"), 12)
 	_sleep.custom_minimum_size = Vector2(0, 30)
 	_sleep.pressed.connect(_on_sleep)
+	Sound.mute_button(_sleep)
 	root_box.add_child(_sleep)
 
 	_bubble.text = GameState.fill(GameState.t("night.intro"))
@@ -117,6 +120,7 @@ func _show_gift_picker() -> void:
 		var b := UiKit.button(str(run.item_def(item).get("name", item)), 10)
 		b.icon = ImageTexture.create_from_image(ItemArt.render(item))
 		b.pressed.connect(func() -> void: do_action("gift", item))
+		Sound.mute_button(b)
 		_gift_row.add_child(b)
 	_gift_row.visible = true
 
@@ -128,6 +132,7 @@ func do_action(id: String, item_id: String = "") -> Dictionary:
 	if r.is_empty():
 		return r
 	last_result = r
+	Sound.play_action(id)
 	_gift_row.visible = false
 	var line := ""
 	if r.get("item", "") != "":
@@ -142,6 +147,7 @@ func do_action(id: String, item_id: String = "") -> Dictionary:
 		d = (d + " · " if d != "" else "") + "%s %s" % [GameState.t("phase.morning"), nd]
 	_bubble.text = line + ("\n(%s)" % d if d != "" else "")
 	for q in run.pop_quest_news():
+		Sound.play("quest")
 		_bubble.text += "\n" + QuestUi.news_line(q, deltas_text)
 	_refresh()
 	return r
@@ -160,6 +166,7 @@ func sleep() -> Dictionary:
 		return run.night_extra
 	slept = true
 	var e: Dictionary = run.end_night()
+	Sound.play("step" if e.get("autoZoomies", false) else "sleep")
 	if e.get("autoZoomies", false):
 		var lines: Array = GameState.day_data["reactions"].get("autoZoomies", [])
 		_bubble.text = GameState.fill(Text.pick(lines, run.rng)) + "\n(%s)" % deltas_text(e.get("deltas", {}))

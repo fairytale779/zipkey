@@ -16,6 +16,7 @@ func _ready() -> void:
 		GameState.goto("home")
 		return
 	summary = run.settlement()
+	Sound.play("settle")
 	add_header(GameState.t("settlement.header_fmt") % run.day)
 	add_room("night", 166, 3, false)
 

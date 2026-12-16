@@ -98,9 +98,11 @@ func _refresh() -> void:
 		elif Decor.is_owned(s, d, id):
 			b = UiKit.button(GameState.t("decor.place"), 12)
 			b.pressed.connect(func() -> void: place(id))
+			Sound.mute_button(b)
 		else:
 			b = UiKit.primary_button(GameState.t("decor.buy_fmt") % int(it.get("price", 0)), 12)
 			b.pressed.connect(func() -> void: buy(id))
+			Sound.mute_button(b)
 		b.custom_minimum_size = Vector2(80, 28)
 		row.add_child(b)
 		var card := UiKit.card_box(0)
@@ -130,6 +132,7 @@ func try_on(id: String) -> void:
 func place(id: String) -> bool:
 	var ok := Decor.place(GameState.save, _decor(), id)
 	if ok:
+		Sound.play("place")
 		GameState.save_game()
 		_refresh()
 	return ok
@@ -138,8 +141,10 @@ func place(id: String) -> bool:
 func buy(id: String) -> bool:
 	var it := Decor.item(_decor(), id)
 	if not Decor.buy(GameState.save, _decor(), id):
+		Sound.play("bad")
 		_toast.text = GameState.t("decor.poor")
 		return false
+	Sound.play("buy")
 	GameState.save_game()
 	preview.erase(str(it.get("slot", "")))
 	_toast.text = GameState.t("decor.bought_fmt") % it.get("name", "")

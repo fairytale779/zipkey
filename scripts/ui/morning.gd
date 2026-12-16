@@ -66,6 +66,7 @@ func _ready() -> void:
 	_cards.visible = false
 	root_box.add_child(_cards)
 	_show()
+	Sound.play("morning")
 
 
 func _build_lines() -> Array:
@@ -150,6 +151,7 @@ func advance() -> void:
 	if index >= lines.size():
 		_go_day()
 	else:
+		Sound.play("page")
 		_show()
 
 

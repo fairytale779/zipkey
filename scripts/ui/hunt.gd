@@ -67,6 +67,7 @@ func _ready() -> void:
 	_btn = UiKit.primary_button(str(cfg.get("button", "!")), 24)
 	_btn.custom_minimum_size = Vector2(0, 56)
 	_btn.pressed.connect(press)
+	Sound.mute_button(_btn)
 	root_box.add_child(_btn)
 	_new_round()
 
@@ -109,6 +110,7 @@ func press() -> bool:
 	if done or _pause > 0.0:
 		return false
 	var ok := in_zone()
+	Sound.play("good" if ok else "bad")
 	if ok:
 		hits += 1
 	_feedback.text = str(cfg.get("hit" if ok else "miss", ""))
@@ -131,6 +133,7 @@ func _finish() -> void:
 	if deltas_text(r["deltas"]) != "":
 		text += "\n" + deltas_text(r["deltas"])
 	for q in GameState.day_run.pop_quest_news():
+		Sound.play("quest")
 		text += "\n" + preload("res://scripts/ui/quest_ui.gd").news_line(q, deltas_text)
 	_feedback.text = text
 	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

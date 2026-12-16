@@ -286,6 +286,7 @@ func _build_ui() -> void:
 	var hide_b := UiKit.primary_button(GameState.t("explore.hide"), 12)
 	hide_b.custom_minimum_size = Vector2(160, 40)
 	hide_b.pressed.connect(hide_from_dog)
+	Sound.mute_button(hide_b)
 	dbox.add_child(hide_b)
 	holder.add_child(dog)
 
@@ -329,6 +330,7 @@ func _build_ui() -> void:
 	sniff.custom_minimum_size = Vector2(0, 32)
 	sniff.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sniff.pressed.connect(sniff_now)
+	Sound.mute_button(sniff)
 	sniff.visible = mode == "explore"
 	btns.add_child(sniff)
 	var home := UiKit.primary_button(GameState.t("explore.home"), 12)
@@ -373,6 +375,7 @@ func _process(delta: float) -> void:
 			end_delivery(false)
 		else:
 			toast(GameState.t("explore.timeup"))
+			Sound.play("fail")
 			finish()
 		return
 	_update_hud()
@@ -475,6 +478,7 @@ func go_to(id: String) -> void:
 	if r.is_empty():
 		toast(GameState.t("explore.closed"))
 		return
+	Sound.play("step")
 	var prev := place_id
 	var spent := 0.0
 	for step in r["path"]:
@@ -625,8 +629,10 @@ func search(spot_id: String) -> String:
 		return ""
 	if not Town.can_reach(s, run.jump_level()):
 		toast(GameState.t("explore.too_high"))
+		Sound.play("empty")
 		return "high"
 	busy = true
+	Sound.play("rustle")
 	var target: Vector2 = _place.stand_pos(spot_id) - Vector2(_cat.custom_minimum_size.x / 2.0, _cat.custom_minimum_size.y)
 	_cat.flip_h = target.x > _cat.position.x
 	_cat.position = target
@@ -649,6 +655,7 @@ func _take(spot_id: String, s: Dictionary) -> String:
 		_place.searched[spot_id] = true
 		_place.queue_redraw()
 		toast(GameState.t("explore.nothing_fmt") % s.get("name", ""))
+		Sound.play("empty")
 		return "empty"
 	var idx := -1
 	for i in list.size():
@@ -667,9 +674,12 @@ func _take(spot_id: String, s: Dictionary) -> String:
 	match r:
 		"coin":
 			toast(GameState.t("explore.coin"))
+			Sound.play("coin")
 		"carried":
 			toast(GameState.t("explore.got_fmt") % _item_name(it["id"]))
+			Sound.play("pickup")
 		_:
+			Sound.play("bad")
 			toast(GameState.t("explore.full"), 2.2)
 			return r
 	list.remove_at(idx)
@@ -707,6 +717,7 @@ func _refresh_glints() -> void:
 func sniff_now() -> void:
 	if not run.use_sniff():
 		return
+	Sound.play("sniff")
 	_sniff_t = float(run.cfg("explore.sniffShowSec", 5))
 	sniffed = true
 	var found := false
@@ -727,6 +738,7 @@ func sniff_now() -> void:
 # ---- 큰 개 ----
 
 func dog_appears() -> void:
+	Sound.play("bark")
 	_dog_t = float(map.get("dogReactSec", 1.1))
 	_hud["dog"].visible = true
 	_hud["dog_bar"].value = _dog_t
@@ -739,6 +751,7 @@ func hide_from_dog() -> void:
 	_dog_t = -1.0
 	_hud["dog"].visible = false
 	toast(GameState.t("explore.dog_hidden"))
+	Sound.play("hide")
 	_arrive(true)
 
 
@@ -750,6 +763,7 @@ func _dog_caught() -> void:
 		toast(GameState.t("explore.dog_missed"))
 		_arrive(true)
 		return
+	Sound.play("bark")
 	if run.carried.is_empty():
 		toast(GameState.t("explore.dog_bark"))
 		_arrive(false)
@@ -777,6 +791,7 @@ func drop_item(i: int) -> bool:
 		return false
 	_put_here(r)
 	_update_hud()
+	Sound.play("drop")
 	if r["returned"]:
 		toast(GameState.t("explore.returned_fmt") % _item_name(r["id"]), 2.0)
 	else:
@@ -820,6 +835,7 @@ func pick_ground(i: int) -> String:
 	var x := float(it["x"]) * 2.0 - _cat.custom_minimum_size.x / 2.0
 	_cat.flip_h = x > _cat.position.x
 	_cat.position.x = x
+	Sound.play("pickup")
 	toast(GameState.t("explore.got_fmt") % _item_name(it["id"]))
 	_refresh_glints()
 	_update_hud()
@@ -836,6 +852,7 @@ func talk_npc() -> String:
 	var r: Dictionary = run.talk(npc_id)
 	var lines: Array = r["lines"].duplicate()
 	var news: Array = run.pop_quest_news()
+	Sound.play("quest" if not news.is_empty() else ("meow" if run.npc_def(npc_id).get("kind", "cat") == "cat" else "page"))
 	for q in news:
 		lines.append({"who": "narrator", "text": QuestUi.news_line(q, deltas_text)})
 	if r["full"]:
@@ -852,6 +869,7 @@ func _show_news() -> void:
 	var news: Array = run.pop_quest_news()
 	if news.is_empty():
 		return
+	Sound.play("quest")
 	var lines: Array = []
 	for q in news:
 		lines.append_array(q.get("lines", {}).get("done", []))
@@ -953,6 +971,7 @@ func show_dialog(lines: Array) -> void:
 
 func advance_dialog() -> void:
 	_dialog_i += 1
+	Sound.play("page")
 	_render_dialog()
 
 
@@ -983,6 +1002,7 @@ func end_delivery(success: bool) -> void:
 		return
 	finished = true
 	delivery_result = "success" if success else "fail"
+	Sound.play("fanfare" if success else "fail")
 	var r: Dictionary = run.apply_delivery(success, GameState.day_data["minigames"]["delivery"])
 	_update_hud()
 	toast(GameState.t("explore.delivered" if success else "explore.delivery_fail"), 999.0)

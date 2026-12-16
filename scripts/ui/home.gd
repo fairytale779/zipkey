@@ -3,6 +3,7 @@
 ## 고양이·집사를 누르면 반응, 가구를 누르면 고양이가 그리로 감 (대사·동작은 data/home.json furniture).
 extends "res://scripts/ui/screen_base.gd"
 
+const SettingsScreen := preload("res://scripts/ui/settings.gd")
 const Shop := preload("res://scripts/core/shop.gd")
 const Text := preload("res://scripts/core/text.gd")
 const Options := preload("res://scripts/core/options.gd")
@@ -40,6 +41,11 @@ func _ready() -> void:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(gap)
 	top.add_child(UiKit.tag(GameState.t("home.coins_fmt") % int(s.get("coins", 0)), 12))
+	var set_b := UiKit.button(GameState.t("home.settings"), 10)
+	set_b.pressed.connect(func() -> void:
+		SettingsScreen.back_to = "home"
+		GameState.goto("settings"))
+	top.add_child(set_b)
 	var back := UiKit.button(GameState.t("home.to_title"), 10)
 	back.pressed.connect(func() -> void: GameState.goto("title"))
 	top.add_child(back)
@@ -215,6 +221,7 @@ func tap_cat() -> void:
 	var key := "perchTap" if perch and _rng.randf() < 0.5 else "catTap"
 	say("cat", Text.pick(_lines().get(key, ["냥"]), _rng))
 	_hop(_room["cat"])
+	Sound.play("meow")
 	var c: Control = _room["cat"]
 	var ov: Control = _room["overlay"]
 	_heart.position = c.global_position - ov.global_position + Vector2(c.size.x * 0.5 - 8, -6)
@@ -227,6 +234,7 @@ func tap_cat() -> void:
 func tap_butler() -> void:
 	say("butler", Text.pick(_lines().get("butlerTap", ["응?"]), _rng))
 	_hop(_room["butler"])
+	Sound.play("hop")
 
 
 ## 터치가 마우스·터치 두 번으로 들어와도 한 번만.
@@ -257,6 +265,7 @@ func tap_furniture(slot: String) -> void:
 	for b in _bubbles.values():
 		b.visible = false
 	(cat as TextureRect).flip_h = target.x > cat.position.x
+	Sound.play("hop")
 	_cat_tw = create_tween()
 	# 폴짝 뛰어서 이동
 	var from := cat.position
@@ -285,14 +294,18 @@ func _react(slot: String, def: Dictionary) -> void:
 	_room["room"].wiggle(slot)
 	match str(def.get("act", "")):
 		"roll":
+			Sound.play("purr")
 			var tw := create_tween()
 			for a in [0.5, -0.5, 0.35, 0.0]:
 				tw.tween_property(cat, "rotation", a, 0.16)
 		"hide":
+			Sound.play("hide")
 			cat.modulate.a = 0.0
 		"glow":
+			Sound.play("switch")
 			_room["room"].glow(slot)
 		"scratch":
+			Sound.play("scratch")
 			var tw := create_tween().set_loops(4)
 			tw.tween_property(cat, "position:x", cat.position.x + 3, 0.06)
 			tw.tween_property(cat, "position:x", cat.position.x, 0.06)

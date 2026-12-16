@@ -43,6 +43,7 @@ var selected := ""
 var results: Array = []
 var _lines: Array = []
 var _line_i := 0
+var _quest_from := 0  ## 이 줄부터는 의뢰 완료 소식
 
 var _room: Dictionary
 var _slots := {}
@@ -115,6 +116,7 @@ func _ready() -> void:
 	_go = UiKit.primary_button(GameState.t("evening.go"), 12)
 	_go.custom_minimum_size = Vector2(0, 30)
 	_go.pressed.connect(_on_go)
+	Sound.mute_button(_go)
 	root_box.add_child(_go)
 	_refresh()
 
@@ -178,6 +180,7 @@ func place(slot_id: String, item_id: String) -> bool:
 	if not results.is_empty():
 		return false
 	var ok: bool = run.place(slot_id, item_id)
+	Sound.play("place" if ok else "bad")
 	selected = ""
 	_refresh()
 	return ok
@@ -188,11 +191,13 @@ func come_home() -> Array:
 	if not results.is_empty():
 		return results
 	results = run.resolve_evening()
+	Sound.play("door")
 	_room.butler.visible = true
 	_room.room.show_slots = false
 	for id in _slots:
 		_slots[id].label.visible = false
 	_lines = _result_lines(results)
+	_quest_from = _lines.size()
 	for q in run.pop_quest_news():
 		_lines.append(QuestUi.news_line(q, deltas_text))
 	_line_i = 0
@@ -239,6 +244,7 @@ func _on_go() -> void:
 	if _line_i < _lines.size() - 1:
 		_line_i += 1
 		_show_line()
+		Sound.play("quest" if _line_i >= _quest_from else ("good" if results[_line_i].get("success", false) else "page"))
 		return
 	to_night()
 
@@ -246,6 +252,7 @@ func _on_go() -> void:
 func to_night() -> void:
 	if results.is_empty() and _lines.is_empty():
 		come_home()
+	Sound.play("confirm")
 	GameState.goto("night")
 
 

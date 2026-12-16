@@ -227,5 +227,22 @@
   "butler_creator.job_soon_fmt": "%s: 이야기를 준비하고 있어요",
   "ending.job_unlocked_fmt": "새 직업 '%s'이 열렸어요! 타이틀의 '새로 시작'에서 만날 수 있어요.",
   "title.job_ready_fmt": "새로 시작하면 '%s' 집사를 만날 수 있어요",
-  "title.new_game_confirm_done": "한 번 더 누르면 새 이야기를 시작해요\n꾸미기·도감은 이어지고 나머지는 처음부터예요"
+  "title.new_game_confirm_done": "한 번 더 누르면 새 이야기를 시작해요\n꾸미기·도감은 이어지고 나머지는 처음부터예요",
+  "home.settings": "설정",
+  "title.settings": "설정",
+  "settings.header": "설정",
+  "settings.sound": "소리",
+  "settings.music": "배경음악",
+  "settings.sfx": "효과음",
+  "settings.record": "내 기록",
+  "settings.no_record": "아직 기록이 없어요",
+  "settings.record_fmt": "%s네 집 · %d일차",
+  "settings.saved_at_fmt": "마지막 저장 %s",
+  "settings.local_only": "기록이 이 기기에만 저장돼요. 게임이나 브라우저 기록을 지우면 사라져요.",
+  "settings.etc": "기타",
+  "settings.language": "언어",
+  "settings.korean": "한국어",
+  "settings.version_fmt": "버전 %s",
+  "settings.credit": "글꼴: 퓨전 픽셀 (SIL OFL 1.1)",
+  "settings.back": "돌아가기"
 }
