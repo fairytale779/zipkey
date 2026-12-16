@@ -23,6 +23,7 @@
 - 아트는 `scripts/art/`의 코드 생성 플레이스홀더. 실제 아트로 바꿀 때 `render()` 시그니처만 유지.
 - 동네 배경 그림(기획서 부록 A): 원본 `art/bg/src/*.webp` → `<godot> --headless --path . -s res://tools/import_art.gd` 로 `art/bg/*.png`(340x604) 생성. 장소의 `art`·`spots` 좌표는 `data/maps/ch1_town.json` (170x230 논리 좌표, 화면 2배).
 - 웹 빌드(임시 확인용): `<godot> --headless --path . --export-release "Web" build/web/index.html` → `node tools/serve_web.mjs` → `cloudflared tunnel --url http://localhost:8060` (임시 주소, 끄면 사라짐). 템플릿은 `.export_templates/` (git 제외).
+- 안드로이드 APK: `<godot> --headless --path . --export-release "Android" build/android/zipkey.apk`. 프리셋(`export_presets.cfg`)·SDK·템플릿은 `.export_templates/` 로 모두 git 제외. 지금은 시험용 debug 키로 서명하고 arm64 만 넣음. 새로 줄 때마다 프리셋 version/code 를 올릴 것. 아이콘은 `tools/make_icon.gd`. 폰 뒤로 가기 규칙은 config `goBack`
 - UI는 대부분 코드로 조립 (`scripts/ui/ui_kit.gd`, `screen_base.gd`). 문자열은 `data/strings.json`.
 - UI 톤·팔레트는 `scripts/ui/ui_theme.gd` 한 곳에서 관리 (밝은 일지 톤: 크림 종이, 잉크 외곽선, 노랑/민트 포인트). 새 화면도 이 테마를 쓸 것.
 - 폰트는 `data/ui.json` (퓨전 픽셀). UI 코드에서 글자 크기는 `UiTheme.apply_text(ctrl, size)`로만 지정 (픽셀 폰트 정수 크기로 맞춰줌).

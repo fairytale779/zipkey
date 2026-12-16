@@ -1,5 +1,16 @@
 {
   "gameVersion": "0.1.0",
+  "goBack": {
+    "note": "폰 뒤로 가기: 화면→갈 화면. quit = 앱 종료. 없는 화면(하루 진행 중)은 무시해서 그날 진행을 안 잃게 함. 설정은 열었던 곳으로.",
+    "title": "quit",
+    "home": "title",
+    "shop": "home",
+    "notebook": "home",
+    "decorate": "home",
+    "sleep": "home",
+    "cat_creator": "title",
+    "butler_creator": "cat_creator"
+  },
   "save": {
     "path": "user://save.json"
   },

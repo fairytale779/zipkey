@@ -102,6 +102,10 @@ func _settings() -> void:
 	_check(Sound.played.back() == "tap", "칩 누르는 소리")
 	Sound.settings = {}
 	Sound.load_settings()
+	_check(GameState.go_back() == "home", "설정에서 뒤로 가기는 열었던 곳으로")
+	await _hold(5)
+	_check(GameState.go_back() == "title", "홈에서 뒤로 가기는 타이틀로")
+	await _hold(5)
 	_check(Sound.settings["music"] == "off" and Sound.settings["sfx"] == "mid", "설정 저장: %s" % Sound.settings)
 	var title: Node = await _goto("title")
 	await _hold(3)

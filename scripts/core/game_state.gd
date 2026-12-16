@@ -105,6 +105,25 @@ func goto(scene: String) -> void:
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
 
 
+## 폰 뒤로 가기 (규칙은 config goBack).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		go_back()
+
+
+func go_back() -> String:
+	var now := get_tree().current_scene
+	if now == null:
+		return ""
+	var id := now.scene_file_path.get_file().get_basename()
+	var to := str(now.back_to) if id == "settings" else str(get_config("goBack." + id, ""))
+	if to == "quit":
+		get_tree().quit()
+	elif to != "":
+		goto(to)
+	return to
+
+
 ## 아침 뒤: 남은 미니게임(면접 연습·사냥 놀이 등) → 없으면 낮 탐험.
 func goto_daytime() -> void:
 	var mg: String = day_run.next_minigame() if day_run != null else ""
