@@ -74,10 +74,13 @@ func _place(rect: Rect2) -> void:
   var r = c.getBoundingClientRect(); var k = r.width / c.width;
   var s = e.style; s.display = 'block';
   s.left = (r.left + %f * k) + 'px'; s.top = (r.top + %f * k) + 'px';
-  s.width = (%f * k) + 'px'; s.height = (%f * k) + 'px';
-  s.fontSize = Math.max(16, %f * k * 0.6) + 'px';
+  // 글자가 16px 보다 작으면 아이폰이 화면을 확대해 버림 → 크게 만든 뒤 통째로 줄임
+  var w = %f * k, h = %f * k, font = h * 0.55, z = Math.min(1, font / 16);
+  s.width = (w / z) + 'px'; s.height = (h / z) + 'px';
+  s.fontSize = (font / z) + 'px'; s.lineHeight = 'normal';
+  s.transformOrigin = '0 0'; s.transform = 'scale(' + z + ')';
 })();
-""" % [JSON.stringify(_id), rect.position.x, rect.position.y, rect.size.x, rect.size.y, rect.size.y])
+""" % [JSON.stringify(_id), rect.position.x, rect.position.y, rect.size.x, rect.size.y])
 
 
 func _remove() -> void:

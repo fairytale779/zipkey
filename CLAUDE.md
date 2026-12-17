@@ -2,7 +2,7 @@
 
 기준 문서는 `GAME_SPEC.md`. 작업 전에 항상 해당 섹션을 확인할 것. 특히 §0 작업 규칙과 §13 마일스톤.
 
-- 엔진: Godot 4.x (GDScript), 기준 해상도 **360×640** 세로 (§2의 180×320에서 사용자 요청으로 변경, OPEN_QUESTIONS #14), 정수 배율 스케일링.
+- 엔진: Godot 4.x (GDScript), 기준 해상도 **360×640** 세로 (§2의 180×320에서 사용자 요청으로 변경, OPEN_QUESTIONS #14), 화면에 꽉 차는 배율(fractional, OPEN_QUESTIONS #80).
 - 수치·대사·아이템은 `data/*.json`에서 읽는다. 코드에 하드코딩 금지.
 - `scripts/core/`는 씬·오토로드에 의존하지 않는 순수 로직. `class_name` 대신 `preload`로 참조한다.
 - 문서에 없는 결정은 `docs/OPEN_QUESTIONS.md`에 기록하고 가장 단순한 방식으로 임시 구현.

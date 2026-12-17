@@ -13,6 +13,8 @@ const MUTED := UiTheme.INK_SOFT
 
 ## 옵션 줄 왼쪽 이름 칸 너비.
 const ROW_LABEL_W := 46
+## 선택지 칩·이름 칸 높이 (폰에서 손가락으로 누르기 좋게).
+const CHIP_H := 24
 
 
 static func label(text: String, font_size: int = 10, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
@@ -49,7 +51,7 @@ static func chip(text: String, icon: Texture2D = null) -> Button:
 	var b := button(text, 10)
 	b.theme_type_variation = "ToggleButton"
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(0, 18)
+	b.custom_minimum_size = Vector2(0, CHIP_H)
 	if icon != null:
 		b.icon = icon
 		b.add_theme_constant_override("h_separation", 3)
@@ -76,7 +78,7 @@ static func option_row(title: String, options: Array, on_pick: Callable, use_swa
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	var name_l := label(title, 8, HORIZONTAL_ALIGNMENT_LEFT)
-	name_l.custom_minimum_size = Vector2(ROW_LABEL_W, 18)
+	name_l.custom_minimum_size = Vector2(ROW_LABEL_W, CHIP_H)
 	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	name_l.add_theme_color_override("font_color", MUTED)
@@ -129,7 +131,7 @@ static func name_row(title: String, max_len: int, placeholder: String) -> Dictio
 	edit.max_length = max_len
 	edit.placeholder_text = placeholder
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	edit.custom_minimum_size = Vector2(0, 20)
+	edit.custom_minimum_size = Vector2(0, CHIP_H)
 	UiTheme.apply_text(edit, 10)
 	edit.add_child(WebLineEdit.new())  # 웹에선 진짜 입력칸을 겹침 (폰 키보드·한글)
 	row.add_child(name_l)
